@@ -145,3 +145,34 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 }
 .hero .prompt, .hero .lead, .hero .muted, .stats dt { text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000 }
 .stats dd { background: none }
+
+/* ===== Cartões clicáveis e página de projeto ===== */
+.card { position: relative }
+.card h3 a { color: var(--fg); text-decoration: none }
+.card h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1 }
+.card:hover h3 a, .card h3 a:focus-visible { color: var(--green) }
+.card .links { position: relative; z-index: 2; align-items: center }
+.card .more { margin-left: auto; color: var(--green); font-size: .85rem; transition: transform .2s }
+.card:hover .more { transform: translateX(3px) }
+.card { cursor: pointer }
+.art img { width: auto; height: 84px; max-width: 85%; object-fit: contain; filter: drop-shadow(0 0 8px rgba(0,255,65,.25)) }
+
+.project { padding-top: 1.5rem }
+.back { margin: 1rem 0 .5rem } .back a { text-decoration: none }
+.phead { display: grid; grid-template-columns: minmax(0, 17rem) 1fr; gap: 2rem; align-items: center }
+.part { display: grid; place-items: center; min-height: 14rem; border: 1px solid var(--green-dim); border-radius: 10px; padding: 1.25rem;
+  background: radial-gradient(circle, rgba(0,255,65,.16), transparent 70%), repeating-linear-gradient(0deg, rgba(0,255,65,.05) 0 1px, transparent 1px 8px), #010603 }
+.part img { width: 100%; max-height: 12rem; object-fit: contain; filter: drop-shadow(0 0 14px rgba(0,255,65,.3)) }
+.part .emblem { width: 9rem; height: 9rem }
+.ph1 { font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.1; margin: .2em 0 .5em; color: #e8fff0; text-shadow: 0 0 14px var(--glow) }
+.status { display: inline-block; margin: 0 0 .75rem; padding: .25rem .75rem; border: 1px solid #c8a200; color: #ffe27a; border-radius: 999px; font-size: .88rem }
+.project .meta { margin: .5rem 0 0 } .project .cta { margin-top: 1.25rem }
+.bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem }
+.bullets li { position: relative; padding-left: 1.6rem; max-width: 70ch }
+.bullets li::before { content: '>'; position: absolute; left: 0; color: var(--green); font-weight: 700 }
+.bullets.win li::before { content: '★'; color: #d8ffe4 }
+.pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 2rem 0 0 }
+.pager a { text-decoration: none; border: 1px solid var(--green-dim); border-radius: 999px; padding: .4rem 1rem; max-width: 100%; overflow-wrap: anywhere }
+.pager a:hover { background: var(--green); color: #000 }
+@media (max-width: 720px) { .phead { grid-template-columns: 1fr; gap: 1.25rem } .part { min-height: 10rem } }
+@media (prefers-reduced-motion: reduce) { .card:hover .more { transform: none } }

@@ -2,8 +2,11 @@ import type { ReactNode } from 'react'
 import { content } from '../content'
 import { Decode } from '../effects/Decode'
 import { Emblem } from '../effects/Emblem'
+import { projectHref } from '../lib/route'
+import { projectImage } from './ProjectPage'
 
 const c = content
+const shortText = (t: string) => { const first = t.split(/(?<=\.)\s/)[0]; return first.length > 190 ? first.slice(0, 187).trimEnd() + '…' : first }
 export const SECTIONS = [
   { id: 'sobre', label: 'sobre', show: c.profile.sobre !== '' },
   { id: 'projetos', label: 'projetos', show: c.projects.length > 0 },
@@ -62,18 +65,19 @@ export function Sections({ fx }: { fx: boolean }) {
               <li key={r.name} className="card">
                 <div className="bar" aria-hidden="true"><i /><i /><i /><span>{r.name}</span></div>
                 <div className="art">
-                  {r.imagem ? <img src={r.imagem} alt={`Logo de ${r.titulo}`} loading="lazy" width="96" height="96" /> : <Emblem name={r.name} />}
+                  {r.imagem ? <img src={projectImage(r.imagem)} alt="" loading="lazy" /> : <Emblem name={r.name} />}
                   {r.language && <span className="lang">{r.language}</span>}
                 </div>
                 <div className="body">
-                  <h3>{r.titulo}</h3>
-                  <p>{r.description}</p>
+                  <h3><a className="stretch" href={projectHref(r.name)}>{r.titulo}</a></h3>
+                  <p>{c.details[r.name]?.resumo ? shortText(c.details[r.name].resumo) : r.description}</p>
                   <p className="meta">
                     {r.language && <span>{r.language}</span>}
                     {r.stargazers_count > 0 && <span>★ {r.stargazers_count}</span>}
                     {r.pushed_at && <span>atualizado em {date(r.pushed_at)}</span>}
                   </p>
                   <p className="links">
+                    <span className="more" aria-hidden="true">ver detalhes →</span>
                     <a href={r.html_url} {...ext}>código<span className="sr-only"> de {r.titulo} no GitHub</span></a>
                     {r.homepage && <a href={r.homepage} {...ext}>site<span className="sr-only"> de {r.titulo}</span></a>}
                   </p>
