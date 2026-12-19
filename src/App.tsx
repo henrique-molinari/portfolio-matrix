@@ -39,7 +39,7 @@ export default function App() {
 
   useEffect(() => {
     const p = route.page === 'project' ? content.projects.find((x) => x.name === route.name) : null
-    document.title = p ? `${p.titulo} · Henrique Molinari` : 'Henrique Molinari · Portfólio'
+    document.title = p ? `${p.titulo} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
     if (route.page === 'project') document.getElementById('conteudo')?.focus({ preventScroll: true })
   }, [route])
 
