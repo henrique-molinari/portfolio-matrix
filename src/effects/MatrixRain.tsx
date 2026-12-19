@@ -1,0 +1,85 @@
+import { useEffect, useRef } from 'react'
+
+const GLYPHS = Array.from({ length: 0x60 }, (_, i) => String.fromCharCode(0x30a0 + i)).join('') + '0123456789:=*+<>|'
+const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+
+/** E1: chuva digital. Canvas fixo; pausa com aba oculta; DPR<=2; 30 fps no mobile; quadro estático em reduced-motion. */
+export function MatrixRain({ still }: { still: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    let raf = 0, timer = 0, last = 0
+    let cols = 0, size = 16
+    let drops: number[] = [], speeds: number[] = [], heads: string[] = []
+    let w = 0, h = 0
+
+    const setup = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      w = window.innerWidth; h = window.innerHeight
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const mobile = w < 768
+      size = mobile ? 18 : 16 // colunas mais largas no mobile = menos colunas
+      cols = Math.ceil(w / size)
+      drops = Array.from({ length: cols }, () => Math.random() * -h / size)
+      speeds = Array.from({ length: cols }, () => (mobile ? 0.35 : 0.3) + Math.random() * 0.7)
+      heads = Array.from({ length: cols }, pick)
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h)
+      ctx.font = `${size}px "JetBrains Mono", monospace`
+      ctx.textBaseline = 'top'
+    }
+
+    const step = () => {
+      ctx.fillStyle = 'rgba(0,0,0,0.08)'
+      ctx.fillRect(0, 0, w, h)
+      for (let i = 0; i < cols; i++) {
+        const x = i * size, y = Math.floor(drops[i]) * size
+        if (y >= 0) {
+          // cabeça anterior vira verde, nova cabeça é branco-esverdeada
+          ctx.fillStyle = '#00ff41'; ctx.fillText(heads[i], x, y - size)
+          heads[i] = pick()
+          ctx.fillStyle = '#d8ffe4'; ctx.fillText(heads[i], x, y)
+        }
+        drops[i] += speeds[i]
+        if (drops[i] * size > h && Math.random() > 0.975) drops[i] = Math.random() * -20
+      }
+    }
+
+    const still1 = () => { // quadro estático gerado uma vez
+      setup()
+      for (let n = 0; n < 60; n++) {
+        for (let i = 0; i < cols; i++) {
+          if (Math.random() < 0.55) continue
+          ctx.fillStyle = Math.random() < 0.06 ? '#d8ffe4' : '#00b82e'
+          ctx.fillText(pick(), i * size, Math.floor(Math.random() * (h / size)) * size)
+        }
+      }
+    }
+
+    const mobile = () => window.innerWidth < 768
+    const loop = (t: number) => {
+      raf = requestAnimationFrame(loop)
+      if (mobile() && t - last < 33) return
+      last = t
+      step()
+    }
+    const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop) }
+    const stop = () => { cancelAnimationFrame(raf); raf = 0 }
+    const onVis = () => (document.hidden ? stop() : start())
+    const onResize = () => {
+      clearTimeout(timer)
+      timer = window.setTimeout(() => { if (still) still1(); else setup() }, 150)
+    }
+
+    if (still) { still1(); window.addEventListener('resize', onResize) }
+    else { setup(); start(); document.addEventListener('visibilitychange', onVis); window.addEventListener('resize', onResize) }
+    return () => {
+      stop(); clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [still])
+  return <canvas ref={ref} className="rain" aria-hidden="true" data-testid="rain" />
+}
