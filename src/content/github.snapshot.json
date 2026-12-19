@@ -1,0 +1,105 @@
+{
+  "geradoEm": "2026-12-18T23:55:45.282Z",
+  "repos": [
+    {
+      "name": "telos",
+      "description": "Telos: simulação de CBS, IBS e IS com o motor oficial da Receita Federal",
+      "html_url": "https://github.com/henrique-molinari/telos",
+      "homepage": null,
+      "language": null,
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-12-01T01:23:12Z"
+    },
+    {
+      "name": "WaitOrBuy",
+      "description": "WaitOrBuy",
+      "html_url": "https://github.com/henrique-molinari/WaitOrBuy",
+      "homepage": "https://waitorbuy.joaoaugusto.dev/",
+      "language": "Python",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-11-16T02:26:01Z"
+    },
+    {
+      "name": "fluxo-contabil-ofx",
+      "description": "Mini ERP financeiro: importa extratos OFX, classifica, analisa em painel e exporta. Node.js + PostgreSQL + React",
+      "html_url": "https://github.com/henrique-molinari/fluxo-contabil-ofx",
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-11-05T00:39:47Z"
+    },
+    {
+      "name": "projeto-ofx",
+      "description": "Mini ERP financeiro: lê extratos OFX, grava no PostgreSQL, classifica e exibe em painel React",
+      "html_url": "https://github.com/henrique-molinari/projeto-ofx",
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-10-20T00:48:49Z"
+    },
+    {
+      "name": "universo-kart",
+      "description": "Kart arcade 3D com ETs e tela dividida 2P, feito em Godot 4 (Raccons Games / UNIFEOB)",
+      "html_url": "https://github.com/henrique-molinari/universo-kart",
+      "homepage": null,
+      "language": "GDScript",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-10-18T20:46:21Z"
+    },
+    {
+      "name": "integradata-apis",
+      "description": "Integração de dados com APIs REST em Python: SQLite, PostgreSQL, Firebase, MongoDB e Excel",
+      "html_url": "https://github.com/henrique-molinari/integradata-apis",
+      "homepage": null,
+      "language": "Python",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-10-06T00:54:26Z"
+    },
+    {
+      "name": "aula17.08.26",
+      "description": "Repositório contendo a aula de Integração de dados do dia 17/08/2026",
+      "html_url": "https://github.com/henrique-molinari/aula17.08.26",
+      "homepage": null,
+      "language": "Python",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-08-18T01:19:50Z"
+    },
+    {
+      "name": "aula12.08.2026",
+      "description": "Primeiros testes das aulas de backend - Professor Nivaldo",
+      "html_url": "https://github.com/henrique-molinari/aula12.08.2026",
+      "homepage": null,
+      "language": "JavaScript",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-08-13T00:22:59Z"
+    },
+    {
+      "name": "flutter-in-app-splash-screen",
+      "description": "Projeto demonstrando como criar uma Flutter In-App Splash Screen (tela inicial dentro do app) sem uso de bibliotecas externas.",
+      "html_url": "https://github.com/henrique-molinari/flutter-in-app-splash-screen",
+      "homepage": null,
+      "language": "Dart",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-05-15T19:54:02Z"
+    },
+    {
+      "name": "projeto-p1-henrique",
+      "description": "App Flutter (Splash, Login, Cadastro e Home) utilizando arquitetura MVVM e dados mockados em memória (sem banco de dados). Atividade Avaliativa.",
+      "html_url": "https://github.com/henrique-molinari/projeto-p1-henrique",
+      "homepage": null,
+      "language": "Dart",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-03-29T10:26:42Z"
+    }
+  ]
+}
