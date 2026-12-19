@@ -1,15 +1,13 @@
 import { content } from '../content'
 import { Decode } from '../effects/Decode'
 import { Emblem } from '../effects/Emblem'
-import { assetUrl, projectHref } from '../lib/route'
-
-const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
-export const projectImage = (path: string) => assetUrl(path, import.meta.env.BASE_URL)
+import { neighbors } from '../lib/projects'
+import { projectHref } from '../lib/route'
+import { formatMonthYear } from '../lib/text'
+import { ext, projectImage } from './shared'
 
 export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
-  const list = content.projects
-  const i = list.findIndex((p) => p.name === name)
-  const p = list[i]
+  const { current: p, prev, next } = neighbors(content.projects, name)
   if (!p) {
     return (
       <section className="panel" aria-labelledby="nf">
@@ -19,9 +17,7 @@ export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
     )
   }
   const d = content.details[p.name]
-  const prev = i > 0 ? list[i - 1] : null
-  const next = i < list.length - 1 ? list[i + 1] : null
-  const date = p.pushed_at ? new Date(p.pushed_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : ''
+  const date = formatMonthYear(p.pushed_at, 'long')
   return (
     <article className="project">
       <p className="back"><a href="#/">← voltar aos projetos</a></p>
