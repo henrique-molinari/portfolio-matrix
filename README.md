@@ -23,10 +23,11 @@
 ## Destaques
 
 - **Projetos sempre atualizados.** A seção vem da API pública do GitHub (`npm run sync:github`), que descarta forks, repositórios arquivados e sem descrição e ordena por estrelas e atividade recente. Há um snapshot versionado como contingência e um arquivo de overrides para ajustes manuais.
+- **Página própria para cada projeto** (`#/projeto/<repositório>`): resumo, o que foi criado, conquistas e entregas, tecnologias, logo quando existe e navegação entre projetos. Rotas por hash, então funciona em qualquer hospedagem estática.
 - **Conteúdo editável sem tocar no código.** Perfil, experiência, feitos, apresentações e habilidades ficam em arquivos JSON. Seção sem dados reais fica oculta; nada é inventado.
 - **Efeitos com critério de engenharia**, não só de estética (veja abaixo).
 - **Acessibilidade tratada como requisito**: `prefers-reduced-motion`, navegação por teclado, foco visível, contraste AA e leitura correta dos títulos decodificados por leitores de tela.
-- **Leve**: cerca de 74 KB de JavaScript inicial (gzip), fonte mono self-hosted e nenhuma imagem pesada.
+- **Leve**: cerca de 78 KB de JavaScript inicial (gzip), fonte mono self-hosted e imagens dos projetos carregadas sob demanda.
 
 ## Efeitos
 
@@ -75,12 +76,13 @@ Tudo fica em `src/content/`:
 | `achievements.json` | `[{ "titulo", "descricao?", "data?", "link?" }]` |
 | `talks.json` | `[{ "titulo", "evento?", "data?", "link?", "descricao?" }]` |
 | `skills.json` | `[{ "categoria", "itens": ["..."] }]`. Se vazio, as habilidades são derivadas das linguagens dos repositórios |
+| `project-details.json` | Por repositório: `resumo`, `status?`, `criei[]`, `conquistas[]`, `tecnologias[]`, `nota?`, `imagem?`. Listas vazias ocultam a seção na página do projeto |
 | `projects.overrides.json` | `destaques` (ordem), `ocultar` (repositórios) e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
 
-Para usar uma logo real em um projeto, coloque o arquivo em `public/logos/` e aponte-o:
+Projetos com logo (hoje WaitOrBuy e Universo Kart) mostram a imagem no cartão e na página; os demais usam um emblema gerado. Para adicionar uma logo, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes` do `projects.overrides.json`, que tem prioridade):
 
 ```json
-{ "ajustes": { "telos": { "imagem": "/logos/telos.png" } } }
+{ "telos": { "imagem": "projects/telos.png" } }
 ```
 
 Seções sem dados não aparecem no site nem na navegação.
@@ -92,7 +94,7 @@ src/
   content/     JSON editável + loader tipado (loadContent)
   effects/     chuva, decodificação, rain wipe, emblema, hook de reduced-motion
   lib/         lógica pura e testada: decodificação, filtro/ordenação, emblema
-  sections/    seções da página
+  sections/    seções da página e página de projeto
   App.tsx      composição, navegação e transições
 scripts/       sync do GitHub, capturas, auditoria de acessibilidade
 docs/          catálogo de efeitos e checklists de verificação
