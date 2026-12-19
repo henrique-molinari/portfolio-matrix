@@ -7,11 +7,11 @@ const url = 'http://localhost:4173/'
 for (let i = 0; i < 50; i++) { try { if ((await fetch(url)).ok) break } catch { /* aguarda */ } await new Promise((r) => setTimeout(r, 200)) }
 const b = await chromium.launch()
 try {
-  for (const pill of ['animado']) {
+  for (const route of ['', '#/projeto/WaitOrBuy', '#/projeto/telos']) {
     const page = await (await b.newContext({ reducedMotion: 'reduce' })).newPage()
     
-    await page.goto(url); await page.waitForTimeout(800)
+    await page.goto(url + route); await page.waitForTimeout(800)
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-    console.log(pill, 'violações:', r.violations.map((v) => `${v.id}(${v.nodes.length})`).join(', ') || 'nenhuma')
+    console.log(route || 'início', 'violações:', r.violations.map((v) => `${v.id}(${v.nodes.length})`).join(', ') || 'nenhuma')
   }
 } finally { await b.close(); srv.kill() }
