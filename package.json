@@ -11,7 +11,9 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",
-    "sync:github": "node scripts/sync-github.mjs"
+    "sync:github": "node scripts/sync-github.mjs",
+    "knip": "knip",
+    "auditar": "bash scripts/auditar.sh ."
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
@@ -29,6 +31,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
+    "knip": "^6.57.0",
     "playwright": "^1.66.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

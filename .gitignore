@@ -3,3 +3,4 @@ dist
 shots
 *.log
 tsconfig.tsbuildinfo
+auditoria-saida.txt
