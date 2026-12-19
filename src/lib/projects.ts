@@ -37,3 +37,18 @@ export function applyOverrides(repos: Repo[], o: Overrides): Project[] {
   const rank = (n: string) => { const i = o.destaques.indexOf(n); return i < 0 ? Infinity : i }
   return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p.name) - rank(b.p.name) || a.i - b.i).map((x) => x.p)
 }
+
+export interface SkillGroup { categoria: string; itens: string[] }
+
+/** Linguagens dos projetos, da mais usada para a menos usada (empate: ordem de entrada). */
+export function languagesByUse(projects: Pick<Repo, 'language'>[]): string[] {
+  const counts = new Map<string, number>()
+  for (const r of projects) if (r.language) counts.set(r.language, (counts.get(r.language) ?? 0) + 1)
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l)
+}
+
+/** Projetos vizinhos na lista (anterior/próximo) e índice; `current` é null se o nome não existe. */
+export function neighbors<T extends { name: string }>(list: T[], name: string) {
+  const i = list.findIndex((p) => p.name === name)
+  return { current: list[i] ?? null, prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null }
+}

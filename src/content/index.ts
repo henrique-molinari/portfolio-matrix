@@ -6,15 +6,14 @@ import skillsRaw from './skills.json'
 import overridesRaw from './projects.overrides.json'
 import snapshotRaw from './github.snapshot.json'
 import detailsRaw from './project-details.json'
-import { applyOverrides, type Overrides, type Project, type Repo } from '../lib/projects'
+import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo, type SkillGroup } from '../lib/projects'
 
-export interface Profile { nome: string; headline: string; sobre: string; localizacao: string; links: { github: string; linkedin: string; email: string; site: string } }
-export interface Experience { cargo: string; empresa: string; inicio: string; fim?: string; local?: string; descricao?: string }
-export interface Achievement { titulo: string; descricao?: string; data?: string; link?: string }
-export interface Talk { titulo: string; evento?: string; data?: string; link?: string; descricao?: string }
-export interface SkillGroup { categoria: string; itens: string[] }
+interface Profile { nome: string; headline: string; sobre: string; localizacao: string; links: { github: string; linkedin: string; email: string; site: string } }
+interface Experience { cargo: string; empresa: string; inicio: string; fim?: string; local?: string; descricao?: string }
+interface Achievement { titulo: string; descricao?: string; data?: string; link?: string }
+interface Talk { titulo: string; evento?: string; data?: string; link?: string; descricao?: string }
 
-export interface ProjectDetail { resumo: string; status?: string; criei: string[]; conquistas: string[]; tecnologias: string[]; nota?: string; imagem?: string }
+interface ProjectDetail { resumo: string; status?: string; criei: string[]; conquistas: string[]; tecnologias: string[]; nota?: string; imagem?: string }
 
 export interface Content {
   details: Record<string, ProjectDetail>
@@ -56,9 +55,7 @@ export function loadContent(raw: RawContent): Content {
   let skills = arr<SkillGroup>(raw.skills).filter((g) => g && g.categoria && arr(g.itens).length > 0)
   let skillsDerived = false
   if (skills.length === 0) {
-    const counts = new Map<string, number>()
-    for (const r of projects) if (r.language) counts.set(r.language, (counts.get(r.language) ?? 0) + 1)
-    const langs = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l)
+    const langs = languagesByUse(projects)
     if (langs.length) { skills = [{ categoria: 'Linguagens nos repositórios públicos', itens: langs }]; skillsDerived = true }
   }
   return {

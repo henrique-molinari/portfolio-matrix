@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyOverrides, filterAndSort } from './projects'
+import { applyOverrides, filterAndSort, languagesByUse, neighbors } from './projects'
 
 const base = { html_url: 'u', pushed_at: '2026-01-01T00:00:00Z', stargazers_count: 0 }
 const raw = [
@@ -25,4 +25,19 @@ describe('applyOverrides', () => {
     expect(out.map((p) => p.name)).toEqual(['a', 'estrela'])
     expect(out[0].titulo).toBe('A!')
   })
+})
+
+describe('languagesByUse', () => {
+  it('ordena por uso e ignora nulos', () => {
+    expect(languagesByUse([{ language: 'Dart' }, { language: 'Python' }, { language: null }, { language: 'Python' }])).toEqual(['Python', 'Dart'])
+  })
+})
+describe('neighbors', () => {
+  const l = [{ name: 'a' }, { name: 'b' }, { name: 'c' }]
+  it('meio, início e fim', () => {
+    expect(neighbors(l, 'b')).toEqual({ current: l[1], prev: l[0], next: l[2] })
+    expect(neighbors(l, 'a').prev).toBeNull()
+    expect(neighbors(l, 'c').next).toBeNull()
+  })
+  it('nome inexistente', () => expect(neighbors(l, 'x')).toEqual({ current: null, prev: null, next: null }))
 })
