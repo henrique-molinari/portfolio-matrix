@@ -27,4 +27,16 @@ describe('loadContent', () => {
     expect(c.skillsDerived).toBe(false)
     expect(c.skills[0].itens).toEqual(['y'])
   })
+  it('detalhes: ausentes viram vazio e itens em branco são descartados', () => {
+    expect(loadContent({}).details).toEqual({})
+    const c = loadContent({ details: { a: { resumo: ' x ', criei: ['ok', ''], conquistas: undefined } } })
+    expect(c.details.a).toMatchObject({ resumo: 'x', criei: ['ok'], conquistas: [], tecnologias: [] })
+  })
+  it('imagem do detalhe vai para o projeto, e o override manual tem prioridade', () => {
+    const r = { name: 'p', language: null, description: 'd', html_url: 'u', homepage: null, topics: [], stargazers_count: 0, pushed_at: '' }
+    const d = { p: { imagem: 'projects/p.svg' } }
+    expect(loadContent({ snapshot: { repos: [r] }, details: d }).projects[0].imagem).toBe('projects/p.svg')
+    const o = { ajustes: { p: { imagem: 'meu.png' } } }
+    expect(loadContent({ snapshot: { repos: [r] }, details: d, overrides: o }).projects[0].imagem).toBe('meu.png')
+  })
 })

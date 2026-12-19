@@ -1,0 +1,112 @@
+{
+  "telos": {
+    "status": "Em desenvolvimento (pré-alpha): ainda sem funcionalidades prontas.",
+    "resumo": "Calculadora tributária para empresários estimarem, em português claro, quanto vão pagar de CBS, IBS e Imposto Seletivo na Reforma Tributária, apoiada no motor de cálculo oficial e de código aberto da Receita Federal.",
+    "criei": [
+      "Desenho do produto: cálculo por item, cenários, transição de 2026 a 2033, preço e margem e fluxo de caixa",
+      "Arquitetura em que o motor oficial roda como serviço isolado, acessado por um adaptador, sem reimplementar as fórmulas",
+      "Modelo de premissas de alíquotas por ano, com fonte, data e status (definitiva ou premissa)",
+      "Documentação com roadmap por marcos (M0 a M6), aviso legal e tratamento de privacidade (LGPD)"
+    ],
+    "conquistas": [],
+    "tecnologias": ["Java", "Spring Boot", "React", "TypeScript", "Vite", "PostgreSQL", "Docker Compose"],
+    "nota": "Stack inicial, ainda provisória."
+  },
+  "WaitOrBuy": {
+    "imagem": "projects/waitorbuy.svg",
+    "resumo": "Comparador de preços de jogos de PC: mostra o mesmo jogo em várias lojas, em reais, do mais barato ao mais caro, guarda o histórico de preços, avisa quando o jogo chega ao preço desejado e responde \"vale esperar?\".",
+    "criei": [
+      "ETL em Python que coleta preços das lojas e alimenta o banco",
+      "API em FastAPI com contrato documentado",
+      "Interface em React: busca, página do jogo com veredito e histórico, wishlist, alertas, avisos e login",
+      "Veredito \"vale esperar?\", que compara o preço atual com o histórico e com as grandes liquidações"
+    ],
+    "conquistas": [
+      "Preço real em reais em Steam, GOG, Epic, Nuuvem e Instant Gaming; nas demais lojas, conversão pela cotação PTAX do Banco Central",
+      "Três bancos integrados no mesmo produto: PostgreSQL, MongoDB e Firebase",
+      "Demonstração completa subindo com um único comando, via Docker",
+      "Pipeline no Apache Hop e workflow no KNIME para o e-mail com os jogos da wishlist em bom preço"
+    ],
+    "tecnologias": ["Python", "FastAPI", "PostgreSQL", "MongoDB", "Firebase", "React", "Docker", "Apache Hop", "KNIME"]
+  },
+  "fluxo-contabil-ofx": {
+    "resumo": "Mini ERP financeiro que transforma extratos bancários OFX em informação: importa, classifica, analisa em painel e exporta.",
+    "criei": [
+      "Importação de extratos OFX com prévia antes de gravar e detecção de contas duplicadas",
+      "Classificação automática das movimentações em categorias, com ajuste manual",
+      "Painel de análise com totais, gastos por categoria, comparação mensal e evolução do saldo",
+      "Login com três perfis (analista fiscal, estagiário e gestor), comentários nas contas e tarefas delegadas pelo gestor"
+    ],
+    "conquistas": [
+      "Exportação dos dados tratados em CSV, Excel, TXT ou OFX",
+      "Segurança no backend: JWT de curta duração, refresh token com rotação, bcrypt, validação com zod, limite de tentativas de login e proteção contra CSV injection",
+      "Testes automatizados com node:test e coleção do Insomnia com 78 requisições",
+      "Diagramas PlantUML de classes e do modelo de dados"
+    ],
+    "tecnologias": ["Node.js", "Express", "Sequelize", "PostgreSQL", "React", "Vite", "JWT", "Recharts"]
+  },
+  "projeto-ofx": {
+    "resumo": "Mini ERP financeiro que lê extratos OFX, grava as movimentações no PostgreSQL, classifica cada uma em categorias e mostra tudo em um painel com gráficos. Nasceu como uma atividade simples de leitura de arquivo e cresceu em etapas até virar uma aplicação completa.",
+    "criei": [
+      "Leitura do OFX no terminal e depois gravação das movimentações no PostgreSQL (hospedado no Neon)",
+      "Backend em Python com Flask, que serve a API usada pelo frontend",
+      "Frontend em React com quatro módulos: painel de análise, importação, tratamento e exportação"
+    ],
+    "conquistas": [
+      "Classificação automática por categorias, com troca manual",
+      "Importação com prévia que já avisa o que é duplicado",
+      "Exportação em CSV, planilha Excel, TXT e um novo OFX"
+    ],
+    "tecnologias": ["Python", "Flask", "ofxparse", "PostgreSQL", "React", "Vite", "Recharts"]
+  },
+  "universo-kart": {
+    "imagem": "projects/universo-kart.png",
+    "resumo": "Kart arcade 3D com ETs, tela dividida para 2 jogadores e muito drift, ambientado no campus da UNIFEOB. Um projeto da Raccons Games para a UNIFEOB, feito em Godot.",
+    "criei": [
+      "Corrida em tela dividida para dois jogadores, com controle ou teclado",
+      "Seis karts por corrida: dois jogadores e quatro corredores de IA que usam itens, desviam de bananas e fazem drift",
+      "Cinco itens, incluindo o Pulso UNIFEOB, que só sai para quem está atrás",
+      "Dois ETs escolhíveis, com oito cores de traje, e cinemática de fim de corrida"
+    ],
+    "conquistas": [
+      "Quase tudo gerado por código: pista, karts, personagens, shaders, música e efeitos sonoros",
+      "Drift com mini-turbo em três níveis e largada com boost",
+      "Shaders próprios para concreto, prédios, terreno, capacete, traje e caixas de item"
+    ],
+    "tecnologias": ["Godot", "GDScript"]
+  },
+  "integradata-apis": {
+    "resumo": "Projeto da disciplina de Integração de Dados: a empresa fictícia LojaTech tem informações espalhadas em sistemas diferentes, e o objetivo foi construir uma sequência de APIs REST em Python que consulta cada fonte, consolida os dados de um cliente e os exporta.",
+    "criei": [
+      "Seis APIs em Flask, cada uma em uma porta: clientes, compras, financeiro, consolidação, dados consolidados e exportação",
+      "Fluxo que lê SQLite, PostgreSQL e Firebase, consolida no MongoDB e exporta para Excel",
+      "Coleção do Insomnia com todos os testes e a documentação de cada requisição"
+    ],
+    "conquistas": [
+      "Cinco fontes de dados diferentes integradas: SQLite, PostgreSQL, Firebase, MongoDB e Excel",
+      "Script que sobe as seis APIs de uma vez"
+    ],
+    "tecnologias": ["Python", "Flask", "SQLite", "PostgreSQL", "Firebase", "MongoDB", "Excel"]
+  },
+  "flutter-in-app-splash-screen": {
+    "resumo": "Demonstração de como criar uma splash screen não nativa no Flutter: em vez das configurações do sistema operacional, a tela de abertura é um widget manual dentro da pasta lib, com total controle de fluxo.",
+    "criei": [
+      "Splash screen como StatefulWidget, com Future.delayed no initState para controlar o tempo de exibição",
+      "Transição com Navigator.pushReplacement, para o usuário não voltar à splash pelo botão voltar",
+      "Código organizado em classes e arquivos independentes, seguindo orientação a objetos"
+    ],
+    "conquistas": [],
+    "tecnologias": ["Flutter", "Dart"]
+  },
+  "projeto-p1-henrique": {
+    "resumo": "Atividade avaliativa de Flutter: app com splash, login, cadastro e home, usando arquitetura MVVM e dados mockados em memória.",
+    "criei": [
+      "Splash screen que navega sozinha para o login após 3 segundos",
+      "Login e cadastro com validação de campos e checagem de e-mail duplicado",
+      "Home exibida após o login, com botão de logout",
+      "Camada de dados com padrão Singleton para compartilhar a lista de usuários entre as telas"
+    ],
+    "conquistas": [],
+    "tecnologias": ["Flutter", "Dart", "MVVM", "ChangeNotifier"]
+  }
+}
