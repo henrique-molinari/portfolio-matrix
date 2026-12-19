@@ -62,6 +62,8 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript sem emitir arquivos |
 | `npm test` | Testes unitários (Vitest) |
+| `npm run knip` | Detecta arquivos, exports e dependências sem uso |
+| `npm run auditar` | Auditoria heurística de estrutura, duplicação, código morto e dependências |
 | `npm run sync:github` | Atualiza `src/content/github.snapshot.json` a partir do GitHub |
 | `npm run shots` | Capturas em 375, 768 e 1280 px, animadas e com movimento reduzido (requer build) |
 
@@ -93,16 +95,17 @@ Seções sem dados não aparecem no site nem na navegação.
 src/
   content/     JSON editável + loader tipado (loadContent)
   effects/     chuva, decodificação, rain wipe, emblema, hook de reduced-motion
-  lib/         lógica pura e testada: decodificação, filtro/ordenação, emblema
+  lib/         regras puras e testadas: projetos, seções visíveis, rotas, texto, emblema, decodificação
   sections/    seções da página e página de projeto
   App.tsx      composição, navegação e transições
 scripts/       sync do GitHub, capturas, auditoria de acessibilidade
-docs/          catálogo de efeitos e checklists de verificação
+docs/          projeto, decisões (ADRs), regras de negócio, convenções, auditoria e checklists
 ```
 
 ## Qualidade
 
-- Testes unitários cobrem decodificação, filtro e ordenação de projetos, overrides, emblema e carregamento de conteúdo com listas vazias.
+- Testes unitários cobrem as regras de conteúdo (filtro e ordenação de projetos, overrides, seções visíveis, rotas, texto), decodificação, emblema e carregamento de conteúdo com listas vazias.
+- Código morto e dependências sem uso: `npm run knip`. Decisões em `docs/adr/`, regras em `docs/regras-de-negocio.md`.
 - Auditoria automática com axe-core (WCAG A/AA): `node scripts/a11y.mjs` (requer build).
 - Orçamentos: JS inicial até 150 KB gzip, CLS abaixo de 0,1, LCP abaixo de 2,5 s.
 
