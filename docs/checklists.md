@@ -18,5 +18,5 @@ Visual
 [ ] capturas 375/768/1280 revisadas      [ ] texto legível sobre a chuva
 [ ] sem asset do filme                   [ ] modo rápido legível e completo
 Entrega
-[ ] workflow de deploy presente          [ ] README com rodar/editar/publicar
+[ ] build com VITE_BASE correto          [ ] README com rodar/editar/publicar
 [ ] entrega final no formato fixo

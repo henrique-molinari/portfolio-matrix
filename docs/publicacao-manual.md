@@ -1,6 +1,10 @@
-# Publicação manual
+# Publicação
 
-Passos manuais: criar o repositório no GitHub, dar push, e em Settings > Pages
-escolher "GitHub Actions" como fonte. Se o repositório não for
-henrique-molinari.github.io, configurar `base` no vite.config.ts com o nome do
-repositório. (Verifique as versões atuais das actions antes de publicar.)
+O site é estático. Gere o build e publique o conteúdo de `dist/` em qualquer hospedagem.
+
+    VITE_BASE=/ npm run build
+
+- Domínio próprio ou subdomínio: use `VITE_BASE=/`.
+- Subcaminho (por exemplo `usuario.github.io/repositorio`): use `VITE_BASE=/repositorio/`.
+- No Git Bash do Windows, prefixe o comando com `MSYS_NO_PATHCONV=1`.
+- Se o servidor rodar nginx em container, garanta que os arquivos estejam legíveis (`chmod -R a+rX`).

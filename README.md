@@ -106,9 +106,7 @@ docs/          catálogo de efeitos e checklists de verificação
 
 ## Publicação
 
-**GitHub Pages**: o workflow em `.github/workflows/deploy.yml` roda lint, typecheck, testes e build a cada push na `main`. Em *Settings → Pages*, escolha **GitHub Actions** como fonte. A base do Vite vem de `VITE_BASE` (o workflow usa `/<nome-do-repositório>/`; para `usuario.github.io`, use `/`).
-
-**Qualquer hospedagem estática**: gere o build e publique `dist/`.
+O site é estático: gere o build e publique o conteúdo de `dist/` em qualquer hospedagem (Netlify, Vercel, GitHub Pages, servidor próprio com nginx). Em hospedagem sob subcaminho (como `usuario.github.io/repositorio`), defina `VITE_BASE=/repositorio/`.
 
 ```bash
 VITE_BASE=/ npm run build
