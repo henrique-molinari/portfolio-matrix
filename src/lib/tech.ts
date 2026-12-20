@@ -1,6 +1,6 @@
 import {
   siJavascript, siTypescript, siPython, siDart, siCss, siHtml5, siReact, siFlutter, siPostgresql,
-  siSupabase, siFirebase, siMysql, siNodedotjs, siGit, siGithub, siDocker, siVite, siFastapi, siSpringboot, siGodotengine,
+  siC, siKnime, siSupabase, siFirebase, siMysql, siNodedotjs, siGit, siGithub, siDocker, siVite, siFastapi, siSpringboot, siGodotengine,
 } from 'simple-icons'
 
 /** Logo de uma tecnologia: caminho SVG (simple-icons, CC0) ou arquivo em public/tech (Java e AWS, que o simple-icons não distribui). */
@@ -18,6 +18,9 @@ const TECHS: Tech[] = [
   si('CSS', siCss), si('HTML', siHtml5), si('React', siReact), si('Flutter', siFlutter),
   si('PostgreSQL', siPostgresql), si('Supabase', siSupabase), si('Firebase', siFirebase), si('MySQL', siMysql),
   { nome: 'AWS', src: 'tech/aws.svg' },
+  // Ícones próprios e genéricos: o simple-icons não distribui o logotipo do Power BI e não há um oficial para IoT.
+  { nome: 'IoT', src: 'tech/iot.svg' }, { nome: 'Power BI', src: 'tech/powerbi.svg' },
+  si('C', siC), si('KNIME', siKnime),
   si('Git', siGit), si('GitHub', siGithub), si('Node.js', siNodedotjs), si('Docker', siDocker), si('Vite', siVite), si('FastAPI', siFastapi),
   si('Spring Boot', siSpringboot), si('Godot', siGodotengine),
 ]

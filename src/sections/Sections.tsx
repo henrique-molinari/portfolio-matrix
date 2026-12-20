@@ -28,17 +28,17 @@ export function Hero() {
           {p.links.linkedin && <Button href={p.links.linkedin} external icon={<LinkedinIcon />}>LinkedIn</Button>}
           {c.projects.length > 0 && <Button href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
         </p>
-        {c.projects.length > 0 && (
-          <dl className="stats">
-            <div><dt>projetos em destaque</dt><dd>{c.projects.length}</dd></div>
-            {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
-          </dl>
-        )}
       </div>
       {p.foto && (
         <figure className="portrait">
           <img src={publicUrl(p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
         </figure>
+      )}
+      {c.projects.length > 0 && (
+        <dl className="stats">
+          <div><dt>projetos em destaque</dt><dd>{c.projects.length}</dd></div>
+          {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
+        </dl>
       )}
     </header>
   )

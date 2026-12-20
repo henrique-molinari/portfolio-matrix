@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 const GLYPHS = Array.from({ length: 0x60 }, (_, i) => String.fromCharCode(0x30a0 + i)).join('') + '0123456789:=*+<>|'
+/** Velocidade da queda: 1 = ritmo original (linhas por quadro a 60 fps). */
+const SPEED = 0.45
 const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
 
 /** E1: chuva digital. Canvas fixo; pausa com aba oculta; DPR<=2; 30 fps no mobile; quadro estático em reduced-motion. */
@@ -31,18 +33,18 @@ export function MatrixRain({ still }: { still: boolean }) {
       ctx.textBaseline = 'top'
     }
 
-    const step = () => {
-      ctx.fillStyle = 'rgba(0,0,0,0.08)'
+    const step = (dt: number) => {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, 0.08 * SPEED * dt).toFixed(3)})`
       ctx.fillRect(0, 0, w, h)
       for (let i = 0; i < cols; i++) {
-        const x = i * size, y = Math.floor(drops[i]) * size
-        if (y >= 0) {
+        const x = i * size, row = Math.floor(drops[i]), y = row * size
+        drops[i] += speeds[i] * SPEED * dt
+        if (y >= 0 && Math.floor(drops[i]) !== row) { // só desenha ao entrar numa nova linha
           // cabeça anterior vira verde, nova cabeça é branco-esverdeada
           ctx.fillStyle = '#00ff41'; ctx.fillText(heads[i], x, y - size)
           heads[i] = pick()
           ctx.fillStyle = '#d8ffe4'; ctx.fillText(heads[i], x, y)
         }
-        drops[i] += speeds[i]
         if (drops[i] * size > h && Math.random() > 0.975) drops[i] = Math.random() * -20
       }
     }
@@ -62,8 +64,8 @@ export function MatrixRain({ still }: { still: boolean }) {
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop)
       if (mobile() && t - last < 33) return
+      step(Math.min(4, (t - (last || t - 16.7)) / 16.7)) // dt em quadros de 60 fps: mesma velocidade em qualquer taxa
       last = t
-      step()
     }
     const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop) }
     const stop = () => { cancelAnimationFrame(raf); raf = 0 }
