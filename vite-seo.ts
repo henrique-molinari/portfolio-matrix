@@ -6,7 +6,7 @@ import { shortText } from './src/lib/text'
 function input(): SeoInput {
   const { profile: p, projects, details } = content
   return {
-    nome: p.nome, headline: p.headline, sobre: p.sobre, url: p.links.site,
+    nome: p.nome, headline: p.headline, sobre: p.sobre, url: p.links.site, imagem: p.foto && p.links.site ? `${p.links.site.replace(/\/+$/, '')}/${p.foto}` : undefined,
     sameAs: [p.links.github, p.links.linkedin].filter(Boolean),
     projects: projects.map((r) => ({ titulo: r.titulo, resumo: shortText(details[r.name]?.resumo || r.description), url: `${p.links.site}/#/projeto/${encodeURIComponent(r.name)}`, repoUrl: r.html_url })),
   }
@@ -34,6 +34,7 @@ export function seoPlugin(): Plugin {
         `<meta property="og:url" content="${url}" />`,
         `<meta property="profile:first_name" content="${attr(i.nome.split(' ')[0])}" />`,
         `<meta property="profile:last_name" content="${attr(i.nome.split(' ').slice(1).join(' '))}" />`,
+        ...(i.imagem ? [`<meta property="og:image" content="${i.imagem}" />`, `<meta property="og:image:alt" content="Foto de ${attr(i.nome)}" />`] : []),
         `<meta name="twitter:card" content="summary" />`,
         `<meta name="twitter:title" content="${attr(t)}" />`,
         `<meta name="twitter:description" content="${attr(d)}" />`,

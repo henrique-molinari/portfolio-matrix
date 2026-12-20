@@ -4,8 +4,10 @@ import { languagesByUse } from '../lib/projects'
 import { visibleSections } from '../lib/sections'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
-import { ext } from './shared'
+import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+import { ext, publicUrl } from './shared'
 
+const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 export const SECTIONS = visibleSections(c)
 
 export function Hero({ fx }: { fx: boolean }) {
@@ -13,20 +15,27 @@ export function Hero({ fx }: { fx: boolean }) {
   const langs = languagesByUse(c.projects).length
   return (
     <header className="hero">
-      <p className="prompt">&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
-      <h1><Decode text={p.nome} enabled={fx} /></h1>
-      {p.headline && <p className="lead">{p.headline}</p>}
-      {p.localizacao && <p className="muted">{p.localizacao}</p>}
-      <p className="cta">
-        {p.links.github && <a className="btn solid" href={p.links.github} {...ext}>GitHub</a>}
-        {p.links.linkedin && <a className="btn" href={p.links.linkedin} {...ext}>LinkedIn</a>}
-        {c.projects.length > 0 && <a className="btn ghost" href="#projetos">ver projetos ↓</a>}
-      </p>
-      {c.projects.length > 0 && (
-        <dl className="stats">
-          <div><dt>projetos públicos</dt><dd>{c.projects.length}</dd></div>
-          {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
-        </dl>
+      <div className="hero-text">
+        <p className="prompt">&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
+        <h1><Decode text={p.nome} enabled={fx} /></h1>
+        {p.headline && <p className="lead">{p.headline}</p>}
+        {p.localizacao && <p className="muted">{p.localizacao}</p>}
+        <p className="cta">
+          {p.links.github && <a className="btn solid" href={p.links.github} {...ext}><GithubIcon />GitHub</a>}
+          {p.links.linkedin && <a className="btn" href={p.links.linkedin} {...ext}><LinkedinIcon />LinkedIn</a>}
+          {c.projects.length > 0 && <a className="btn ghost" href="#projetos">ver projetos<ArrowRightIcon /></a>}
+        </p>
+        {c.projects.length > 0 && (
+          <dl className="stats">
+            <div><dt>projetos em destaque</dt><dd>{c.projects.length}</dd></div>
+            {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
+          </dl>
+        )}
+      </div>
+      {p.foto && (
+        <figure className="portrait">
+          <img src={publicUrl(p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
+        </figure>
       )}
     </header>
   )
@@ -96,11 +105,11 @@ export function Sections({ fx }: { fx: boolean }) {
       )}
       {ids.has('contato') && (
         <Panel id="contato" title="contato" fx={fx}>
-          <ul className="list">
-            {p.links.github && <li><a href={p.links.github} {...ext}>GitHub · henrique-molinari</a></li>}
-            {p.links.linkedin && <li><a href={p.links.linkedin} {...ext}>LinkedIn · henrique-molinari</a></li>}
-            {p.links.email && <li><a href={`mailto:${p.links.email}`}>{p.links.email}</a></li>}
-            {p.links.site && <li><a href={p.links.site} {...ext}>{p.links.site}</a></li>}
+          <p className="muted">Vamos conversar? Estes são os canais públicos.</p>
+          <ul className="contacts">
+            {p.links.github && <li><a className="contact" href={p.links.github} {...ext}><span className="ico"><GithubIcon /></span><span><strong>GitHub</strong><small>{shortUrl(p.links.github)}</small></span></a></li>}
+            {p.links.linkedin && <li><a className="contact" href={p.links.linkedin} {...ext}><span className="ico"><LinkedinIcon /></span><span><strong>LinkedIn</strong><small>{shortUrl(p.links.linkedin)}</small></span></a></li>}
+            {p.links.email && <li><a className="contact" href={`mailto:${p.links.email}`}><span className="ico"><MailIcon /></span><span><strong>E-mail</strong><small>{p.links.email}</small></span></a></li>}
           </ul>
         </Panel>
       )}

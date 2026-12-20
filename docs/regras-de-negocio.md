@@ -11,7 +11,7 @@ Cada regra tem um único dono no código e um teste. O domínio aqui é "o que a
 - Dono: `src/lib/projects.ts` (`filterAndSort`). Testes: `projects.test.ts`.
 
 ## RN-003: Ajustes manuais prevalecem
-- `ocultar` remove; `destaques` vêm primeiro na ordem dada; `ajustes` trocam título, descrição e imagem.
+- `somente` (se preenchido) limita a lista a esses repositórios, na ordem dada, mesmo sem descrição no GitHub (a descrição vem de `project-details.json`); `ocultar` remove; `destaques` vêm primeiro na ordem dada; `ajustes` trocam título, descrição e imagem.
 - Dono: `applyOverrides`. Ajuste de imagem tem prioridade sobre a de `project-details.json` (`src/content/index.ts`).
 
 ## RN-004: Honestidade de conteúdo

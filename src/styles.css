@@ -176,3 +176,34 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .pager a:hover { background: var(--green); color: #000 }
 @media (max-width: 720px) { .phead { grid-template-columns: 1fr; gap: 1.25rem } .part { min-height: 10rem } }
 @media (prefers-reduced-motion: reduce) { .card:hover .more { transform: none } }
+
+/* Foto, botões com ícone e contatos */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 2.5rem; align-items: center }
+.portrait { margin: 0; position: relative; justify-self: end }
+.portrait::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: conic-gradient(from 0deg, var(--green), transparent 40%, var(--green-dim), transparent 80%, var(--green)); filter: blur(14px); opacity: .55; z-index: -1 }
+.portrait img { display: block; width: clamp(150px, 24vw, 240px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 2px solid var(--green); box-shadow: 0 0 28px var(--glow); background: #010603 }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; gap: 1.5rem } .portrait { order: -1; justify-self: start } }
+.btn { display: inline-flex; align-items: center; gap: .55rem; border-radius: 999px; padding: .6rem 1.15rem; line-height: 1.2 }
+.btn svg { flex: none }
+.btn:focus-visible { outline-offset: 3px }
+.back .btn { padding: .45rem 1rem }
+.pager .btn { max-width: 100%; text-align: left }
+.links a { display: inline-flex; align-items: center; gap: .35rem }
+.links svg, .card .more svg { width: 16px; height: 16px }
+.card .more { display: inline-flex; align-items: center; gap: .3rem }
+.contacts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem }
+.contact { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border: 1px solid var(--green-dim); border-radius: 12px; text-decoration: none; color: var(--fg); background: rgba(0,255,65,.04); transition: transform .2s, border-color .2s, box-shadow .2s }
+.contact:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 24px var(--glow); color: #fff }
+.contact .ico { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: #000; border: 1px solid var(--green); color: var(--green); flex: none }
+.contact .ico svg { width: 22px; height: 22px }
+.contact strong { display: block; color: #e8fff0 }
+.contact small { display: block; color: var(--muted); overflow-wrap: anywhere }
+@media (prefers-reduced-motion: reduce) { .contact:hover { transform: none } }
+
+/* Ajustes de layout */
+.cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)) }
+.card .links, .links { flex-wrap: wrap; gap: .5rem .75rem }
+.card .more { white-space: nowrap }
+.card .body p:not(.meta):not(.links) { font-size: .95rem }
+#conteudo:focus { outline: none; box-shadow: none }
+.status { border-radius: 12px }

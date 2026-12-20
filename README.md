@@ -22,7 +22,7 @@
 
 ## Destaques
 
-- **Projetos sempre atualizados.** A seção vem da API pública do GitHub (`npm run sync:github`), que descarta forks, repositórios arquivados e sem descrição e ordena por estrelas e atividade recente. Há um snapshot versionado como contingência e um arquivo de overrides para ajustes manuais.
+- **Projetos sempre atualizados.** A seção vem da API pública do GitHub (`npm run sync:github`), restrita aos repositórios escolhidos em `somente`; sem essa lista, descarta forks, repositórios arquivados e sem descrição e ordena por estrelas e atividade recente. Há um snapshot versionado como contingência e um arquivo de overrides para ajustes manuais.
 - **Página própria para cada projeto** (`#/projeto/<repositório>`): resumo, o que foi criado, conquistas e entregas, tecnologias, logo quando existe e navegação entre projetos. Rotas por hash, então funciona em qualquer hospedagem estática.
 - **Conteúdo editável sem tocar no código.** Perfil, experiência, feitos, apresentações e habilidades ficam em arquivos JSON. Seção sem dados reais fica oculta; nada é inventado.
 - **Efeitos com critério de engenharia**, não só de estética (veja abaixo).
@@ -79,12 +79,12 @@ Tudo fica em `src/content/`:
 | `talks.json` | `[{ "titulo", "evento?", "data?", "link?", "descricao?" }]` |
 | `skills.json` | `[{ "categoria", "itens": ["..."] }]`. Se vazio, as habilidades são derivadas das linguagens dos repositórios |
 | `project-details.json` | Por repositório: `resumo`, `status?`, `criei[]`, `conquistas[]`, `tecnologias[]`, `nota?`, `imagem?`. Listas vazias ocultam a seção na página do projeto |
-| `projects.overrides.json` | `destaques` (ordem), `ocultar` (repositórios) e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
+| `projects.overrides.json` | `somente` (se preenchido, só esses repositórios aparecem, nessa ordem), `destaques`, `ocultar` e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
 
-Projetos com logo (hoje WaitOrBuy e Universo Kart) mostram a imagem no cartão e na página; os demais usam um emblema gerado. Para adicionar uma logo, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes` do `projects.overrides.json`, que tem prioridade):
+Todos os projetos em destaque (PsyASCII Studio, Universo Kart, WaitOrBuy e Extrato.io) têm logo própria e mostram a imagem no cartão e na página; os demais usam um emblema gerado. Para adicionar uma logo, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes` do `projects.overrides.json`, que tem prioridade):
 
 ```json
-{ "telos": { "imagem": "projects/telos.png" } }
+{ "meu-repo": { "imagem": "projects/meu-repo.png" } }
 ```
 
 Seções sem dados não aparecem no site nem na navegação.

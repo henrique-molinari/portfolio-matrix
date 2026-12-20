@@ -3,7 +3,8 @@ import type { Project } from '../lib/projects'
 import { projectHref } from '../lib/route'
 import { formatMonthYear, shortText } from '../lib/text'
 import { Emblem } from '../effects/Emblem'
-import { ext, projectImage } from './shared'
+import { ArrowRightIcon, CodeIcon, ExternalIcon } from './Icons'
+import { ext, publicUrl } from './shared'
 
 export function ProjectCard({ r }: { r: Project }) {
   const resumo = content.details[r.name]?.resumo
@@ -12,7 +13,7 @@ export function ProjectCard({ r }: { r: Project }) {
     <li className="card">
       <div className="bar" aria-hidden="true"><i /><i /><i /><span>{r.name}</span></div>
       <div className="art">
-        {r.imagem ? <img src={projectImage(r.imagem)} alt="" loading="lazy" /> : <Emblem name={r.name} />}
+        {r.imagem ? <img src={publicUrl(r.imagem)} alt="" loading="lazy" /> : <Emblem name={r.name} />}
         {r.language && <span className="lang">{r.language}</span>}
       </div>
       <div className="body">
@@ -24,9 +25,9 @@ export function ProjectCard({ r }: { r: Project }) {
           {date && <span>atualizado em {date}</span>}
         </p>
         <p className="links">
-          <span className="more" aria-hidden="true">ver detalhes →</span>
-          <a href={r.html_url} {...ext}>código<span className="sr-only"> de {r.titulo} no GitHub</span></a>
-          {r.homepage && <a href={r.homepage} {...ext}>site<span className="sr-only"> de {r.titulo}</span></a>}
+          <span className="more" aria-hidden="true">ver detalhes<ArrowRightIcon /></span>
+          <a href={r.html_url} {...ext}><CodeIcon />código<span className="sr-only"> de {r.titulo} no GitHub</span></a>
+          {r.homepage && <a href={r.homepage} {...ext}><ExternalIcon />site<span className="sr-only"> de {r.titulo}</span></a>}
         </p>
       </div>
     </li>
