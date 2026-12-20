@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-18T23:55:45.282Z",
+  "geradoEm": "2026-12-20T01:20:05.137Z",
   "repos": [
     {
       "name": "telos",
@@ -9,7 +9,7 @@
       "language": null,
       "topics": [],
       "stargazers_count": 0,
-      "pushed_at": "2026-12-01T01:23:12Z"
+      "pushed_at": "2026-12-20T01:17:52Z"
     },
     {
       "name": "WaitOrBuy",
@@ -19,17 +19,44 @@
       "language": "Python",
       "topics": [],
       "stargazers_count": 0,
-      "pushed_at": "2026-11-16T02:26:01Z"
+      "pushed_at": "2026-12-20T01:13:41Z"
     },
     {
-      "name": "fluxo-contabil-ofx",
+      "name": "extrato.io",
       "description": "Mini ERP financeiro: importa extratos OFX, classifica, analisa em painel e exporta. Node.js + PostgreSQL + React",
-      "html_url": "https://github.com/henrique-molinari/fluxo-contabil-ofx",
+      "html_url": "https://github.com/henrique-molinari/extrato.io",
       "homepage": null,
       "language": "JavaScript",
       "topics": [],
       "stargazers_count": 0,
-      "pushed_at": "2026-11-05T00:39:47Z"
+      "pushed_at": "2026-12-20T01:08:54Z"
+    },
+    {
+      "name": "psyascii-studio",
+      "description": "",
+      "html_url": "https://github.com/henrique-molinari/psyascii-studio",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [],
+      "stargazers_count": 0,
+      "pushed_at": "2026-12-19T21:33:51Z"
+    },
+    {
+      "name": "portfolio-matrix",
+      "description": "Portfólio pessoal com tema Matrix: chuva digital, texto decodificado e projetos sincronizados do GitHub. React + TypeScript + Vite.",
+      "html_url": "https://github.com/henrique-molinari/portfolio-matrix",
+      "homepage": null,
+      "language": "TypeScript",
+      "topics": [
+        "canvas",
+        "matrix",
+        "portfolio",
+        "react",
+        "typescript",
+        "vite"
+      ],
+      "stargazers_count": 0,
+      "pushed_at": "2026-12-19T16:27:57Z"
     },
     {
       "name": "projeto-ofx",

@@ -9,7 +9,15 @@
       "Documentação com roadmap por marcos (M0 a M6), aviso legal e tratamento de privacidade (LGPD)"
     ],
     "conquistas": [],
-    "tecnologias": ["Java", "Spring Boot", "React", "TypeScript", "Vite", "PostgreSQL", "Docker Compose"],
+    "tecnologias": [
+      "Java",
+      "Spring Boot",
+      "React",
+      "TypeScript",
+      "Vite",
+      "PostgreSQL",
+      "Docker Compose"
+    ],
     "nota": "Stack inicial, ainda provisória."
   },
   "WaitOrBuy": {
@@ -27,7 +35,17 @@
       "Demonstração completa subindo com um único comando, via Docker",
       "Pipeline no Apache Hop e workflow no KNIME para o e-mail com os jogos da wishlist em bom preço"
     ],
-    "tecnologias": ["Python", "FastAPI", "PostgreSQL", "MongoDB", "Firebase", "React", "Docker", "Apache Hop", "KNIME"]
+    "tecnologias": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "MongoDB",
+      "Firebase",
+      "React",
+      "Docker",
+      "Apache Hop",
+      "KNIME"
+    ]
   },
   "fluxo-contabil-ofx": {
     "resumo": "Mini ERP financeiro que transforma extratos bancários OFX em informação: importa, classifica, analisa em painel e exporta.",
@@ -43,7 +61,16 @@
       "Testes automatizados com node:test e coleção do Insomnia com 78 requisições",
       "Diagramas PlantUML de classes e do modelo de dados"
     ],
-    "tecnologias": ["Node.js", "Express", "Sequelize", "PostgreSQL", "React", "Vite", "JWT", "Recharts"]
+    "tecnologias": [
+      "Node.js",
+      "Express",
+      "Sequelize",
+      "PostgreSQL",
+      "React",
+      "Vite",
+      "JWT",
+      "Recharts"
+    ]
   },
   "projeto-ofx": {
     "resumo": "Mini ERP financeiro que lê extratos OFX, grava as movimentações no PostgreSQL, classifica cada uma em categorias e mostra tudo em um painel com gráficos. Nasceu como uma atividade simples de leitura de arquivo e cresceu em etapas até virar uma aplicação completa.",
@@ -57,7 +84,15 @@
       "Importação com prévia que já avisa o que é duplicado",
       "Exportação em CSV, planilha Excel, TXT e um novo OFX"
     ],
-    "tecnologias": ["Python", "Flask", "ofxparse", "PostgreSQL", "React", "Vite", "Recharts"]
+    "tecnologias": [
+      "Python",
+      "Flask",
+      "ofxparse",
+      "PostgreSQL",
+      "React",
+      "Vite",
+      "Recharts"
+    ]
   },
   "universo-kart": {
     "imagem": "projects/universo-kart.png",
@@ -73,7 +108,10 @@
       "Drift com mini-turbo em três níveis e largada com boost",
       "Shaders próprios para concreto, prédios, terreno, capacete, traje e caixas de item"
     ],
-    "tecnologias": ["Godot", "GDScript"]
+    "tecnologias": [
+      "Godot",
+      "GDScript"
+    ]
   },
   "integradata-apis": {
     "resumo": "Projeto da disciplina de Integração de Dados: a empresa fictícia LojaTech tem informações espalhadas em sistemas diferentes, e o objetivo foi construir uma sequência de APIs REST em Python que consulta cada fonte, consolida os dados de um cliente e os exporta.",
@@ -86,7 +124,15 @@
       "Cinco fontes de dados diferentes integradas: SQLite, PostgreSQL, Firebase, MongoDB e Excel",
       "Script que sobe as seis APIs de uma vez"
     ],
-    "tecnologias": ["Python", "Flask", "SQLite", "PostgreSQL", "Firebase", "MongoDB", "Excel"]
+    "tecnologias": [
+      "Python",
+      "Flask",
+      "SQLite",
+      "PostgreSQL",
+      "Firebase",
+      "MongoDB",
+      "Excel"
+    ]
   },
   "flutter-in-app-splash-screen": {
     "resumo": "Demonstração de como criar uma splash screen não nativa no Flutter: em vez das configurações do sistema operacional, a tela de abertura é um widget manual dentro da pasta lib, com total controle de fluxo.",
@@ -96,7 +142,10 @@
       "Código organizado em classes e arquivos independentes, seguindo orientação a objetos"
     ],
     "conquistas": [],
-    "tecnologias": ["Flutter", "Dart"]
+    "tecnologias": [
+      "Flutter",
+      "Dart"
+    ]
   },
   "projeto-p1-henrique": {
     "resumo": "Atividade avaliativa de Flutter: app com splash, login, cadastro e home, usando arquitetura MVVM e dados mockados em memória.",
@@ -107,6 +156,64 @@
       "Camada de dados com padrão Singleton para compartilhar a lista de usuários entre as telas"
     ],
     "conquistas": [],
-    "tecnologias": ["Flutter", "Dart", "MVVM", "ChangeNotifier"]
+    "tecnologias": [
+      "Flutter",
+      "Dart",
+      "MVVM",
+      "ChangeNotifier"
+    ]
+  },
+  "psyascii-studio": {
+    "imagem": "projects/psyascii-studio.png",
+    "resumo": "Transforma imagens e vídeos em arte ASCII psicodélica, direto no navegador, com interface de terminal verde-fósforo, chuva digital e efeitos em tempo real.",
+    "status": "Em evolução: a versão para celular ainda não foi testada em dispositivo real.",
+    "criei": [
+      "Conversão de imagem ou vídeo curto em uma grade de caracteres, editável ao vivo",
+      "Seis conjuntos de caracteres (clássico, blocos, Braille, katakana, binário e personalizado)",
+      "Doze paletas, doze efeitos (como vórtice, caleidoscópio, glitch e chuva digital) e efeitos que reagem ao ponteiro",
+      "Presets e receitas salvas no navegador ou compartilháveis por link, com desfazer e refazer",
+      "Exportação em PNG, texto, HTML animado e vídeo WebM",
+      "Abertura animada com chuva de katakana, que pode ser pulada a qualquer momento"
+    ],
+    "conquistas": [
+      "Roda 100% no navegador: nenhuma imagem é enviada para servidor algum, e não há backend nem analytics",
+      "Feito sem framework de UI, só DOM, Canvas 2D e TypeScript, com poucas dependências",
+      "Desempenho cuidado: atlas de glifos pré-renderizado, resolução de tela limitada e pausa automática em aba oculta",
+      "Pensado para acessibilidade: aviso de fotossensibilidade, botão de pausa sempre visível e respeito a movimento reduzido"
+    ],
+    "tecnologias": [
+      "TypeScript",
+      "Vite",
+      "Vitest",
+      "Canvas 2D"
+    ]
+  },
+  "extrato.io": {
+    "imagem": "projects/extrato-io.svg",
+    "resumo": "Mini ERP financeiro que transforma extratos bancários OFX em informação: importa, classifica, analisa em painel e exporta. Do extrato bancário à informação.",
+    "criei": [
+      "Importação de extratos OFX com prévia antes de gravar e detecção de contas duplicadas",
+      "Classificação automática das movimentações em categorias, com ajuste manual",
+      "Painel de análise com totais, gastos por categoria, comparação mensal e evolução do saldo",
+      "Exportação dos dados tratados em CSV, Excel, TXT ou OFX",
+      "Login com três perfis (analista fiscal, estagiário e gestor), cada um com permissões diferentes",
+      "Comentários do analista nas contas e tarefas delegadas pelo gestor"
+    ],
+    "conquistas": [
+      "Segurança aplicada no backend: JWT de curta duração, refresh token com rotação, senhas com bcrypt, validação com zod, limite de tentativas de login e proteção contra CSV injection",
+      "Tabela de permissões definida em um único arquivo, usada para autorizar cada requisição",
+      "Backend e frontend organizados por módulo, com os mesmos nomes dos dois lados",
+      "Coleção do Insomnia com 119 requisições e testes, além de testes automatizados de unidade e de integração"
+    ],
+    "tecnologias": [
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "Sequelize",
+      "React",
+      "Vite",
+      "JWT"
+    ],
+    "nota": "Os usuários de teste descritos no README existem apenas para desenvolvimento."
   }
 }

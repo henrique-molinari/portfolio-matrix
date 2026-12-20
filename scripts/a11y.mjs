@@ -7,7 +7,7 @@ const url = 'http://localhost:4173/'
 for (let i = 0; i < 50; i++) { try { if ((await fetch(url)).ok) break } catch { /* aguarda */ } await new Promise((r) => setTimeout(r, 200)) }
 const b = await chromium.launch()
 try {
-  for (const route of ['', '#/projeto/WaitOrBuy', '#/projeto/telos']) {
+  for (const route of ['', '#/projeto/extrato.io', '#/projeto/psyascii-studio']) {
     const page = await (await b.newContext({ reducedMotion: 'reduce' })).newPage()
     
     await page.goto(url + route); await page.waitForTimeout(800)

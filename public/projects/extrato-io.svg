@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Extrato.io">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12565a"/>
+      <stop offset="1" stop-color="#071f22"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00c987"/>
+      <stop offset="1" stop-color="#5dffc4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.9" r="0.7">
+      <stop offset="0" stop-color="#00e394" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#00e394" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#glow)"/>
+  <rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+  <!-- "E" formada pelas linhas de um extrato -->
+  <rect x="76" y="115" width="78" height="26" rx="13" fill="url(#acc)"/>
+  <rect x="62" y="62" width="26" height="132" rx="13" fill="#ffffff"/>
+  <rect x="62" y="62" width="126" height="26" rx="13" fill="#ffffff"/>
+  <rect x="62" y="168" width="126" height="26" rx="13" fill="#ffffff"/>
+  <!-- ponto do ".io" -->
+  <circle cx="208" cy="181" r="13" fill="#00e394"/>
+</svg>

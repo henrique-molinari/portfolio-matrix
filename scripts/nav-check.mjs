@@ -19,7 +19,7 @@ try {
     await page.screenshot({ path: `shots/projeto-waitorbuy-${w}.png`, fullPage: true })
     await page.getByRole('link', { name: /voltar aos projetos/ }).click(); await page.waitForTimeout(1200)
     out[`${w}-voltou`] = (await page.locator('#projetos').boundingBox())?.y < h
-    for (const n of ['universo-kart', 'telos']) { await page.goto(`${url}#/projeto/${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `shots/projeto-${n}-${w}.png`, fullPage: true }) }
+    for (const n of ['universo-kart', 'psyascii-studio']) { await page.goto(`${url}#/projeto/${n}`); await page.waitForTimeout(900); await page.screenshot({ path: `shots/projeto-${n}-${w}.png`, fullPage: true }) }
     await page.goBack(); await page.waitForTimeout(900)
     out[`${w}-errs`] = errs
     await page.close()
