@@ -20,7 +20,7 @@
     ],
     "nota": "Stack inicial, ainda provisória."
   },
-  "WaitOrBuy": {
+  "waitorbuy": {
     "imagem": "projects/waitorbuy.svg",
     "resumo": "Comparador de preços de jogos de PC: mostra o mesmo jogo em várias lojas, em reais, do mais barato ao mais caro, guarda o histórico de preços, avisa quando o jogo chega ao preço desejado e responde \"vale esperar?\".",
     "criei": [
@@ -215,5 +215,21 @@
       "JWT"
     ],
     "nota": "Os usuários de teste descritos no README existem apenas para desenvolvimento."
+  },
+  "superquiz": {
+    "resumo": "Quiz multijogador em tempo real para telão e celular: o telão mostra o QR code e o ranking, e cada pessoa joga pelo próprio celular. Transforma uma planilha de perguntas em um jogo ao vivo.",
+    "criei": [
+      "Servidor como autoridade: resposta correta, pontos, poderes e ranking existem só no servidor",
+      "Importação de perguntas por planilha (.xlsx ou .csv), com erros listados por linha e coluna",
+      "Poderes (escudo ou flecha) a cada 3 acertos seguidos",
+      "Sala personalizável: paletas pastéis, imagens entre as perguntas e bonecos montados pelos jogadores",
+      "Comunicação em tempo real por WebSocket, sem dependência externa (nada de CDN)"
+    ],
+    "conquistas": [],
+    "tecnologias": [
+      "Node.js",
+      "TypeScript",
+      "WebSocket"
+    ]
   }
 }

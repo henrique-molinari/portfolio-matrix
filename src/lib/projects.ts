@@ -28,7 +28,7 @@ export interface Overrides {
   somente: string[]
   destaques: string[]
   ocultar: string[]
-  ajustes: Record<string, { titulo?: string; descricao?: string; imagem?: string }>
+  ajustes: Record<string, { titulo?: string; descricao?: string; imagem?: string; site?: string }>
 }
 export interface Project extends Repo { titulo: string; imagem?: string }
 
@@ -37,7 +37,7 @@ export function applyOverrides(repos: Repo[], o: Overrides): Project[] {
   const only = o.somente.length > 0
   const list = repos
     .filter((r) => !o.ocultar.includes(r.name) && (!only || o.somente.includes(r.name)))
-    .map((r) => ({ ...r, titulo: o.ajustes[r.name]?.titulo ?? r.name, description: o.ajustes[r.name]?.descricao ?? r.description, imagem: o.ajustes[r.name]?.imagem }))
+    .map((r) => ({ ...r, titulo: o.ajustes[r.name]?.titulo ?? r.name, description: o.ajustes[r.name]?.descricao ?? r.description, imagem: o.ajustes[r.name]?.imagem, homepage: o.ajustes[r.name]?.site ?? r.homepage }))
   const order = only ? o.somente : o.destaques
   const rank = (n: string) => { const i = order.indexOf(n); return i < 0 ? Infinity : i }
   return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p.name) - rank(b.p.name) || a.i - b.i).map((x) => x.p)

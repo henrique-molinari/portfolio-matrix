@@ -1,45 +1,55 @@
 {
-  "geradoEm": "2026-12-20T01:20:05.137Z",
+  "geradoEm": "2026-12-20T22:31:48.588Z",
   "repos": [
     {
-      "name": "telos",
-      "description": "Telos: simulação de CBS, IBS e IS com o motor oficial da Receita Federal",
-      "html_url": "https://github.com/henrique-molinari/telos",
+      "name": "superquiz",
+      "description": "SuperQuiz",
+      "html_url": "https://github.com/henrique-molinari/superquiz",
       "homepage": null,
-      "language": null,
+      "language": "TypeScript",
       "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-12-20T01:17:52Z"
-    },
-    {
-      "name": "WaitOrBuy",
-      "description": "WaitOrBuy",
-      "html_url": "https://github.com/henrique-molinari/WaitOrBuy",
-      "homepage": "https://waitorbuy.joaoaugusto.dev/",
-      "language": "Python",
-      "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-12-20T01:13:41Z"
+      "stargazers_count": 1,
+      "pushed_at": "2026-12-20T17:36:59Z"
     },
     {
       "name": "extrato.io",
-      "description": "Mini ERP financeiro: importa extratos OFX, classifica, analisa em painel e exporta. Node.js + PostgreSQL + React",
+      "description": "extrato.io",
       "html_url": "https://github.com/henrique-molinari/extrato.io",
       "homepage": null,
       "language": "JavaScript",
       "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-12-20T01:08:54Z"
+      "stargazers_count": 1,
+      "pushed_at": "2026-12-20T17:30:33Z"
+    },
+    {
+      "name": "telos",
+      "description": "Telos",
+      "html_url": "https://github.com/henrique-molinari/telos",
+      "homepage": "https://telos.guaxim.com",
+      "language": "Java",
+      "topics": [],
+      "stargazers_count": 1,
+      "pushed_at": "2026-12-20T17:29:25Z"
+    },
+    {
+      "name": "waitorbuy",
+      "description": "WaitOrBuy",
+      "html_url": "https://github.com/henrique-molinari/waitorbuy",
+      "homepage": "https://waitorbuy.guaxim.com/",
+      "language": "Python",
+      "topics": [],
+      "stargazers_count": 1,
+      "pushed_at": "2026-12-20T17:03:01Z"
     },
     {
       "name": "psyascii-studio",
-      "description": "",
+      "description": "PsyASCII Studio",
       "html_url": "https://github.com/henrique-molinari/psyascii-studio",
-      "homepage": null,
+      "homepage": "https://psyascii.guaxim.com/",
       "language": "TypeScript",
       "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-12-19T21:33:51Z"
+      "stargazers_count": 1,
+      "pushed_at": "2026-12-20T15:50:07Z"
     },
     {
       "name": "portfolio-matrix",
@@ -55,18 +65,8 @@
         "typescript",
         "vite"
       ],
-      "stargazers_count": 0,
+      "stargazers_count": 1,
       "pushed_at": "2026-12-19T16:27:57Z"
-    },
-    {
-      "name": "projeto-ofx",
-      "description": "Mini ERP financeiro: lê extratos OFX, grava no PostgreSQL, classifica e exibe em painel React",
-      "html_url": "https://github.com/henrique-molinari/projeto-ofx",
-      "homepage": null,
-      "language": "JavaScript",
-      "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-10-20T00:48:49Z"
     },
     {
       "name": "universo-kart",
@@ -75,38 +75,18 @@
       "homepage": null,
       "language": "GDScript",
       "topics": [],
-      "stargazers_count": 0,
+      "stargazers_count": 1,
       "pushed_at": "2026-10-18T20:46:21Z"
     },
     {
-      "name": "integradata-apis",
-      "description": "Integração de dados com APIs REST em Python: SQLite, PostgreSQL, Firebase, MongoDB e Excel",
-      "html_url": "https://github.com/henrique-molinari/integradata-apis",
-      "homepage": null,
-      "language": "Python",
-      "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-10-06T00:54:26Z"
-    },
-    {
-      "name": "aula17.08.26",
-      "description": "Repositório contendo a aula de Integração de dados do dia 17/08/2026",
-      "html_url": "https://github.com/henrique-molinari/aula17.08.26",
-      "homepage": null,
-      "language": "Python",
-      "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-08-18T01:19:50Z"
-    },
-    {
-      "name": "aula12.08.2026",
-      "description": "Primeiros testes das aulas de backend - Professor Nivaldo",
-      "html_url": "https://github.com/henrique-molinari/aula12.08.2026",
+      "name": "reels-transcritor",
+      "description": "Transcreve a fala e o texto na tela de Reels do Instagram, localmente (Whisper + Tesseract)",
+      "html_url": "https://github.com/henrique-molinari/reels-transcritor",
       "homepage": null,
       "language": "JavaScript",
       "topics": [],
-      "stargazers_count": 0,
-      "pushed_at": "2026-08-13T00:22:59Z"
+      "stargazers_count": 1,
+      "pushed_at": "2026-10-12T11:21:03Z"
     },
     {
       "name": "flutter-in-app-splash-screen",

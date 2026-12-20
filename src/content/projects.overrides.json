@@ -1,24 +1,37 @@
 {
   "somente": [
+    "superquiz",
+    "telos",
     "psyascii-studio",
     "universo-kart",
-    "WaitOrBuy",
+    "waitorbuy",
     "extrato.io"
   ],
   "destaques": [],
   "ocultar": [],
   "ajustes": {
     "psyascii-studio": {
-      "titulo": "PsyASCII Studio"
+      "titulo": "PsyASCII Studio",
+      "site": "https://psyascii.guaxim.com/"
     },
     "universo-kart": {
       "titulo": "Universo Kart"
     },
-    "WaitOrBuy": {
-      "titulo": "WaitOrBuy"
+    "waitorbuy": {
+      "titulo": "WaitOrBuy",
+      "site": "https://waitorbuy.guaxim.com/"
     },
     "extrato.io": {
-      "titulo": "Extrato.io"
+      "titulo": "Extrato.io",
+      "site": "https://extrato.guaxim.com/"
+    },
+    "superquiz": {
+      "titulo": "SuperQuiz",
+      "site": "https://superquiz.guaxim.com/host"
+    },
+    "telos": {
+      "titulo": "Telos",
+      "site": "https://telos.guaxim.com/"
     }
   }
 }
