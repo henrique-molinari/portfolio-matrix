@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest'
+import { findTech } from './tech'
+
+describe('findTech', () => {
+  it('acha sem diferenciar maiúsculas e por apelido', () => {
+    expect(findTech('postgresql')?.nome).toBe('PostgreSQL')
+    expect(findTech('Postgres')?.nome).toBe('PostgreSQL')
+    expect(findTech('spring boot')?.nome).toBe('Spring Boot')
+  })
+  it('Java e AWS usam arquivo; o resto usa caminho SVG', () => {
+    expect(findTech('Java')?.src).toBeTruthy()
+    expect(findTech('AWS')?.src).toBeTruthy()
+    expect(findTech('React')?.path).toBeTruthy()
+  })
+  it('desconhecida vira null', () => expect(findTech('Cobol')).toBeNull())
+})

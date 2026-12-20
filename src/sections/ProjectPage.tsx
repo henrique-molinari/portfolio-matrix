@@ -6,6 +6,7 @@ import { projectHref } from '../lib/route'
 import { formatMonthYear } from '../lib/text'
 import { ArrowLeftIcon, ArrowRightIcon, CodeIcon, ExternalIcon } from './Icons'
 import { ext, publicUrl } from './shared'
+import { TechTag } from './TechTag'
 
 export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
   const { current: p, prev, next } = neighbors(content.projects, name)
@@ -58,7 +59,7 @@ export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
       {d && d.tecnologias.length > 0 && (
         <section className="panel" aria-labelledby="tec-h">
           <h2 id="tec-h"><span className="p">&gt; </span>tecnologias</h2>
-          <ul className="tags">{d.tecnologias.map((t) => <li key={t}>{t}</li>)}</ul>
+          <ul className="tags techs">{d.tecnologias.map((t) => <TechTag key={t} nome={t} />)}</ul>
           {d.nota && <p className="muted">{d.nota}</p>}
         </section>
       )}

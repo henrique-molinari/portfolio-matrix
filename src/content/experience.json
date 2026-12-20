@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "cargo": "Estagiário",
+    "empresa": "AUMOVIO",
+    "periodo": "Atual",
+    "descricao": "Multinacional. Presto suporte a sistemas, hardware e pessoas e também desenvolvo, com ênfase em backend."
+  },
+  {
+    "cargo": "Aprendiz de TI",
+    "empresa": "Continental",
+    "descricao": "Minha entrada no mercado de trabalho formal na área de tecnologia. Somando as duas empresas, são cerca de 3 anos de carteira assinada."
+  }
+]

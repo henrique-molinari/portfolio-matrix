@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "categoria": "Linguagens",
+    "itens": [
+      "Java",
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "Dart"
+    ]
+  },
+  {
+    "categoria": "Frameworks e tecnologias web",
+    "itens": [
+      "HTML",
+      "CSS",
+      "React",
+      "Flutter"
+    ]
+  },
+  {
+    "categoria": "Bancos de dados",
+    "itens": [
+      "PostgreSQL",
+      "Supabase",
+      "Firebase",
+      "MySQL"
+    ]
+  },
+  {
+    "categoria": "Nuvem",
+    "itens": [
+      "AWS"
+    ]
+  }
+]

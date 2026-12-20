@@ -207,3 +207,11 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .card .body p:not(.meta):not(.links) { font-size: .95rem }
 #conteudo:focus { outline: none; box-shadow: none }
 .status { border-radius: 12px }
+
+/* Etiquetas de tecnologia com logo */
+.tags.techs { gap: .6rem }
+.tags li.tech { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem .35rem .65rem }
+.tech svg, .tech img { flex: none; width: 1.25rem; height: 1.25rem; display: block }
+.tech img { border-radius: 2px }
+.prose + .prose { margin-top: 1rem }
+#habilidades h3 { margin-top: 1.25rem }

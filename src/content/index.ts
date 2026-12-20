@@ -9,7 +9,7 @@ import detailsRaw from './project-details.json'
 import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo, type SkillGroup } from '../lib/projects'
 
 interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; links: { github: string; linkedin: string; email: string; site: string } }
-interface Experience { cargo: string; empresa: string; inicio: string; fim?: string; local?: string; descricao?: string }
+interface Experience { cargo: string; empresa: string; inicio?: string; fim?: string; periodo?: string; local?: string; descricao?: string }
 interface Achievement { titulo: string; descricao?: string; data?: string; link?: string }
 interface Talk { titulo: string; evento?: string; data?: string; link?: string; descricao?: string }
 

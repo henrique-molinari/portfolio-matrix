@@ -4,15 +4,18 @@ import { languagesByUse } from '../lib/projects'
 import { visibleSections } from '../lib/sections'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
+import { TechTag } from './TechTag'
 import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
 import { ext, publicUrl } from './shared'
 
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: string }) =>
+  [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
 export const SECTIONS = visibleSections(c)
 
 export function Hero({ fx }: { fx: boolean }) {
   const { profile: p } = c
-  const langs = languagesByUse(c.projects).length
+  const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
     <header className="hero">
       <div className="hero-text">
@@ -46,7 +49,7 @@ export function Sections({ fx }: { fx: boolean }) {
   const { profile: p } = c
   return (
     <>
-      {ids.has('sobre') && <Panel id="sobre" title="sobre" fx={fx}><p className="prose">{p.sobre}</p></Panel>}
+      {ids.has('sobre') && <Panel id="sobre" title="sobre" fx={fx}>{p.sobre.split(/\n\s*\n/).map((t) => <p className="prose" key={t}>{t}</p>)}</Panel>}
       {ids.has('projetos') && (
         <Panel id="projetos" title="projetos" fx={fx}>
           <ul className="cards">
@@ -73,7 +76,7 @@ export function Sections({ fx }: { fx: boolean }) {
             {c.experience.map((x) => (
               <li key={x.cargo + x.empresa + x.inicio}>
                 <h3>{x.cargo} · {x.empresa}</h3>
-                <p className="muted">{x.inicio} – {x.fim || 'atual'}{x.local ? ` · ${x.local}` : ''}</p>
+                {period(x) && <p className="muted">{period(x)}</p>}
                 {x.descricao && <p>{x.descricao}</p>}
               </li>
             ))}
@@ -98,7 +101,7 @@ export function Sections({ fx }: { fx: boolean }) {
           {c.skills.map((g) => (
             <div key={g.categoria}>
               <h3>{g.categoria}</h3>
-              <ul className="tags">{g.itens.map((i) => <li key={i}>{i}</li>)}</ul>
+              <ul className="tags techs">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
             </div>
           ))}
         </Panel>
