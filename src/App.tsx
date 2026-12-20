@@ -55,7 +55,6 @@ export default function App() {
       target.scrollIntoView({ behavior: 'auto', block: 'start' })
       target.focus({ preventScroll: true })
       history.replaceState(null, '', `#${id}`)
-      if (fx) { target.classList.add('hit'); window.setTimeout(() => target.classList.remove('hit'), 220) }
     }
     if (fx) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [fx])
@@ -76,7 +75,7 @@ export default function App() {
           </ul>
         </nav>
         <main id="conteudo" tabIndex={-1}>
-          {route.page === 'project' ? <ProjectPage name={route.name} fx={fx} /> : <><Hero fx={fx} /><Sections fx={fx} /></>}
+          {route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero /><Sections /></>}
         </main>
         <footer className="foot">© Henrique Molinari · tema inspirado em ficção, sem material oficial</footer>
       </div>

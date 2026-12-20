@@ -18,7 +18,8 @@
       "PostgreSQL",
       "Docker Compose"
     ],
-    "nota": "Stack inicial, ainda provisória."
+    "nota": "Stack inicial, ainda provisória.",
+    "imagem": "projects/telos.png"
   },
   "waitorbuy": {
     "imagem": "projects/waitorbuy.svg",
@@ -230,6 +231,7 @@
       "Node.js",
       "TypeScript",
       "WebSocket"
-    ]
+    ],
+    "imagem": "projects/superquiz.png"
   }
 }

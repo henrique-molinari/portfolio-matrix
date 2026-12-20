@@ -24,7 +24,7 @@ export function filterAndSort(raw: RawRepo[], incluir: string[] = []): Repo[] {
 }
 
 export interface Overrides {
-  /** Se não vazio, só estes projetos aparecem, nesta ordem. */
+  /** Se não vazio, só estes projetos aparecem (a ordem é alfabética). */
   somente: string[]
   destaques: string[]
   ocultar: string[]
@@ -32,15 +32,17 @@ export interface Overrides {
 }
 export interface Project extends Repo { titulo: string; imagem?: string }
 
-/** Aplica overrides manuais: oculta, ajusta título/descrição e põe destaques primeiro (na ordem dada). */
+/** Ordem alfabética pelo título (pt-BR, sem diferenciar acentos nem maiúsculas). */
+const byTitle = (a: { titulo: string }, b: { titulo: string }) => a.titulo.localeCompare(b.titulo, 'pt-BR', { sensitivity: 'base' })
+
+/** Aplica overrides manuais: oculta, filtra por `somente`, ajusta título/descrição/site e ordena em ordem alfabética (destaques primeiro, na ordem dada). */
 export function applyOverrides(repos: Repo[], o: Overrides): Project[] {
   const only = o.somente.length > 0
   const list = repos
     .filter((r) => !o.ocultar.includes(r.name) && (!only || o.somente.includes(r.name)))
     .map((r) => ({ ...r, titulo: o.ajustes[r.name]?.titulo ?? r.name, description: o.ajustes[r.name]?.descricao ?? r.description, imagem: o.ajustes[r.name]?.imagem, homepage: o.ajustes[r.name]?.site ?? r.homepage }))
-  const order = only ? o.somente : o.destaques
-  const rank = (n: string) => { const i = order.indexOf(n); return i < 0 ? Infinity : i }
-  return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p.name) - rank(b.p.name) || a.i - b.i).map((x) => x.p)
+  const rank = (n: string) => { const i = o.destaques.indexOf(n); return i < 0 ? Infinity : i }
+  return list.sort((a, b) => (rank(a.name) === rank(b.name) ? byTitle(a, b) : rank(a.name) - rank(b.name)))
 }
 
 export interface SkillGroup { categoria: string; itens: string[] }

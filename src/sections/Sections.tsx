@@ -1,11 +1,11 @@
 import { content as c } from '../content'
-import { Decode } from '../effects/Decode'
 import { languagesByUse } from '../lib/projects'
 import { visibleSections } from '../lib/sections'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
 import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+import { Button } from './Button'
 import { ext, publicUrl } from './shared'
 
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -13,20 +13,20 @@ const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: st
   [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
 export const SECTIONS = visibleSections(c)
 
-export function Hero({ fx }: { fx: boolean }) {
+export function Hero() {
   const { profile: p } = c
   const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
     <header className="hero">
       <div className="hero-text">
         <p className="prompt">&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
-        <h1><Decode text={p.nome} enabled={fx} /></h1>
+        <h1>{p.nome}</h1>
         {p.headline && <p className="lead">{p.headline}</p>}
         {p.localizacao && <p className="muted">{p.localizacao}</p>}
         <p className="cta">
-          {p.links.github && <a className="btn solid" href={p.links.github} {...ext}><GithubIcon />GitHub</a>}
-          {p.links.linkedin && <a className="btn" href={p.links.linkedin} {...ext}><LinkedinIcon />LinkedIn</a>}
-          {c.projects.length > 0 && <a className="btn ghost" href="#projetos">ver projetos<ArrowRightIcon /></a>}
+          {p.links.github && <Button variant="solid" href={p.links.github} external icon={<GithubIcon />}>GitHub</Button>}
+          {p.links.linkedin && <Button href={p.links.linkedin} external icon={<LinkedinIcon />}>LinkedIn</Button>}
+          {c.projects.length > 0 && <Button href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
         </p>
         {c.projects.length > 0 && (
           <dl className="stats">
@@ -44,34 +44,35 @@ export function Hero({ fx }: { fx: boolean }) {
   )
 }
 
-export function Sections({ fx }: { fx: boolean }) {
+export function Sections() {
   const ids = new Set(SECTIONS.map((s) => s.id))
   const { profile: p } = c
   return (
     <>
-      {ids.has('sobre') && <Panel id="sobre" title="sobre" fx={fx}>{p.sobre.split(/\n\s*\n/).map((t) => <p className="prose" key={t}>{t}</p>)}</Panel>}
+      {ids.has('sobre') && <Panel id="sobre" title="sobre">{p.sobre.split(/\n\s*\n/).map((t) => <p className="prose" key={t}>{t}</p>)}</Panel>}
       {ids.has('projetos') && (
-        <Panel id="projetos" title="projetos" fx={fx}>
+        <Panel id="projetos" title="projetos">
           <ul className="cards">
             {c.projects.map((r) => <ProjectCard key={r.name} r={r} />)}
           </ul>
         </Panel>
       )}
       {ids.has('feitos') && (
-        <Panel id="feitos" title="feitos" fx={fx}>
+        <Panel id="feitos" title="feitos">
           <ul className="list">
             {c.achievements.map((a) => (
               <li key={a.titulo}>
                 <h3>{a.link ? <a href={a.link} {...ext}>{a.titulo}</a> : a.titulo}</h3>
                 {a.data && <p className="muted">{a.data}</p>}
                 {a.descricao && <p>{a.descricao}</p>}
+                {a.tecnologias && a.tecnologias.length > 0 && <ul className="tags techs">{a.tecnologias.map((t) => <TechTag key={t} nome={t} />)}</ul>}
               </li>
             ))}
           </ul>
         </Panel>
       )}
       {ids.has('experiencia') && (
-        <Panel id="experiencia" title="experiência" fx={fx}>
+        <Panel id="experiencia" title="experiência">
           <ul className="list">
             {c.experience.map((x) => (
               <li key={x.cargo + x.empresa + x.inicio}>
@@ -84,7 +85,7 @@ export function Sections({ fx }: { fx: boolean }) {
         </Panel>
       )}
       {ids.has('apresentacoes') && (
-        <Panel id="apresentacoes" title="apresentações" fx={fx}>
+        <Panel id="apresentacoes" title="apresentações">
           <ul className="list">
             {c.talks.map((t) => (
               <li key={t.titulo}>
@@ -97,17 +98,17 @@ export function Sections({ fx }: { fx: boolean }) {
         </Panel>
       )}
       {ids.has('habilidades') && (
-        <Panel id="habilidades" title="habilidades" fx={fx}>
+        <Panel id="habilidades" title="habilidades">
           {c.skills.map((g) => (
             <div key={g.categoria}>
-              <h3>{g.categoria}</h3>
+              {g.categoria && <h3>{g.categoria}</h3>}
               <ul className="tags techs">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
             </div>
           ))}
         </Panel>
       )}
       {ids.has('contato') && (
-        <Panel id="contato" title="contato" fx={fx}>
+        <Panel id="contato" title="contato">
           <p className="muted">Vamos conversar? Estes são os canais públicos.</p>
           <ul className="contacts">
             {p.links.github && <li><a className="contact" href={p.links.github} {...ext}><span className="ico"><GithubIcon /></span><span><strong>GitHub</strong><small>{shortUrl(p.links.github)}</small></span></a></li>}

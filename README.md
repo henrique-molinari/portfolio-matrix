@@ -79,7 +79,7 @@ Tudo fica em `src/content/`:
 | `talks.json` | `[{ "titulo", "evento?", "data?", "link?", "descricao?" }]` |
 | `skills.json` | `[{ "categoria", "itens": ["..."] }]`. Se vazio, as habilidades são derivadas das linguagens dos repositórios |
 | `project-details.json` | Por repositório: `resumo`, `status?`, `criei[]`, `conquistas[]`, `tecnologias[]`, `nota?`, `imagem?`. Listas vazias ocultam a seção na página do projeto |
-| `projects.overrides.json` | `somente` (se preenchido, só esses repositórios aparecem, nessa ordem), `destaques`, `ocultar` e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
+| `projects.overrides.json` | `somente` (se preenchido, só esses repositórios aparecem; a ordem é sempre alfabética), `destaques`, `ocultar` e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
 
 Todos os projetos em destaque (PsyASCII Studio, Universo Kart, WaitOrBuy e Extrato.io) têm logo própria e mostram a imagem no cartão e na página; os demais usam um emblema gerado. Para adicionar uma logo, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes` do `projects.overrides.json`, que tem prioridade):
 

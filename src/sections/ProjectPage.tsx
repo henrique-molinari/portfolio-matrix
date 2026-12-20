@@ -1,20 +1,20 @@
 import { content } from '../content'
-import { Decode } from '../effects/Decode'
 import { Emblem } from '../effects/Emblem'
 import { neighbors } from '../lib/projects'
 import { projectHref } from '../lib/route'
 import { formatMonthYear } from '../lib/text'
 import { ArrowLeftIcon, ArrowRightIcon, CodeIcon, ExternalIcon } from './Icons'
-import { ext, publicUrl } from './shared'
+import { Button } from './Button'
+import { publicUrl } from './shared'
 import { TechTag } from './TechTag'
 
-export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
+export function ProjectPage({ name }: { name: string }) {
   const { current: p, prev, next } = neighbors(content.projects, name)
   if (!p) {
     return (
       <section className="panel" aria-labelledby="nf">
         <h1 id="nf" className="ph1">Projeto não encontrado</h1>
-        <p><a className="btn" href="#/"><ArrowLeftIcon />voltar ao início</a></p>
+        <p><Button href="#/" icon={<ArrowLeftIcon />}>voltar ao início</Button></p>
       </section>
     )
   }
@@ -22,14 +22,14 @@ export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
   const date = formatMonthYear(p.pushed_at, 'long')
   return (
     <article className="project">
-      <p className="back"><a className="btn" href="#/"><ArrowLeftIcon />voltar aos projetos</a></p>
+      <p className="back"><Button href="#/" icon={<ArrowLeftIcon />}>voltar aos projetos</Button></p>
       <header className="phead panel">
         <div className="part big">
           {p.imagem ? <img src={publicUrl(p.imagem)} alt={`Logo de ${p.titulo}`} /> : <Emblem name={p.name} />}
         </div>
         <div>
           <p className="prompt">&gt; projeto</p>
-          <h1 className="ph1"><Decode text={p.titulo} enabled={fx} /></h1>
+          <h1 className="ph1">{p.titulo}</h1>
           <p className="lead">{d?.resumo || p.description}</p>
           {d?.status && <p className="status">{d.status}</p>}
           <p className="meta">
@@ -38,8 +38,8 @@ export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
             {date && <span>atualizado em {date}</span>}
           </p>
           <p className="cta">
-            <a className="btn solid" href={p.html_url} {...ext}><CodeIcon />ver código no GitHub</a>
-            {p.homepage && <a className="btn" href={p.homepage} {...ext}><ExternalIcon />abrir o projeto</a>}
+            <Button variant="solid" href={p.html_url} external icon={<CodeIcon />}>ver código no GitHub</Button>
+            {p.homepage && <Button href={p.homepage} external icon={<ExternalIcon />}>abrir o projeto</Button>}
           </p>
         </div>
       </header>
@@ -65,8 +65,8 @@ export function ProjectPage({ name, fx }: { name: string; fx: boolean }) {
       )}
 
       <nav className="pager" aria-label="Outros projetos">
-        {prev ? <a className="btn" href={projectHref(prev.name)}><ArrowLeftIcon />{prev.titulo}</a> : <span />}
-        {next ? <a className="btn" href={projectHref(next.name)}>{next.titulo}<ArrowRightIcon /></a> : <span />}
+        {prev ? <Button href={projectHref(prev.name)} icon={<ArrowLeftIcon />}>{prev.titulo}</Button> : <span />}
+        {next ? <Button href={projectHref(next.name)} iconAfter={<ArrowRightIcon />}>{next.titulo}</Button> : <span />}
       </nav>
     </article>
   )

@@ -2,6 +2,26 @@
   {
     "titulo": "SouferTools: software multiplataforma para a Soufer",
     "descricao": "Entregue para a multinacional Soufer, em equipe com outros 3 desenvolvedores. Minha atuação foi no backend, na implantação na nuvem AWS e na organização de grande parte do banco de dados. Há uma postagem sobre o projeto no LinkedIn.",
-    "link": "https://lnkd.in/p/dNFpgZ2c"
+    "link": "https://lnkd.in/p/dNFpgZ2c",
+    "tecnologias": [
+      "AWS"
+    ]
+  },
+  {
+    "titulo": "Drogaria Americana: ecossistema digital em Flutter",
+    "data": "3º semestre da graduação · apresentado em 27 de maio",
+    "descricao": "Projeto da disciplina de Desenvolvimento de Sistemas Móveis, feito em equipe para a Drogaria Americana, de Jacutinga/MG. É uma aplicação completa com catálogo de produtos, atendimento por chat, pedidos, controle de estoque e painel administrativo, com autenticação e dados no Supabase. Um diferencial foi uma IA generativa rodando localmente com Ollama, que gera descrições para o cadastro de novos produtos. Aplicamos Engenharia de Software, Arquitetura MVVM, modelagem de sistemas e banco de dados.",
+    "link": "https://lnkd.in/p/d4csq-Ga",
+    "tecnologias": [
+      "Flutter",
+      "Dart",
+      "Supabase"
+    ]
+  },
+  {
+    "titulo": "Soluções IoT para a PackBag",
+    "data": "1º período da graduação",
+    "descricao": "Projetos práticos em parceria com a empresa PackBag, feitos em equipe na UNIFEOB (Linguagem C, redes, IHM e IoT). TankSense: protótipo de controle de nível de reservatórios, com porcentagem e status verde, amarelo e vermelho. LeakGuard: detector de gás GLP com ESP32, sensor MQ-2, buzzer e LEDs. FireGuard: versão 2.0 com ESP32 DevKit e sensor MQ-9, que detecta GLP e monóxido de carbono. Synaptic: interface central que reúne todos os dashboards para os gestores.",
+    "link": "https://lnkd.in/p/dAfB8-RN"
   }
 ]

@@ -1,36 +1,23 @@
 [
   {
-    "categoria": "Linguagens",
+    "categoria": "",
     "itens": [
       "Java",
       "JavaScript",
       "TypeScript",
       "Python",
-      "Dart"
-    ]
-  },
-  {
-    "categoria": "Frameworks e tecnologias web",
-    "itens": [
+      "Dart",
       "HTML",
       "CSS",
       "React",
-      "Flutter"
-    ]
-  },
-  {
-    "categoria": "Bancos de dados",
-    "itens": [
+      "Flutter",
       "PostgreSQL",
       "Supabase",
       "Firebase",
-      "MySQL"
-    ]
-  },
-  {
-    "categoria": "Nuvem",
-    "itens": [
-      "AWS"
+      "MySQL",
+      "AWS",
+      "Git",
+      "GitHub"
     ]
   }
 ]

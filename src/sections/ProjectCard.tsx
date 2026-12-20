@@ -4,7 +4,8 @@ import { projectHref } from '../lib/route'
 import { formatMonthYear, shortText } from '../lib/text'
 import { Emblem } from '../effects/Emblem'
 import { ArrowRightIcon, CodeIcon, ExternalIcon } from './Icons'
-import { ext, publicUrl } from './shared'
+import { Button } from './Button'
+import { publicUrl } from './shared'
 
 export function ProjectCard({ r }: { r: Project }) {
   const resumo = content.details[r.name]?.resumo
@@ -25,9 +26,9 @@ export function ProjectCard({ r }: { r: Project }) {
           {date && <span>atualizado em {date}</span>}
         </p>
         <p className="links">
-          <span className="more" aria-hidden="true">ver detalhes<ArrowRightIcon /></span>
-          <a href={r.html_url} {...ext}><CodeIcon />código<span className="sr-only"> de {r.titulo} no GitHub</span></a>
-          {r.homepage && <a href={r.homepage} {...ext}><ExternalIcon />site<span className="sr-only"> de {r.titulo}</span></a>}
+          <Button size="sm" iconAfter={<ArrowRightIcon />}>ver detalhes</Button>
+          <Button size="sm" href={r.html_url} external icon={<CodeIcon />}>código<span className="sr-only"> de {r.titulo} no GitHub</span></Button>
+          {r.homepage && <Button size="sm" href={r.homepage} external icon={<ExternalIcon />}>site<span className="sr-only"> de {r.titulo}</span></Button>}
         </p>
       </div>
     </li>

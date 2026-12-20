@@ -10,7 +10,7 @@ import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo
 
 interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; links: { github: string; linkedin: string; email: string; site: string } }
 interface Experience { cargo: string; empresa: string; inicio?: string; fim?: string; periodo?: string; local?: string; descricao?: string }
-interface Achievement { titulo: string; descricao?: string; data?: string; link?: string }
+interface Achievement { titulo: string; descricao?: string; data?: string; link?: string; tecnologias?: string[] }
 interface Talk { titulo: string; evento?: string; data?: string; link?: string; descricao?: string }
 
 interface ProjectDetail { resumo: string; status?: string; criei: string[]; conquistas: string[]; tecnologias: string[]; nota?: string; imagem?: string }
@@ -52,7 +52,7 @@ export function loadContent(raw: RawContent): Content {
     }
   }
   const projects = applyOverrides(arr<Repo>(raw.snapshot?.repos), o).map((p) => ({ ...p, imagem: p.imagem ?? details[p.name]?.imagem }))
-  let skills = arr<SkillGroup>(raw.skills).filter((g) => g && g.categoria && arr(g.itens).length > 0)
+  let skills = arr<SkillGroup>(raw.skills).filter((g) => g && arr(g.itens).length > 0)
   let skillsDerived = false
   if (skills.length === 0) {
     const langs = languagesByUse(projects)

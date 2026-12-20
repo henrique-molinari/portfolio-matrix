@@ -33,9 +33,23 @@ describe('somente e incluir', () => {
     expect(filterAndSort(raw, ['sem']).find((r) => r.name === 'sem')?.description).toBe('')
     expect(filterAndSort(raw, ['fork']).map((r) => r.name)).not.toContain('fork')
   })
-  it('applyOverrides com somente filtra e segue a ordem dada', () => {
+  it('applyOverrides com somente filtra e ordena em ordem alfabética', () => {
     const out = applyOverrides(filterAndSort(raw), { somente: ['recente', 'a'], destaques: [], ocultar: [], ajustes: {} })
-    expect(out.map((p) => p.name)).toEqual(['recente', 'a'])
+    expect(out.map((p) => p.name)).toEqual(['a', 'recente'])
+  })
+  it('ordem alfabética pelo título, ignorando acento e maiúsculas', () => {
+    const r = ['zeta', 'Água', 'beta', 'alfa'].map((name) => ({ ...base, name, description: 'd', homepage: null, language: null, topics: [] }))
+    const out = applyOverrides(r, { somente: [], destaques: [], ocultar: [], ajustes: {} })
+    expect(out.map((p) => p.titulo)).toEqual(['Água', 'alfa', 'beta', 'zeta'])
+  })
+  it('destaques vêm antes, depois o resto em ordem alfabética', () => {
+    const r = ['c', 'a', 'b'].map((name) => ({ ...base, name, description: 'd', homepage: null, language: null, topics: [] }))
+    const out = applyOverrides(r, { somente: [], destaques: ['c'], ocultar: [], ajustes: {} })
+    expect(out.map((p) => p.name)).toEqual(['c', 'a', 'b'])
+  })
+  it('site do ajuste substitui o homepage do GitHub', () => {
+    const r = [{ ...base, name: 'x', description: 'd', homepage: 'https://velho', language: null, topics: [] }]
+    expect(applyOverrides(r, { somente: [], destaques: [], ocultar: [], ajustes: { x: { site: 'https://novo' } } })[0].homepage).toBe('https://novo')
   })
 })
 describe('languagesByUse', () => {
