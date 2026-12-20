@@ -36,7 +36,7 @@ Dependências: `sections → effects/lib/content`, `content → lib`, `lib` não
 | Conteúdo | Ler JSON, normalizar, aplicar overrides |
 | Projetos | Filtrar/ordenar repositórios, vizinhos, linguagens |
 | Rotas | Hash routing (`#/projeto/<repo>`) |
-| Efeitos | Chuva digital, decodificação, transição, emblema |
+| Efeitos | Chuva digital, transição, emblema |
 
 ## Decisões (ADRs)
 Ver [adr/](adr/). Regras de conteúdo: [regras-de-negocio.md](regras-de-negocio.md).

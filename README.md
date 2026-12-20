@@ -2,7 +2,7 @@
 
 # Portfólio Matrix
 
-**Portfólio pessoal de Henrique Molinari, com identidade visual inspirada em Matrix: chuva digital, texto que se decodifica, transições em colunas de glifos e acabamento de terminal CRT.**
+**Portfólio de Henrique Molinari, desenvolvedor backend e estudante de Ciência da Computação, com identidade visual inspirada em Matrix: chuva digital, transições em colunas de glifos e acabamento de terminal CRT.**
 
 [**Ver o site ao vivo →**](https://henrique-molinari.guaxim.com)
 
@@ -11,41 +11,69 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![Vitest](https://img.shields.io/badge/testes-Vitest-6e9f18?logo=vitest&logoColor=white)
 ![Acessibilidade](https://img.shields.io/badge/axe--core-0%20viola%C3%A7%C3%B5es-00ff41)
+![Bundle](https://img.shields.io/badge/JS%20inicial-~96%20KB%20gzip-00ff41)
 
-<img src="docs/img/desktop.png" alt="Versão desktop do portfólio: chuva digital ao fundo, nome em destaque e cartões de projeto" width="820">
-
-<img src="docs/img/mobile.png" alt="Versão mobile do portfólio" width="260">
+<img src="docs/img/desktop.png" alt="Página inicial do portfólio: chuva digital ao fundo, nome, foto e botões de ação" width="820">
 
 </div>
 
 ---
 
-## Destaques
+## Sumário
 
-- **Projetos sempre atualizados.** A seção vem da API pública do GitHub (`npm run sync:github`), restrita aos repositórios escolhidos em `somente`; sem essa lista, descarta forks, repositórios arquivados e sem descrição e ordena por estrelas e atividade recente. Há um snapshot versionado como contingência e um arquivo de overrides para ajustes manuais.
-- **Página própria para cada projeto** (`#/projeto/<repositório>`): resumo, o que foi criado, conquistas e entregas, tecnologias, logo quando existe e navegação entre projetos. Rotas por hash, então funciona em qualquer hospedagem estática.
-- **Conteúdo editável sem tocar no código.** Perfil, experiência, feitos, apresentações e habilidades ficam em arquivos JSON. Seção sem dados reais fica oculta; nada é inventado.
-- **Efeitos com critério de engenharia**, não só de estética (veja abaixo).
-- **Acessibilidade tratada como requisito**: `prefers-reduced-motion`, navegação por teclado, foco visível, contraste AA e leitura correta dos títulos decodificados por leitores de tela.
-- **Leve**: cerca de 78 KB de JavaScript inicial (gzip), fonte mono self-hosted e imagens dos projetos carregadas sob demanda.
+- [Visão geral](#visão-geral)
+- [Funcionalidades](#funcionalidades)
+- [Efeitos visuais](#efeitos-visuais)
+- [Acessibilidade e desempenho](#acessibilidade-e-desempenho)
+- [Stack](#stack)
+- [Como rodar](#como-rodar)
+- [Editando o conteúdo](#editando-o-conteúdo)
+- [Arquitetura](#arquitetura)
+- [Qualidade](#qualidade)
+- [Publicação](#publicação)
+- [Créditos e originalidade](#créditos-e-originalidade)
 
-## Efeitos
+## Visão geral
+
+Site estático de página única que apresenta a trajetória, os projetos, os feitos e as habilidades de Henrique Molinari para recrutadores, clientes e outros desenvolvedores. O conteúdo é separado do código: quem edita o portfólio mexe em arquivos JSON, e a interface se adapta ao que existe. Seção sem dados reais não aparece, e nada é inventado.
+
+<p align="center">
+  <img src="docs/img/projetos.png" alt="Seção de projetos: cartões com logo, resumo, tecnologia principal e botões de código e site" width="560">
+  <img src="docs/img/mobile.png" alt="Versão mobile do portfólio" width="190">
+</p>
+
+## Funcionalidades
+
+- **Projetos vindos do GitHub.** `npm run sync:github` consulta a API pública e grava um snapshot versionado, usado como contingência quando não há rede. A lista `somente` escolhe quais repositórios aparecem; a ordem é sempre alfabética pelo título, com `destaques` opcionais na frente.
+- **Página própria para cada projeto** (`#/projeto/<repositório>`): resumo, o que foi criado, conquistas, tecnologias com logo, links para o código e para a aplicação hospedada, e navegação entre projetos. As rotas usam hash, então funcionam em qualquer hospedagem estática.
+- **Habilidades com logos.** As tecnologias aparecem com o logotipo oficial da marca (pacote `simple-icons`, mais Java e AWS a partir de arquivos SVG locais). Nomes sem logo cadastrado aparecem só como texto.
+- **Feitos e experiência** com links para as publicações originais e etiquetas de tecnologia.
+- **Componente de botão único** (`Button`): todos os botões e links com aparência de botão compartilham o mesmo padrão visual, com uma variante principal e uma padrão.
+- **SEO e descoberta**: título, descrição, Open Graph, JSON-LD (`Person`), resumo estático no HTML, `robots.txt`, `sitemap.xml` e `llms.txt`, todos gerados no build por `vite-seo.ts`.
+
+## Efeitos visuais
 
 | Efeito | Como foi feito |
 |---|---|
 | Chuva digital | `canvas` fixo com `requestAnimationFrame`; DPR limitado a 2; 30 fps no mobile; pausa com a aba oculta; resize com debounce; limpeza completa de listeners. |
-| Decodificação de texto | Função pura e testada (`src/lib/decode.ts`); dispara ao entrar no viewport e no hover; o texto final fica no DOM para leitores de tela e a largura não muda (sem layout shift). |
-| Transição "rain wipe" | Colunas de glifos varrem a tela em até 700 ms usando só `transform`, sem forçar layout. |
-| Glitch e CRT | Separação RGB curta apenas em títulos; scanlines e vinheta em overlay com `pointer-events: none`. |
-| Emblemas dos projetos | Arte original gerada de forma determinística a partir do nome do repositório (grade 5×5 simétrica). Aceita logo real via override. |
+| Transição entre seções | Colunas de glifos varrem a tela em até 700 ms usando só `transform`, sem forçar layout. |
+| Acabamento CRT | Scanlines e vinheta em overlay com `pointer-events: none`. |
+| Emblemas dos projetos | Arte original gerada de forma determinística a partir do nome do repositório (grade 5×5 simétrica), usada quando o projeto não tem logo própria. |
 
-Com `prefers-reduced-motion: reduce`, a chuva vira um quadro estático, a decodificação e as transições viram corte simples e as animações de CSS são desligadas.
+Todos os efeitos são desenhados com CSS, `transform`, `opacity` e `requestAnimationFrame`, e pausam quando a aba fica oculta.
+
+## Acessibilidade e desempenho
+
+- Respeita `prefers-reduced-motion`: a chuva vira um quadro estático, a transição de seções vira corte simples e as animações de CSS são desligadas.
+- Link "pular para o conteúdo", navegação completa por teclado, foco visível e contraste AA.
+- Verificação automática com axe-core (WCAG A/AA) sobre a página inicial e as páginas de projeto, sem violações.
+- Orçamentos: JS inicial até 150 KB gzip (hoje cerca de 96 KB), CLS abaixo de 0,1 e LCP abaixo de 2,5 s. Fonte monoespaçada self-hosted e imagens dos projetos com carregamento sob demanda.
 
 ## Stack
 
-React 19 · TypeScript (strict) · Vite · Vitest · ESLint · Playwright (capturas) · axe-core (acessibilidade) · [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (OFL, via `@fontsource`).
+React 19 · TypeScript (strict) · Vite · Vitest · ESLint · Knip · Playwright (capturas) · axe-core · [simple-icons](https://simpleicons.org/) (CC0) · [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (OFL, via `@fontsource`).
 
-## Começando
+## Como rodar
 
 Requisitos: Node.js 20.19 ou superior (ou 22.12+).
 
@@ -73,41 +101,43 @@ Tudo fica em `src/content/`:
 
 | Arquivo | Conteúdo |
 |---|---|
-| `profile.json` | Nome, headline, texto "sobre", localização e links (e-mail e site são opcionais) |
-| `experience.json` | `[{ "cargo", "empresa", "inicio", "fim?", "local?", "descricao?" }]` |
-| `achievements.json` | `[{ "titulo", "descricao?", "data?", "link?" }]` |
+| `profile.json` | Nome, headline, texto "sobre" (parágrafos separados por linha em branco), localização, foto e links (e-mail e site são opcionais) |
+| `experience.json` | `[{ "cargo", "empresa", "periodo?", "inicio?", "fim?", "local?", "descricao?" }]` |
+| `achievements.json` | `[{ "titulo", "descricao?", "data?", "link?", "tecnologias?": [] }]` |
 | `talks.json` | `[{ "titulo", "evento?", "data?", "link?", "descricao?" }]` |
-| `skills.json` | `[{ "categoria", "itens": ["..."] }]`. Se vazio, as habilidades são derivadas das linguagens dos repositórios |
+| `skills.json` | `[{ "categoria", "itens": ["..."] }]`. Com `categoria` vazia, os itens aparecem em uma lista única. Se o arquivo estiver vazio, as habilidades são derivadas das linguagens dos repositórios |
 | `project-details.json` | Por repositório: `resumo`, `status?`, `criei[]`, `conquistas[]`, `tecnologias[]`, `nota?`, `imagem?`. Listas vazias ocultam a seção na página do projeto |
-| `projects.overrides.json` | `somente` (se preenchido, só esses repositórios aparecem; a ordem é sempre alfabética), `destaques`, `ocultar` e `ajustes` por repositório: `titulo`, `descricao`, `imagem` |
+| `projects.overrides.json` | `somente` (filtra os repositórios exibidos), `destaques` (vêm primeiro), `ocultar` e `ajustes` por repositório: `titulo`, `descricao`, `imagem` e `site` (endereço da aplicação hospedada, que substitui o do GitHub) |
 
-Todos os projetos em destaque (PsyASCII Studio, Universo Kart, WaitOrBuy e Extrato.io) têm logo própria e mostram a imagem no cartão e na página; os demais usam um emblema gerado. Para adicionar uma logo, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes` do `projects.overrides.json`, que tem prioridade):
+Para dar logo a um projeto, coloque o arquivo em `public/projects/` e aponte `imagem` em `project-details.json` (ou em `ajustes`, que tem prioridade):
 
 ```json
 { "meu-repo": { "imagem": "projects/meu-repo.png" } }
 ```
 
-Seções sem dados não aparecem no site nem na navegação.
+Para uma tecnologia ganhar logo, cadastre-a em `src/lib/tech.ts`. Seções sem dados não aparecem no site nem na navegação.
 
-## Estrutura
+## Arquitetura
 
 ```
 src/
   content/     JSON editável + loader tipado (loadContent)
-  effects/     chuva, decodificação, rain wipe, emblema, hook de reduced-motion
-  lib/         regras puras e testadas: projetos, seções visíveis, rotas, texto, emblema, decodificação
-  sections/    seções da página e página de projeto
+  effects/     chuva digital, transição, emblema, hook de reduced-motion
+  lib/         regras puras e testadas: projetos, seções visíveis, rotas, texto, emblema, tecnologias, SEO
+  sections/    seções da página, página de projeto, Button e TechTag
   App.tsx      composição, navegação e transições
 scripts/       sync do GitHub, capturas, auditoria de acessibilidade
 docs/          projeto, decisões (ADRs), regras de negócio, convenções, auditoria e checklists
+vite-seo.ts    plugin que injeta metadados e emite robots, sitemap e llms.txt
 ```
+
+As regras de conteúdo ficam em funções puras em `src/lib/`, separadas dos componentes, o que permite testá-las sem renderizar nada. As decisões de arquitetura estão registradas em `docs/adr/`.
 
 ## Qualidade
 
-- Testes unitários cobrem as regras de conteúdo (filtro e ordenação de projetos, overrides, seções visíveis, rotas, texto), decodificação, emblema e carregamento de conteúdo com listas vazias.
-- Código morto e dependências sem uso: `npm run knip`. Decisões em `docs/adr/`, regras em `docs/regras-de-negocio.md`.
-- Auditoria automática com axe-core (WCAG A/AA): `node scripts/a11y.mjs` (requer build).
-- Orçamentos: JS inicial até 150 KB gzip, CLS abaixo de 0,1, LCP abaixo de 2,5 s.
+- **Testes unitários** cobrem filtro e ordenação de projetos (inclusive a ordem alfabética), overrides, seções visíveis, rotas, texto, emblema, logos de tecnologia, SEO e carregamento de conteúdo com listas vazias.
+- **Análise estática**: ESLint, TypeScript estrito e `npm run knip` para código morto e dependências sem uso.
+- **Acessibilidade**: `node scripts/a11y.mjs` roda o axe-core sobre o build (requer `npm run build` e `npm run preview`).
 
 ## Publicação
 
@@ -119,6 +149,8 @@ VITE_BASE=/ npm run build
 
 > No Git Bash do Windows, prefixe com `MSYS_NO_PATHCONV=1`; caso contrário, `/` é convertido em um caminho do Git.
 
+A versão em produção roda em um contêiner nginx servindo o conteúdo de `dist/`.
+
 ## Créditos e originalidade
 
-O tema é uma homenagem. O projeto não usa imagens, vídeos, áudio, logotipos, fontes ou quadros do filme; textos, glifos desenhados e emblemas são originais. A chuva usa caracteres Unicode comuns (katakana, dígitos e símbolos).
+O tema é uma homenagem. O projeto não usa imagens, vídeos, áudio, logotipos, fontes ou quadros do filme; textos, glifos desenhados e emblemas são originais. A chuva usa caracteres Unicode comuns (katakana, dígitos e símbolos). Os logotipos de tecnologias pertencem aos seus respectivos titulares e são usados apenas para identificá-las.

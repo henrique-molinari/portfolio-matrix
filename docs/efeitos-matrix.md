@@ -1,3 +1,5 @@
+> Atualização 2026-12-20: a decodificação de texto (E3) e o glitch de títulos (E6) foram removidos a pedido do dono. Permanecem chuva, transição, emblema e scanlines.
+
 # Catálogo de efeitos Matrix
 
 Orçamento geral: nenhum efeito pode derrubar o FPS abaixo do alvo de desempenho (60 fps no desktop, 30 fps ou mais no mobile).

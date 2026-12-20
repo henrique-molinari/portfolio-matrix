@@ -10,7 +10,7 @@ Conteúdo
 Acessibilidade
 [ ] reduced-motion provado               [ ] pular intro funciona (clique e tecla)
 [ ] foco visível e ordem de tab correta  [ ] contraste AA sobre painéis
-[ ] leitores de tela leem o texto final dos títulos decodificados
+[ ] leitores de tela leem os títulos normalmente
 Desempenho
 [ ] JS inicial <= 150 KB gzip            [ ] pausa com aba oculta
 [ ] FPS alvo (desktop 60, mobile >= 30)  [ ] sem layout shift nos títulos
