@@ -27,3 +27,10 @@ describe('seo', () => {
     expect(llmsTxt(i)).toContain('# Henrique Molinari')
   })
 })
+
+describe('seo com foto', () => {
+  it('inclui image no Person', () => {
+    const d = JSON.parse(jsonLd({ ...i, imagem: 'https://ex.com/f.jpg' }))
+    expect(d['@graph'][0].image).toBe('https://ex.com/f.jpg')
+  })
+})

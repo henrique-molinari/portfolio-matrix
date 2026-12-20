@@ -5,6 +5,8 @@ export interface SeoInput {
   headline: string
   sobre: string
   url: string
+  /** URL absoluta da foto (opcional). */
+  imagem?: string
   sameAs: string[]
   projects: { titulo: string; resumo: string; url: string; repoUrl: string }[]
 }
@@ -30,7 +32,7 @@ export function jsonLd(i: SeoInput): string {
       {
         '@type': 'Person', '@id': `${url}/#pessoa`, name: i.nome, givenName: i.nome.split(' ')[0], familyName: i.nome.split(' ').slice(1).join(' '),
         jobTitle: i.headline || 'Desenvolvedor de software', description: seoDescription(i), url: `${url}/`,
-        sameAs: i.sameAs, knowsLanguage: 'pt-BR',
+        sameAs: i.sameAs, knowsLanguage: 'pt-BR', ...(i.imagem ? { image: i.imagem } : {}),
       },
       { '@type': 'WebSite', '@id': `${url}/#site`, url: `${url}/`, name: `${i.nome} — Portfólio`, inLanguage: 'pt-BR', about: { '@id': `${url}/#pessoa` }, author: { '@id': `${url}/#pessoa` } },
       {

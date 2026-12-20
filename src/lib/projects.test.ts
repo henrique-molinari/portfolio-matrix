@@ -20,13 +20,24 @@ describe('filterAndSort', () => {
 describe('applyOverrides', () => {
   const repos = filterAndSort(raw)
   it('oculta, ajusta e destaca', () => {
-    const o = { destaques: ['a'], ocultar: ['recente'], ajustes: { a: { titulo: 'A!' } } }
+    const o = { somente: [], destaques: ['a'], ocultar: ['recente'], ajustes: { a: { titulo: 'A!' } } }
     const out = applyOverrides(repos, o)
     expect(out.map((p) => p.name)).toEqual(['a', 'estrela'])
     expect(out[0].titulo).toBe('A!')
   })
 })
 
+describe('somente e incluir', () => {
+  it('filterAndSort mantém repositório sem descrição quando listado em incluir', () => {
+    expect(filterAndSort(raw, ['sem']).map((r) => r.name)).toContain('sem')
+    expect(filterAndSort(raw, ['sem']).find((r) => r.name === 'sem')?.description).toBe('')
+    expect(filterAndSort(raw, ['fork']).map((r) => r.name)).not.toContain('fork')
+  })
+  it('applyOverrides com somente filtra e segue a ordem dada', () => {
+    const out = applyOverrides(filterAndSort(raw), { somente: ['recente', 'a'], destaques: [], ocultar: [], ajustes: {} })
+    expect(out.map((p) => p.name)).toEqual(['recente', 'a'])
+  })
+})
 describe('languagesByUse', () => {
   it('ordena por uso e ignora nulos', () => {
     expect(languagesByUse([{ language: 'Dart' }, { language: 'Python' }, { language: null }, { language: 'Python' }])).toEqual(['Python', 'Dart'])

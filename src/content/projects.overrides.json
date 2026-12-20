@@ -1,1 +1,24 @@
-{ "destaques": [], "ocultar": ["aula17.08.26", "aula12.08.2026"], "ajustes": {} }
+{
+  "somente": [
+    "psyascii-studio",
+    "universo-kart",
+    "WaitOrBuy",
+    "extrato.io"
+  ],
+  "destaques": [],
+  "ocultar": [],
+  "ajustes": {
+    "psyascii-studio": {
+      "titulo": "PsyASCII Studio"
+    },
+    "universo-kart": {
+      "titulo": "Universo Kart"
+    },
+    "WaitOrBuy": {
+      "titulo": "WaitOrBuy"
+    },
+    "extrato.io": {
+      "titulo": "Extrato.io"
+    }
+  }
+}

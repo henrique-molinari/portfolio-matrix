@@ -8,7 +8,7 @@ import snapshotRaw from './github.snapshot.json'
 import detailsRaw from './project-details.json'
 import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo, type SkillGroup } from '../lib/projects'
 
-interface Profile { nome: string; headline: string; sobre: string; localizacao: string; links: { github: string; linkedin: string; email: string; site: string } }
+interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; links: { github: string; linkedin: string; email: string; site: string } }
 interface Experience { cargo: string; empresa: string; inicio: string; fim?: string; local?: string; descricao?: string }
 interface Achievement { titulo: string; descricao?: string; data?: string; link?: string }
 interface Talk { titulo: string; evento?: string; data?: string; link?: string; descricao?: string }
@@ -40,10 +40,10 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 export function loadContent(raw: RawContent): Content {
   const p = raw.profile ?? {}
   const profile: Profile = {
-    nome: str(p.nome), headline: str(p.headline), sobre: str(p.sobre), localizacao: str(p.localizacao),
+    nome: str(p.nome), headline: str(p.headline), sobre: str(p.sobre), localizacao: str(p.localizacao), foto: str(p.foto),
     links: { github: str(p.links?.github), linkedin: str(p.links?.linkedin), email: str(p.links?.email), site: str(p.links?.site) },
   }
-  const o: Overrides = { destaques: raw.overrides?.destaques ?? [], ocultar: raw.overrides?.ocultar ?? [], ajustes: raw.overrides?.ajustes ?? {} }
+  const o: Overrides = { somente: raw.overrides?.somente ?? [], destaques: raw.overrides?.destaques ?? [], ocultar: raw.overrides?.ocultar ?? [], ajustes: raw.overrides?.ajustes ?? {} }
   const details: Record<string, ProjectDetail> = {}
   for (const [name, d] of Object.entries(raw.details ?? {})) {
     details[name] = {
