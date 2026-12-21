@@ -206,3 +206,53 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .portrait { align-self: center }
 @media (max-width: 720px) { .hero .stats { margin-top: 0 } }
 .hero .prompt { user-select: none; -webkit-user-select: none }
+
+/* ===== Celular e telas estreitas ===== */
+html { -webkit-text-size-adjust: 100% }
+img, svg { max-width: 100% }
+@media (max-width: 720px) {
+  .shell { padding: 0 .9rem 2.5rem }
+  /* menu em uma única linha rolável, com alvos de toque de 44px */
+  .nav { margin: .5rem 0 0; padding: .3rem .4rem; border-radius: 999px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch }
+  .nav::-webkit-scrollbar { display: none }
+  .nav ul { flex-wrap: nowrap; gap: 0; width: max-content; margin: 0 auto }
+  .nav li { flex: none }
+  .nav a { min-height: 44px; display: inline-flex; align-items: center; padding: .25rem .85rem; font-size: .92rem; white-space: nowrap }
+  .nav li a::before { content: '' }
+
+  /* início centrado: foto, nome e botões */
+  .hero { padding: 2rem 0 1.5rem; gap: 1.25rem; text-align: center; justify-items: center }
+  .portrait { justify-self: center }
+  .portrait img { width: clamp(168px, 52vw, 220px) }
+  .hero h1 { font-size: clamp(2.1rem, 11.5vw, 3rem) }
+  .hero .lead { font-size: 1.02rem }
+  .cta { justify-content: center; gap: .6rem }
+  .cta .btn { min-height: 44px; justify-content: center }
+  .hero .stats { width: 100%; justify-content: center; gap: 1rem 2rem; margin-top: 0; padding-top: 1rem }
+  .stats div { text-align: center }
+  .stats dd { font-size: 1.7rem }
+  .stats dt { font-size: .72rem }
+
+  /* seções */
+  .panel { margin: 1.1rem 0; padding: 1.1rem 1rem 1.25rem; border-radius: 12px; scroll-margin-top: 4.5rem }
+  .panel h2 { font-size: 1.25rem; margin-bottom: 1rem }
+  .prose { font-size: .98rem }
+  .cards { gap: 1rem; grid-template-columns: 1fr }
+  .card:hover, .card:focus-within { transform: none }
+  .card .links .btn { min-height: 40px }
+  .tags.techs { gap: .45rem }
+  .tags li.tech { padding: .3rem .75rem .3rem .55rem; font-size: .9rem }
+  .contacts { grid-template-columns: 1fr }
+  .contact { min-width: 0 }
+
+  /* página de projeto */
+  .project { padding-top: .75rem }
+  .pager { flex-direction: column }
+  .pager .btn { width: 100%; justify-content: center; text-align: center }
+  .rain { opacity: .28 }
+}
+@media (max-width: 380px) {
+  .shell { padding-left: .7rem; padding-right: .7rem }
+  .nav a { padding: .25rem .7rem; font-size: .88rem }
+  .cta .btn { flex: 1 1 100% }
+}
