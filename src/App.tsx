@@ -10,8 +10,6 @@ import { trackHit } from './lib/track'
 
 // O painel admin só é baixado quando alguém o abre (fora do JS inicial).
 const AdminPage = lazy(() => import('./admin/AdminPage'))
-// A página de story (gravação de tela 9:16) também é carregada só sob demanda.
-const StoryPage = lazy(() => import('./story/StoryPage'))
 const UNLOCK_KEY = 'pm_unlock'
 const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1' } catch { return false } }
 
@@ -62,13 +60,12 @@ export default function App() {
   useEffect(() => {
     const p = route.page === 'project' ? content.projects.find((x) => x.name === route.name) : null
     if (route.page === 'admin') { document.title = 'Admin'; return }
-    if (route.page === 'story') return
     document.title = p ? `${p.titulo} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
     if (route.page === 'project') document.getElementById('conteudo')?.focus({ preventScroll: true })
   }, [route])
 
   useEffect(() => { // contador de acessos (o servidor ignora robôs e o dono logado)
-    if (route.page !== 'admin' && route.page !== 'story') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : '/')
+    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : '/')
   }, [route])
 
   useEffect(() => {
@@ -86,8 +83,6 @@ export default function App() {
     }
     if (fx) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [fx])
-
-  if (route.page === 'story') return <Suspense fallback={null}><StoryPage /></Suspense>
 
   return (
     <>
