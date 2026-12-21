@@ -24,6 +24,7 @@
 - [Visão geral](#visão-geral)
 - [Funcionalidades](#funcionalidades)
 - [Efeitos visuais](#efeitos-visuais)
+- [Painel admin](#painel-admin)
 - [Acessibilidade e desempenho](#acessibilidade-e-desempenho)
 - [Stack](#stack)
 - [Como rodar](#como-rodar)
@@ -62,6 +63,25 @@ Site estático de página única que apresenta a trajetória, os projetos, os fe
 
 Todos os efeitos são desenhados com CSS, `transform`, `opacity` e `requestAnimationFrame`, e pausam quando a aba fica oculta.
 
+## Painel admin
+
+Área escondida para editar o site sem tocar no código e ver os acessos. Para abri-la, clique 10 vezes rápido em "portfólio" no topo da página inicial: aparece o login. Sem esse gesto, `#/admin` leva à página inicial.
+
+- **Edição de conteúdo**: perfil e "sobre", projetos (título, descrição, site, logo, resumo, tecnologias, projetos manuais), feitos, experiência, habilidades, apresentações e **tópicos extras** (seções novas). Salvar vale na hora para todos os visitantes; "voltar ao padrão" descarta as edições de uma aba. As últimas 30 versões ficam em `data/history/`.
+- **Contador de acessos**: total, hoje, 7 e 30 dias, visitantes únicos, gráfico por dia, páginas mais vistas e os últimos acessos (IP, país, navegador, sistema, origem e página). O endereço MAC não é acessível por sites, então o painel usa IP e aparelho. Robôs e o dono logado não contam, e os registros expiram em 180 dias. Nada disso aparece no site público.
+- **Segurança**: senha guardada só como hash `scrypt` em variável de ambiente (nunca no repositório), sessão em cookie `HttpOnly` + `SameSite=Strict` assinado, limite de 5 tentativas de login por IP a cada 15 min, checagem de origem nas escritas, validação e limpeza de todo texto salvo (links só `http(s)`), e cabeçalhos CSP.
+- **Como funciona**: [server/](server/) é um servidor Node sem dependências que serve o build e a API (`/api/*`). O conteúdo editado fica em `DATA_DIR` (volume persistente) e é embutido na página como JSON, sem rebuild. Sem o servidor (por exemplo, no `npm run dev` puro), o site usa o conteúdo dos arquivos JSON.
+
+| Variável | Para quê |
+|---|---|
+| `ADMIN_USER` | Nome do usuário do admin |
+| `ADMIN_PASS_HASH` | Hash da senha: `PM_PASSWORD='sua-senha' node scripts/hash-password.mjs` |
+| `DATA_DIR` | Pasta de dados persistente (padrão `./data`) |
+| `STATIC_DIR` | Pasta do build (padrão `./site`) |
+| `PORT` | Porta (padrão 8080) |
+
+Teste local: `npm run build`, depois `STATIC_DIR=dist DATA_DIR=./data ADMIN_USER=... ADMIN_PASS_HASH=... node server/index.mjs`. Para desenvolver a interface com `npm run dev`, deixe o servidor rodando na porta 8080 (o Vite repassa `/api`).
+
 ## Acessibilidade e desempenho
 
 - Respeita `prefers-reduced-motion`: a chuva vira um quadro estático, a transição de seções vira corte simples e as animações de CSS são desligadas.
@@ -71,7 +91,7 @@ Todos os efeitos são desenhados com CSS, `transform`, `opacity` e `requestAnima
 
 ## Stack
 
-React 19 · TypeScript (strict) · Vite · Vitest · ESLint · Knip · Playwright (capturas) · axe-core · [simple-icons](https://simpleicons.org/) (CC0) · [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (OFL, via `@fontsource`).
+React 19 · TypeScript (strict) · Node (servidor do admin, sem dependências) · Vite · Vitest · ESLint · Knip · Playwright (capturas) · axe-core · [simple-icons](https://simpleicons.org/) (CC0) · [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (OFL, via `@fontsource`).
 
 ## Como rodar
 
@@ -125,7 +145,9 @@ src/
   effects/     chuva digital, transição, emblema, hook de reduced-motion
   lib/         regras puras e testadas: projetos, seções visíveis, rotas, texto, emblema, tecnologias, SEO
   sections/    seções da página, página de projeto, Button e TechTag
+  admin/       painel admin (carregado sob demanda): login, editores e aba de acessos
   App.tsx      composição, navegação e transições
+server/        servidor Node: estáticos, API do admin, autenticação, armazenamento e contador (com testes)
 scripts/       sync do GitHub, capturas, auditoria de acessibilidade
 docs/          projeto, decisões (ADRs), regras de negócio, convenções, auditoria e checklists
 vite-seo.ts    plugin que injeta metadados e emite robots, sitemap e llms.txt
@@ -135,13 +157,13 @@ As regras de conteúdo ficam em funções puras em `src/lib/`, separadas dos com
 
 ## Qualidade
 
-- **Testes unitários** cobrem filtro e ordenação de projetos (inclusive a ordem alfabética), overrides, seções visíveis, rotas, texto, emblema, logos de tecnologia, SEO e carregamento de conteúdo com listas vazias.
+- **Testes unitários** cobrem autenticação, validação do conteúdo salvo, contador e a API do admin de ponta a ponta, além de filtro e ordenação de projetos (inclusive a ordem alfabética), overrides, seções visíveis, rotas, texto, emblema, logos de tecnologia, SEO e carregamento de conteúdo com listas vazias.
 - **Análise estática**: ESLint, TypeScript estrito e `npm run knip` para código morto e dependências sem uso.
 - **Acessibilidade**: `node scripts/a11y.mjs` roda o axe-core sobre o build (requer `npm run build` e `npm run preview`).
 
 ## Publicação
 
-O site é estático: gere o build e publique o conteúdo de `dist/` em qualquer hospedagem (Netlify, Vercel, GitHub Pages, servidor próprio com nginx). Em hospedagem sob subcaminho (como `usuario.github.io/repositorio`), defina `VITE_BASE=/repositorio/`.
+O visitante recebe arquivos estáticos, então o build (`dist/`) funciona em qualquer hospedagem estática (sem o painel admin, que precisa do servidor). Em subcaminho (como `usuario.github.io/repositorio`), defina `VITE_BASE=/repositorio/`. Com o painel, publique o contêiner de [server/Dockerfile](server/Dockerfile) com um volume em `/data` e as variáveis acima:
 
 ```bash
 VITE_BASE=/ npm run build
@@ -149,7 +171,7 @@ VITE_BASE=/ npm run build
 
 > No Git Bash do Windows, prefixe com `MSYS_NO_PATHCONV=1`; caso contrário, `/` é convertido em um caminho do Git.
 
-A versão em produção roda em um contêiner nginx servindo o conteúdo de `dist/`.
+`bash scripts/pack-deploy.sh <pasta>` faz o build e monta o pacote (`Dockerfile`, `server/`, `site/`) em `<pasta>/portfolio.tar.gz`.
 
 ## Créditos e originalidade
 

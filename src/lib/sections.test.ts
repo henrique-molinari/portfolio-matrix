@@ -11,3 +11,10 @@ describe('visibleSections', () => {
     expect(ids(d)).toEqual(['sobre', 'projetos', 'apresentacoes', 'contato'])
   })
 })
+
+describe('tópicos extras', () => {
+  it('entram antes do contato, com id e rótulo', () => {
+    const d = { ...empty, profile: { sobre: 'oi', links: { github: 'g', email: '' } }, topics: [{ titulo: 'Hobbies' }] }
+    expect(visibleSections(d)).toEqual([{ id: 'sobre', label: 'sobre' }, { id: 'topico-1', label: 'hobbies' }, { id: 'contato', label: 'contato' }])
+  })
+})

@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { content as c } from '../content'
 import { languagesByUse } from '../lib/projects'
-import { visibleSections } from '../lib/sections'
+import { topicId, visibleSections } from '../lib/sections'
+import { initialTaps, registerTap, type TapState } from '../lib/secretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
@@ -13,13 +15,20 @@ const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: st
   [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
 export const SECTIONS = visibleSections(c)
 
-export function Hero() {
+export function Hero({ onSecret }: { onSecret: () => void }) {
   const { profile: p } = c
+  const taps = useRef<TapState>(initialTaps)
+  // Gesto secreto: 10 cliques rápidos em "portfólio" abrem o login do admin (sem nenhuma pista visual).
+  const tap = () => {
+    const r = registerTap(taps.current, Date.now())
+    taps.current = r.state
+    if (r.fired) onSecret()
+  }
   const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
     <header className="hero">
       <div className="hero-text">
-        <p className="prompt">&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
+        <p className="prompt" onClick={tap}>&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
         <h1>{p.nome}</h1>
         {p.headline && <p className="lead">{p.headline}</p>}
         {p.localizacao && <p className="muted">{p.localizacao}</p>}
@@ -107,6 +116,12 @@ export function Sections() {
           ))}
         </Panel>
       )}
+      {c.topics.map((t, i) => (
+        <Panel key={t.titulo + i} id={topicId(i)} title={t.titulo.toLowerCase()}>
+          {t.texto.split(/\n\s*\n/).filter(Boolean).map((x) => <p className="prose" key={x}>{x}</p>)}
+          {t.itens.length > 0 && <ul className="bullets">{t.itens.map((x) => <li key={x}>{x}</li>)}</ul>}
+        </Panel>
+      ))}
       {ids.has('contato') && (
         <Panel id="contato" title="contato">
           <p className="muted">Vamos conversar? Estes são os canais públicos.</p>

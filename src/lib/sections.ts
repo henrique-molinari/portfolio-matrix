@@ -4,6 +4,7 @@ export interface SectionInfo { id: string; label: string }
 export interface SectionData {
   profile: { sobre: string; links: Record<string, string> }
   projects: unknown[]; achievements: unknown[]; experience: unknown[]; talks: unknown[]; skills: unknown[]
+  topics?: { titulo: string }[]
 }
 
 const ALL: (SectionInfo & { has: (d: SectionData) => boolean })[] = [
@@ -18,5 +19,10 @@ const ALL: (SectionInfo & { has: (d: SectionData) => boolean })[] = [
 
 /** Seções que têm dados, na ordem de exibição. */
 export function visibleSections(d: SectionData): SectionInfo[] {
-  return ALL.filter((s) => s.has(d)).map(({ id, label }) => ({ id, label }))
+  const all = ALL.filter((s) => s.has(d)).map(({ id, label }) => ({ id, label }))
+  const topics = (d.topics ?? []).map((t, i) => ({ id: topicId(i), label: t.titulo.toLowerCase() }))
+  const at = all.findIndex((s) => s.id === 'contato') // tópicos extras ficam antes do contato
+  return at < 0 ? [...all, ...topics] : [...all.slice(0, at), ...topics, ...all.slice(at)]
 }
+
+export const topicId = (i: number) => `topico-${i + 1}`

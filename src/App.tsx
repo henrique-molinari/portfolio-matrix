@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { MatrixRain } from './effects/MatrixRain'
 import { RainWipe } from './effects/RainWipe'
 import { useReducedMotion } from './effects/useReducedMotion'
@@ -6,12 +6,32 @@ import { Hero, Sections, SECTIONS } from './sections/Sections'
 import { ProjectPage } from './sections/ProjectPage'
 import { content } from './content'
 import { parseRoute, type Route } from './lib/route'
+import { trackHit } from './lib/track'
+
+// O painel admin só é baixado quando alguém o abre (fora do JS inicial).
+const AdminPage = lazy(() => import('./admin/AdminPage'))
+const UNLOCK_KEY = 'pm_unlock'
+const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1' } catch { return false } }
 
 export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
+  const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
+  // #/admin só existe depois do gesto secreto; sem ele, a rota cai na página inicial.
+  const view = route.page === 'admin' && !unlocked ? 'home' : route.page
+
+  const onSecret = useCallback(() => {
+    try { sessionStorage.setItem(UNLOCK_KEY, '1') } catch { /* sem storage: vale só até recarregar */ }
+    setUnlocked(true)
+    location.hash = '#/admin'
+  }, [])
+  const onExitAdmin = useCallback(() => {
+    try { sessionStorage.removeItem(UNLOCK_KEY) } catch { /* ignora */ }
+    setUnlocked(false)
+    location.hash = '#/'
+  }, [])
 
   // Troca de página por hash (#/projeto/<repo>), com rain wipe quando há animação.
   useEffect(() => {
@@ -39,8 +59,13 @@ export default function App() {
 
   useEffect(() => {
     const p = route.page === 'project' ? content.projects.find((x) => x.name === route.name) : null
+    if (route.page === 'admin') { document.title = 'Admin'; return }
     document.title = p ? `${p.titulo} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
     if (route.page === 'project') document.getElementById('conteudo')?.focus({ preventScroll: true })
+  }, [route])
+
+  useEffect(() => { // contador de acessos (o servidor ignora robôs e o dono logado)
+    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : '/')
   }, [route])
 
   useEffect(() => {
@@ -68,14 +93,15 @@ export default function App() {
       <div className="shell">
         <nav className="nav" aria-label="Seções">
           <ul>
-            {route.page === 'project' && <li><a href="#/">início</a></li>}
-            {route.page === 'home' && SECTIONS.map((s) => (
+            {view !== 'home' && <li><a href="#/">início</a></li>}
+            {view === 'home' && SECTIONS.map((s) => (
               <li key={s.id}><a href={`#${s.id}`} onClick={(e) => go(e, s.id)}>{s.label}</a></li>
             ))}
           </ul>
         </nav>
         <main id="conteudo" tabIndex={-1}>
-          {route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero /><Sections /></>}
+          {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
+            : route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero onSecret={onSecret} /><Sections /></>}
         </main>
         <footer className="foot">© Henrique Molinari · tema inspirado em ficção, sem material oficial</footer>
       </div>

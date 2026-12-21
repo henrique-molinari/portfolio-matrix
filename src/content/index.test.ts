@@ -39,4 +39,20 @@ describe('loadContent', () => {
     const o = { ajustes: { p: { imagem: 'meu.png' } } }
     expect(loadContent({ snapshot: { repos: [r] }, details: d, overrides: o }).projects[0].imagem).toBe('meu.png')
   })
+  it('links com esquema perigoso são descartados', () => {
+    const c = loadContent({ profile: { links: { github: 'javascript:alert(1)', linkedin: 'https://l.com', email: '', site: '' } }, achievements: [{ titulo: 'a', link: 'data:text/html,x' }], talks: [{ titulo: 't', link: 'https://ok.com' }] })
+    expect(c.profile.links.github).toBe('')
+    expect(c.profile.links.linkedin).toBe('https://l.com')
+    expect(c.achievements[0].link).toBeUndefined()
+    expect(c.talks[0].link).toBe('https://ok.com')
+  })
+  it('tópicos extras: descarta sem título e limpa a lista', () => {
+    const c = loadContent({ topics: [{ titulo: '', texto: 'x' }, { titulo: ' Hobbies ', texto: ' oi ', itens: ['a', '', 'b'] }] })
+    expect(c.topics).toEqual([{ titulo: 'Hobbies', texto: 'oi', itens: ['a', 'b'] }])
+  })
+  it('projetos manuais (extraRepos) entram junto aos do GitHub', () => {
+    const r = (name: string) => ({ name, language: null, description: 'd', html_url: 'https://g.com/x', homepage: null, topics: [], stargazers_count: 0, pushed_at: '' })
+    const c = loadContent({ snapshot: { repos: [r('b')] }, extraRepos: [r('a')] })
+    expect(c.projects.map((p) => p.name)).toEqual(['a', 'b'])
+  })
 })

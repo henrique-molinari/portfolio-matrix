@@ -205,3 +205,4 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .hero .stats { grid-column: 1 / -1; margin-top: .5rem }
 .portrait { align-self: center }
 @media (max-width: 720px) { .hero .stats { margin-top: 0 } }
+.hero .prompt { user-select: none; -webkit-user-select: none }

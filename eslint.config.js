@@ -13,5 +13,5 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
     rules: hooks.configs.recommended.rules,
   },
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['scripts/**/*.mjs', 'server/**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 )

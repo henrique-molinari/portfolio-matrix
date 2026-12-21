@@ -7,5 +7,6 @@ import { seoPlugin } from './vite-seo'
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
   plugins: [react(), seoPlugin()],
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+  server: { proxy: { '/api': 'http://localhost:8080' } }, // `node server/index.mjs` em outra aba para testar o admin no dev
+  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.mjs'] },
 })
