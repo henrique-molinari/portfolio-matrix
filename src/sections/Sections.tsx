@@ -61,6 +61,7 @@ export function Sections() {
       {ids.has('sobre') && <Panel id="sobre" title="sobre">{p.sobre.split(/\n\s*\n/).map((t) => <p className="prose" key={t}>{t}</p>)}</Panel>}
       {ids.has('projetos') && (
         <Panel id="projetos" title="projetos">
+          <p className="swipe-hint" aria-hidden="true">deslize para o lado →</p>
           <ul className="cards">
             {c.projects.map((r) => <ProjectCard key={r.name} r={r} />)}
           </ul>

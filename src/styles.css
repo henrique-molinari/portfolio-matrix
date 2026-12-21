@@ -207,52 +207,73 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 @media (max-width: 720px) { .hero .stats { margin-top: 0 } }
 .hero .prompt { user-select: none; -webkit-user-select: none }
 
-/* ===== Celular e telas estreitas ===== */
+/* ===== Celular e telas estreitas (só até 720px; o desktop não muda) ===== */
 html { -webkit-text-size-adjust: 100% }
 img, svg { max-width: 100% }
+.swipe-hint { display: none }
 @media (max-width: 720px) {
-  .shell { padding: 0 .9rem 2.5rem }
-  /* menu em uma única linha rolável, com alvos de toque de 44px */
-  .nav { margin: .5rem 0 0; padding: .3rem .4rem; border-radius: 999px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch }
-  .nav::-webkit-scrollbar { display: none }
-  .nav ul { flex-wrap: nowrap; gap: 0; width: max-content; margin: 0 auto }
-  .nav li { flex: none }
-  .nav a { min-height: 44px; display: inline-flex; align-items: center; padding: .25rem .85rem; font-size: .92rem; white-space: nowrap }
+  html { font-size: 14px }
+  body { font-size: 14px; line-height: 1.55 }
+  .shell { padding: 0 .85rem 2.5rem }
+
+  /* menu organizado: grade 3x2 de botões iguais */
+  .nav { display: block; margin: .5rem 0 0; padding: .45rem; border-radius: 14px; overflow: visible }
+  .nav ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; width: auto; margin: 0 }
+  .nav li { min-width: 0 }
   .nav li a::before { content: '' }
+  .nav a { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: .2rem .25rem; font-size: .82rem; text-align: center;
+    border: 1px solid rgba(0,143,42,.5); border-radius: 10px; background: rgba(0,255,65,.04); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
   /* início centrado: foto, nome e botões */
-  .hero { padding: 2rem 0 1.5rem; gap: 1.25rem; text-align: center; justify-items: center }
+  .hero { padding: 1.5rem 0 1.25rem; gap: 1rem; text-align: center; justify-items: center }
   .portrait { justify-self: center }
-  .portrait img { width: clamp(168px, 52vw, 220px) }
-  .hero h1 { font-size: clamp(2.1rem, 11.5vw, 3rem) }
-  .hero .lead { font-size: 1.02rem }
-  .cta { justify-content: center; gap: .6rem }
-  .cta .btn { min-height: 44px; justify-content: center }
-  .hero .stats { width: 100%; justify-content: center; gap: 1rem 2rem; margin-top: 0; padding-top: 1rem }
+  .portrait img { width: clamp(140px, 42vw, 180px) }
+  .hero h1 { font-size: clamp(1.7rem, 9vw, 2.3rem) }
+  .hero .prompt { font-size: .85rem }
+  .hero .lead { font-size: .95rem }
+  .hero .muted { font-size: .85rem }
+  .cta { justify-content: center; gap: .5rem; margin-top: 1rem }
+  .cta .btn { min-height: 40px; justify-content: center; font-size: .85rem; padding: .5rem 1rem }
+  .hero .stats { width: 100%; justify-content: center; gap: .75rem 2rem; margin-top: 0; padding-top: .9rem }
   .stats div { text-align: center }
-  .stats dd { font-size: 1.7rem }
-  .stats dt { font-size: .72rem }
+  .stats dd { font-size: 1.4rem }
+  .stats dt { font-size: .66rem }
 
   /* seções */
-  .panel { margin: 1.1rem 0; padding: 1.1rem 1rem 1.25rem; border-radius: 12px; scroll-margin-top: 4.5rem }
-  .panel h2 { font-size: 1.25rem; margin-bottom: 1rem }
-  .prose { font-size: .98rem }
-  .cards { gap: 1rem; grid-template-columns: 1fr }
-  .card:hover, .card:focus-within { transform: none }
-  .card .links .btn { min-height: 40px }
-  .tags.techs { gap: .45rem }
-  .tags li.tech { padding: .3rem .75rem .3rem .55rem; font-size: .9rem }
+  .panel { margin: 1rem 0; padding: 1rem .9rem 1.1rem; border-radius: 12px; scroll-margin-top: 1rem }
+  .panel h2 { font-size: 1.1rem; margin-bottom: .85rem }
+  .panel h3 { font-size: .95rem }
+  .prose { font-size: .9rem }
+  .tags.techs { gap: .4rem }
+  .tags li.tech { padding: .25rem .65rem .25rem .5rem; font-size: .8rem }
+  .tech svg, .tech img { width: 1.05rem; height: 1.05rem }
   .contacts { grid-template-columns: 1fr }
   .contact { min-width: 0 }
+  .foot { font-size: .75rem }
+
+  /* projetos em carrossel lateral */
+  .swipe-hint { display: block; margin: -.4rem 0 .6rem; font-size: .75rem; color: var(--muted) }
+  .cards { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: .8rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    margin: 0 -.9rem; padding: .25rem .9rem .75rem; scroll-padding: 0 .9rem }
+  .cards::-webkit-scrollbar { display: none }
+  .cards > li { scroll-snap-align: center; min-width: 0 }
+  .card:hover, .card:focus-within { transform: none }
+  .card .body { padding: .7rem }
+  .card .body p:not(.meta):not(.links) { font-size: .85rem }
+  .art { height: 92px }
+  .art img { height: 66px }
+  .card .links .btn { min-height: 36px; font-size: .8rem }
 
   /* página de projeto */
   .project { padding-top: .75rem }
+  .ph1 { font-size: 1.6rem }
   .pager { flex-direction: column }
   .pager .btn { width: 100%; justify-content: center; text-align: center }
   .rain { opacity: .28 }
 }
 @media (max-width: 380px) {
   .shell { padding-left: .7rem; padding-right: .7rem }
-  .nav a { padding: .25rem .7rem; font-size: .88rem }
+  .nav a { font-size: .78rem }
   .cta .btn { flex: 1 1 100% }
 }
