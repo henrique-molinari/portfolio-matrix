@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { content as c } from '../content'
 import { languagesByUse } from '../lib/projects'
 import { topicId, visibleSections } from '../lib/sections'
@@ -7,20 +7,16 @@ import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
-import { ArrowRightIcon, ExternalIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
 import { Button } from './Button'
-import { DetailCard, DetailDialog, useDetail } from './Detail'
+import { DetailCard } from './Detail'
+import { CompanyLogo, period } from './CompanyLogo'
+import { EXPERIENCES, TALKS, TOPICS } from './detailList'
 import { ACHIEVEMENTS } from './achievementList'
-import { achievementHref } from '../lib/route'
+import { achievementHref, detailHref } from '../lib/route'
 import { ext, publicUrl } from './shared'
 
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: string }) =>
-  [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
-/** Logo da empresa (arquivo em public/, definido no campo `logo`); sem arquivo, mostra a inicial. */
-function CompanyLogo({ nome, logo }: { nome: string; logo?: string }) {
-  return <span className="clogo" aria-hidden="true">{logo ? <img src={publicUrl(logo)} alt="" loading="lazy" /> : <b>{nome.trim().charAt(0).toUpperCase()}</b>}</span>
-}
 const paragraphs = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
 export const SECTIONS = visibleSections(c)
 
@@ -73,16 +69,12 @@ export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => voi
 
 function About() {
   const [first, ...rest] = paragraphs(c.profile.sobre)
-  const [open, setOpen] = useState(false)
   return (
     <Panel id="sobre" title="sobre">
       <div className="about">
         <p className="about-lead">{first}</p>
-        {rest.length > 0 && <p><Button onClick={() => setOpen(true)} iconAfter={<ArrowRightIcon />}>ler a história completa</Button></p>}
+        {rest.length > 0 && <p><Button href={detailHref('sobre')} iconAfter={<ArrowRightIcon />}>ler a história completa</Button></p>}
       </div>
-      <DetailDialog open={open} onClose={() => setOpen(false)} title={`Sobre ${c.profile.nome.split(' ')[0]}`} kicker="sobre">
-        {[first, ...rest].map((t) => <p className="prose" key={t}>{t}</p>)}
-      </DetailDialog>
     </Panel>
   )
 }
@@ -100,60 +92,36 @@ function Achievements() {
 }
 
 function Experience() {
-  const d = useDetail(c.experience)
-  const x = d.item
   return (
     <Panel id="experiencia" title="experiência">
       <ul className="dgrid">
-        {c.experience.map((e, i) => (
-          <DetailCard key={e.cargo + e.empresa + e.inicio} logo={<CompanyLogo nome={e.empresa} logo={e.logo} />} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={shortText(e.descricao ?? '', 110)} onOpen={() => d.open(i)} />
+        {EXPERIENCES.map((e) => (
+          <DetailCard key={e.id} logo={<CompanyLogo nome={e.empresa} logo={e.logo} />} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={shortText(e.descricao ?? '', 110)} href={detailHref('experiencia', e.id)} />
         ))}
       </ul>
-      <DetailDialog open={!!x} onClose={d.close} title={x ? `${x.cargo} · ${x.empresa}` : ''} kicker={x ? period(x) || 'experiência' : undefined}>
-        {x && <>
-          <p className="dialog-company"><CompanyLogo nome={x.empresa} logo={x.logo} /><strong>{x.empresa}</strong></p>
-          {paragraphs(x.descricao ?? '').map((t) => <p className="prose" key={t}>{t}</p>)}
-        </>}
-      </DetailDialog>
     </Panel>
   )
 }
 
 function Talks() {
-  const d = useDetail(c.talks)
-  const t = d.item
   const when = (x: { evento?: string; data?: string }) => [x.evento, x.data].filter(Boolean).join(' · ')
   return (
     <Panel id="apresentacoes" title="apresentações">
       <ul className="dgrid">
-        {c.talks.map((x, i) => <DetailCard key={x.titulo} kicker={when(x) || undefined} title={x.titulo} summary={shortText(x.descricao ?? '', 140)} onOpen={() => d.open(i)} />)}
+        {TALKS.map((x) => <DetailCard key={x.id} kicker={when(x) || undefined} title={x.titulo} summary={shortText(x.descricao ?? '', 140)} href={detailHref('apresentacao', x.id)} />)}
       </ul>
-      <DetailDialog open={!!t} onClose={d.close} title={t?.titulo ?? ''} kicker={t ? when(t) : undefined}>
-        {t && <>
-          {paragraphs(t.descricao ?? '').map((x) => <p className="prose" key={x}>{x}</p>)}
-          {t.link && <p className="dialog-actions"><Button variant="solid" href={t.link} external icon={<ExternalIcon />}>abrir link</Button></p>}
-        </>}
-      </DetailDialog>
     </Panel>
   )
 }
 
 function Topics() {
-  const d = useDetail(c.topics)
-  const t = d.item
   return (
     <>
-      {c.topics.map((x, i) => (
-        <Panel key={x.titulo + i} id={topicId(i)} title={x.titulo.toLowerCase()}>
-          <ul className="dgrid one"><DetailCard title={x.titulo} summary={shortText(x.texto.split(/\n\s*\n/)[0] ?? '', 160)} onOpen={() => d.open(i)} /></ul>
+      {TOPICS.map((x, i) => (
+        <Panel key={x.id} id={topicId(i)} title={x.titulo.toLowerCase()}>
+          <ul className="dgrid one"><DetailCard title={x.titulo} summary={shortText(x.texto.split(/\n\s*\n/)[0] ?? '', 160)} href={detailHref('topico', x.id)} /></ul>
         </Panel>
       ))}
-      <DetailDialog open={!!t} onClose={d.close} title={t?.titulo ?? ''}>
-        {t && <>
-          {paragraphs(t.texto).map((x) => <p className="prose" key={x}>{x}</p>)}
-          {t.itens.length > 0 && <ul className="bullets">{t.itens.map((x) => <li key={x}>{x}</li>)}</ul>}
-        </>}
-      </DetailDialog>
     </>
   )
 }

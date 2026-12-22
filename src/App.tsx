@@ -4,6 +4,7 @@ import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
 import { ProjectPage } from './sections/ProjectPage'
 import { AchievementPage } from './sections/AchievementPage'
+import { DetailPage, backSection, detailTitle } from './sections/DetailPage'
 import { ACHIEVEMENTS } from './sections/achievementList'
 import { content } from './content'
 import { parseRoute, type Route } from './lib/route'
@@ -61,7 +62,7 @@ export default function App() {
     const apply = (next: Route, from: Route) => {
       setRoute(next)
       window.scrollTo(0, 0)
-      const back = next.page === 'home' ? (from.page === 'project' ? 'projetos' : from.page === 'feito' ? 'feitos' : '') : ''
+      const back = next.page === 'home' ? (from.page === 'project' ? 'projetos' : from.page === 'feito' ? 'feitos' : from.page === 'detalhe' ? backSection(from.kind, from.id) : '') : ''
       if (back) requestAnimationFrame(() => document.getElementById(back)?.scrollIntoView({ behavior: 'auto', block: 'start' }))
     }
     let current = route
@@ -82,13 +83,13 @@ export default function App() {
     const p = route.page === 'project' ? content.projects.find((x) => x.name === route.name) : null
     const f = route.page === 'feito' ? ACHIEVEMENTS.find((x) => x.id === route.id) : null
     if (route.page === 'admin') { document.title = 'Admin'; return }
-    const own = p?.titulo ?? f?.titulo
+    const own = p?.titulo ?? f?.titulo ?? (route.page === 'detalhe' ? detailTitle(route.kind, route.id) : undefined)
     document.title = own ? `${own} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
-    if (route.page === 'project' || route.page === 'feito') document.getElementById('conteudo')?.focus({ preventScroll: true })
+    if (route.page === 'project' || route.page === 'feito' || route.page === 'detalhe') document.getElementById('conteudo')?.focus({ preventScroll: true })
   }, [route])
 
   useEffect(() => { // contador de acessos (o servidor ignora robôs e o dono logado)
-    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : route.page === 'feito' ? `#/feito/${encodeURIComponent(route.id)}` : '/')
+    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : route.page === 'feito' ? `#/feito/${encodeURIComponent(route.id)}` : route.page === 'detalhe' ? `#/${route.kind}${route.id ? '/' + encodeURIComponent(route.id) : ''}` : '/')
   }, [route])
 
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function App() {
       <div className="shell">
         <main id="conteudo" tabIndex={-1}>
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
-            : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
+            : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
