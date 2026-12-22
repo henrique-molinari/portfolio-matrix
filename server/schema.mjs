@@ -21,7 +21,7 @@ const SCHEMAS = {
   profile: (v) => {
     const p = obj(v), l = obj(p.links)
     return {
-      nome: str(p.nome, 120), headline: str(p.headline, 200), sobre: str(p.sobre, 12000), localizacao: str(p.localizacao, 120), foto: image(p.foto),
+      nome: str(p.nome, 120), headline: str(p.headline, 200), sobre: str(p.sobre, 12000), localizacao: str(p.localizacao, 120), foto: image(p.foto), fotoMatrix: image(p.fotoMatrix),
       links: { github: httpUrl(l.github), linkedin: httpUrl(l.linkedin), email: email(l.email), site: httpUrl(l.site) },
     }
   },

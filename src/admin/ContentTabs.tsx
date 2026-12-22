@@ -43,15 +43,16 @@ export const SKILLS: FieldDef[] = [
 export function ProfileTab({ docs, save }: TabProps) {
   const p = (docs.profile ?? {}) as Rec
   const l = (p.links ?? {}) as Rec
-  const [v, setV] = useState({ nome: s(p.nome), headline: s(p.headline), localizacao: s(p.localizacao), foto: s(p.foto), sobre: s(p.sobre), github: s(l.github), linkedin: s(l.linkedin), email: s(l.email), site: s(l.site) })
+  const [v, setV] = useState({ nome: s(p.nome), headline: s(p.headline), localizacao: s(p.localizacao), foto: s(p.foto), fotoMatrix: s(p.fotoMatrix), sobre: s(p.sobre), github: s(l.github), linkedin: s(l.linkedin), email: s(l.email), site: s(l.site) })
   const up = (k: keyof typeof v) => (x: string) => setV((o) => ({ ...o, [k]: x }))
-  const build = () => ({ nome: v.nome, headline: v.headline, localizacao: v.localizacao, foto: v.foto, sobre: v.sobre, links: { github: v.github, linkedin: v.linkedin, email: v.email, site: v.site } })
+  const build = () => ({ nome: v.nome, headline: v.headline, localizacao: v.localizacao, foto: v.foto, fotoMatrix: v.fotoMatrix, sobre: v.sobre, links: { github: v.github, linkedin: v.linkedin, email: v.email, site: v.site } })
   return (
     <Card title="Perfil e texto “sobre”">
       <TextField label="Nome" value={v.nome} onChange={up('nome')} />
       <TextField label="Título (aparece abaixo do nome)" value={v.headline} onChange={up('headline')} />
       <TextField label="Localização" value={v.localizacao} onChange={up('localizacao')} />
-      <TextField label="Foto (arquivo em public/)" value={v.foto} onChange={up('foto')} hint="Ex.: henrique-molinari.jpg" />
+      <TextField label="Foto (arquivo em public/)" value={v.foto} onChange={up('foto')} hint="Ex.: henrique-perfil.jpg" />
+      <TextField label="Foto do modo Matrix (arquivo em public/)" value={v.fotoMatrix} onChange={up('fotoMatrix')} hint="Ex.: henrique-matrix.jpg" />
       <AreaField label="Sobre" rows={12} value={v.sobre} onChange={up('sobre')} hint="Separe parágrafos com uma linha em branco." />
       <TextField label="GitHub" type="url" value={v.github} onChange={up('github')} />
       <TextField label="LinkedIn" type="url" value={v.linkedin} onChange={up('linkedin')} />

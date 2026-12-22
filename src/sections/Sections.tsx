@@ -1,6 +1,7 @@
 import { content as c } from '../content'
 import { languagesByUse } from '../lib/projects'
 import { topicId, visibleSections } from '../lib/sections'
+import { useEffect } from 'react'
 import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
@@ -16,6 +17,7 @@ export const SECTIONS = visibleSections(c)
 
 export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => void; matrix: boolean; onToggleMatrix: () => void }) {
   const { profile: p } = c
+  useEffect(() => { if (p.fotoMatrix) new Image().src = publicUrl(p.fotoMatrix) }, [p.fotoMatrix]) // já deixa a outra foto no cache
   const tap = useSecretTap(onSecret) // 10 cliques rápidos em "portfólio" (modo Matrix) abrem o login do admin
   const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
@@ -34,7 +36,7 @@ export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => voi
       {p.foto && (
         <figure className="portrait">
           <button type="button" className="portrait-btn" onClick={onToggleMatrix} aria-pressed={matrix} aria-label={`Foto de ${p.nome}. Ativa ou desativa o modo Matrix`}>
-            <img src={publicUrl(p.foto)} alt="" width="240" height="240" fetchPriority="high" />
+            <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt="" width="240" height="240" fetchPriority="high" />
           </button>
         </figure>
       )}

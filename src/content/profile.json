@@ -3,7 +3,8 @@
   "headline": "Desenvolvedor Backend · estudante de Ciência da Computação na UNIFEOB",
   "sobre": "Sou desenvolvedor backend e estudante de Ciência da Computação na UNIFEOB: já cumpri dois anos do curso e a formatura está prevista para 2028. Moro em Minas Gerais.\n\nMinha história com tecnologia começou cedo. Aos 12 anos eu já trabalhava e fazia pequenos ajustes em hardware; aos 16 ou 17 comecei a programar. De lá para cá, produzi diversos trabalhos: IoT, SaaS, programas de automação e mini ERPs.\n\nNa vida profissional, são cerca de 3 anos de carteira assinada. Comecei como aprendiz de TI na Continental e hoje sou estagiário na AUMOVIO, uma multinacional, onde presto suporte a sistemas, hardware e pessoas e também desenvolvo bastante. Meu foco é o backend.\n\nMeu maior feito até aqui é o SouferTools, um software multiplataforma para a multinacional Soufer, feito em equipe com outros 3 desenvolvedores. Fiquei com o backend, a implantação na nuvem AWS e boa parte da organização do banco de dados.",
   "localizacao": "Minas Gerais, Brasil",
-  "foto": "henrique-molinari.jpg",
+  "foto": "henrique-perfil.jpg",
+  "fotoMatrix": "henrique-matrix.jpg",
   "links": {
     "github": "https://github.com/henrique-molinari",
     "linkedin": "https://www.linkedin.com/in/henrique-molinari",
