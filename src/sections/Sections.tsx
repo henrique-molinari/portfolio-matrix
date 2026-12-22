@@ -177,12 +177,14 @@ export function Sections() {
       {ids.has('apresentacoes') && <Talks />}
       {ids.has('habilidades') && (
         <Panel id="habilidades" title="habilidades">
-          {c.skills.map((g) => (
-            <div key={g.categoria}>
-              {g.categoria && <h3>{g.categoria}</h3>}
-              <ul className="tags techs uniform">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
-            </div>
-          ))}
+          <div className="skill-groups">
+            {c.skills.map((g, n) => (
+              <section className="skill-group" key={g.categoria || n} aria-label={g.categoria || 'Habilidades'}>
+                <header><h3>{g.categoria || 'Habilidades'}</h3><span aria-hidden="true">{g.itens.length}</span></header>
+                <ul className="skill-tiles">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
+              </section>
+            ))}
+          </div>
         </Panel>
       )}
       <Topics />

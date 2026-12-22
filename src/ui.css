@@ -82,8 +82,8 @@ html[data-theme="matrix"] .marquee { display: none }
 @keyframes drift { from { transform: translate3d(0, 0, 0) scale(1) } to { transform: translate3d(6vmax, 5vmax, 0) scale(1.12) } }
 
 /* barra superior (visual comercial) */
-.appbar { position: sticky; top: 0; z-index: 70; padding: .7rem 1rem 0 }
-.appbar-in { position: relative; max-width: 60rem; margin: 0 auto; display: flex; align-items: center; gap: .75rem; padding: .45rem .5rem .45rem .6rem;
+.appbar { position: sticky; top: 0; z-index: 70; padding: .7rem 1.25rem 0 }
+.appbar-in { position: relative; max-width: none; margin: 0; display: flex; align-items: center; gap: .75rem; padding: .45rem .5rem .45rem .6rem;
   border-radius: 999px; background: var(--nav-bg); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5) }
 .brand { display: flex; align-items: center; gap: .6rem; min-width: 0; text-decoration: none; color: var(--fg); font-weight: 700 }
 .brand:hover { color: var(--fg) }
@@ -95,6 +95,7 @@ html[data-theme="matrix"] .marquee { display: none }
 .appnav a:hover { background: var(--tint); color: var(--accent) }
 .appnav a[aria-current="true"] { background: var(--tint); color: var(--accent); font-weight: 700 }
 .bar-actions { display: flex; align-items: center; gap: .4rem }
+.bar-actions:empty { display: none }
 .menu-btn { display: none }
 .project-nav { margin-left: auto }
 @media (max-width: 860px) {
@@ -138,3 +139,24 @@ html[data-theme="matrix"] .clogo b { color: var(--green) }
 .apage-head .kicker { margin: 0; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
 .apage-head .ph1 { margin: 0 }
 .apage-head .cta { margin: .25rem 0 0 }
+
+/* habilidades: um cartão por grupo, com blocos de logo grande */
+.skill-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .5rem }
+.skill-group { border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.1rem 1.2rem; background: var(--panel); min-width: 0 }
+.skill-group:first-child { grid-column: 1 / -1 }
+.skill-group header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem }
+#habilidades .skill-group h3 { margin: 0; font-size: 1.05rem; color: var(--fg) }
+.skill-group header span { min-width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 999px; font-size: .8rem; background: var(--tint); border: 1px solid var(--line); color: var(--fg) }
+.skill-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .6rem }
+.skill-tiles li.tech { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; min-height: 5.6rem; padding: .7rem .4rem; border: 1px solid var(--line); border-radius: 14px; background: var(--tint); text-align: center; font-size: .82rem; line-height: 1.2; transition: transform .2s, border-color .2s, box-shadow .2s }
+.skill-tiles li.tech svg, .skill-tiles li.tech img { width: 2rem; height: 2rem }
+.skill-tiles li.tech:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 8px 22px -12px var(--accent) }
+html[data-theme="matrix"] .skill-group { background: rgba(0,20,0,.55); border-radius: 6px }
+html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background: rgba(0,255,65,.06) }
+@media (max-width: 720px) { .skill-groups { grid-template-columns: minmax(0, 1fr) } .skill-tiles { grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr)) } .skill-tiles li.tech { min-height: 5rem } }
+@media (prefers-reduced-motion: reduce) { .skill-tiles li.tech:hover { transform: none } }
+@media (min-width: 1000px) {
+  .skill-groups { grid-template-columns: 1fr 1.5fr 1.5fr }
+  .skill-groups .skill-tiles { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)) }
+  .skill-groups .skill-group:first-child .skill-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)) }
+}
