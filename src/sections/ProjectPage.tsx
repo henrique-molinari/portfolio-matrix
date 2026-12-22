@@ -38,8 +38,8 @@ export function ProjectPage({ name }: { name: string }) {
             {date && <span>atualizado em {date}</span>}
           </p>
           <p className="cta">
-            <Button variant="solid" href={p.html_url} external icon={<CodeIcon />}>ver código no GitHub</Button>
-            {p.homepage && <Button href={p.homepage} external icon={<ExternalIcon />}>abrir o projeto</Button>}
+            {p.html_url && <Button variant="solid" href={p.html_url} external icon={<CodeIcon />}>ver código no GitHub</Button>}
+            {p.homepage && <Button variant={p.html_url ? 'outline' : 'solid'} href={p.homepage} external icon={<ExternalIcon />}>abrir o projeto</Button>}
           </p>
         </div>
       </header>

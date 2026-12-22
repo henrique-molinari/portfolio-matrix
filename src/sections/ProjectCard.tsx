@@ -27,7 +27,7 @@ export function ProjectCard({ r }: { r: Project }) {
         </p>
         <p className="links">
           <Button size="sm" iconAfter={<ArrowRightIcon />}>ver detalhes</Button>
-          <Button size="sm" href={r.html_url} external icon={<CodeIcon />}>código<span className="sr-only"> de {r.titulo} no GitHub</span></Button>
+          {r.html_url && <Button size="sm" href={r.html_url} external icon={<CodeIcon />}>código<span className="sr-only"> de {r.titulo} no GitHub</span></Button>}
           {r.homepage && <Button size="sm" href={r.homepage} external icon={<ExternalIcon />}>site<span className="sr-only"> de {r.titulo}</span></Button>}
         </p>
       </div>

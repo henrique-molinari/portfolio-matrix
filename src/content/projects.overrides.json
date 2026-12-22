@@ -31,7 +31,8 @@
     },
     "telos": {
       "titulo": "Telos",
-      "site": "https://telos.guaxim.com/"
+      "site": "https://telos.guaxim.com/",
+      "semCodigo": true
     }
   }
 }

@@ -8,7 +8,7 @@ function input(): SeoInput {
   return {
     nome: p.nome, headline: p.headline, sobre: p.sobre, url: p.links.site, imagem: p.foto && p.links.site ? `${p.links.site.replace(/\/+$/, '')}/${p.foto}` : undefined,
     sameAs: [p.links.github, p.links.linkedin].filter(Boolean),
-    projects: projects.map((r) => ({ titulo: r.titulo, resumo: shortText(details[r.name]?.resumo || r.description), url: `${p.links.site}/#/projeto/${encodeURIComponent(r.name)}`, repoUrl: r.html_url })),
+    projects: projects.map((r) => ({ titulo: r.titulo, resumo: shortText(details[r.name]?.resumo || r.description), url: `${p.links.site}/#/projeto/${encodeURIComponent(r.name)}`, repoUrl: r.html_url || r.homepage || `${p.links.site}/#/projeto/${encodeURIComponent(r.name)}` })),
   }
 }
 

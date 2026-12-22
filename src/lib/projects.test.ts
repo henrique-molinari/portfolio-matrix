@@ -25,6 +25,12 @@ describe('applyOverrides', () => {
     expect(out.map((p) => p.name)).toEqual(['a', 'estrela'])
     expect(out[0].titulo).toBe('A!')
   })
+  it('semCodigo remove só o link do repositório daquele projeto', () => {
+    const o = { somente: [], destaques: [], ocultar: [], ajustes: { a: { semCodigo: true } } }
+    const out = applyOverrides(repos, o)
+    expect(out.find((p) => p.name === 'a')?.html_url).toBe('')
+    expect(out.find((p) => p.name === 'estrela')?.html_url).toBe('u')
+  })
 })
 
 describe('somente e incluir', () => {

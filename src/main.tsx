@@ -5,5 +5,7 @@ import '@fontsource/jetbrains-mono/latin-700.css'
 import './styles.css'
 import './theme.css'
 import App from './App'
+import { dismissBoot } from './lib/boot'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+dismissBoot()
