@@ -14,3 +14,6 @@ export function formatMonthYear(iso: string, month: 'short' | 'long' = 'short'):
   const d = iso ? new Date(iso) : null
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('pt-BR', { month, year: 'numeric' }) : ''
 }
+
+/** Primeira letra em maiúscula; o resto fica como está. */
+export const cap = (s: string) => s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1)

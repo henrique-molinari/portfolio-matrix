@@ -46,19 +46,19 @@ export function ProjectPage({ name }: { name: string }) {
 
       {d && d.criei.length > 0 && (
         <section className="panel" aria-labelledby="criei-h">
-          <h2 id="criei-h"><span className="p">&gt; </span>o que foi criado</h2>
+          <h2 id="criei-h"><span className="p">&gt; </span>O que foi criado</h2>
           <ul className="bullets">{d.criei.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
       )}
       {d && d.conquistas.length > 0 && (
         <section className="panel" aria-labelledby="conq-h">
-          <h2 id="conq-h"><span className="p">&gt; </span>conquistas e entregas</h2>
+          <h2 id="conq-h"><span className="p">&gt; </span>Conquistas e entregas</h2>
           <ul className="bullets win">{d.conquistas.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
       )}
       {d && d.tecnologias.length > 0 && (
         <section className="panel" aria-labelledby="tec-h">
-          <h2 id="tec-h"><span className="p">&gt; </span>tecnologias</h2>
+          <h2 id="tec-h"><span className="p">&gt; </span>Tecnologias</h2>
           <ul className="tags techs">{d.tecnologias.map((t) => <TechTag key={t} nome={t} />)}</ul>
           {d.nota && <p className="muted">{d.nota}</p>}
         </section>

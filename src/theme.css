@@ -140,3 +140,39 @@ html:not([data-theme="matrix"]) .cta .btn { padding: .75rem 1.35rem }
   html:not([data-theme="matrix"]) .cards { margin: 0 -.85rem; padding: .25rem .85rem 1rem; scroll-padding: 0 .85rem }
 }
 @media (max-width: 380px) { html:not([data-theme="matrix"]) .cards { margin: 0 -.7rem; padding-left: .7rem; padding-right: .7rem; scroll-padding: 0 .7rem } }
+
+/* ---------- tudo centralizado (visual comercial) ---------- */
+html:not([data-theme="matrix"]) #conteudo > .panel > h2,
+html:not([data-theme="matrix"]) #conteudo > .panel > .muted { text-align: center }
+html:not([data-theme="matrix"]) #conteudo > .panel > .muted { max-width: 42rem; margin-left: auto; margin-right: auto }
+html:not([data-theme="matrix"]) .about { justify-items: center; text-align: center }
+html:not([data-theme="matrix"]) .about-lead { margin-left: auto; margin-right: auto }
+html:not([data-theme="matrix"]) .dgrid { display: flex; flex-wrap: wrap; justify-content: center }
+html:not([data-theme="matrix"]) .dgrid > li { flex: 0 1 19rem; min-width: 0 }
+html:not([data-theme="matrix"]) .dgrid.one { display: grid; justify-content: center }
+html:not([data-theme="matrix"]) .contacts { display: flex; flex-wrap: wrap; justify-content: center }
+html:not([data-theme="matrix"]) .contacts > li { flex: 0 1 28rem; min-width: min(100%, 16rem) }
+html:not([data-theme="matrix"]) .skill-group header { justify-content: center; position: relative }
+html:not([data-theme="matrix"]) .skill-group header span { position: absolute; right: 0 }
+html:not([data-theme="matrix"]) .skill-tiles { display: flex; flex-wrap: wrap; justify-content: center }
+html:not([data-theme="matrix"]) .skill-tiles li.tech { flex: 0 0 5.4rem }
+html:not([data-theme="matrix"]) .skill-groups .skill-group:first-child .skill-tiles li.tech { flex-basis: 6.4rem }
+html:not([data-theme="matrix"]) .footer, html:not([data-theme="matrix"]) footer { text-align: center }
+@media (min-width: 861px) {
+  html:not([data-theme="matrix"]) .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 2.5rem 0 1.5rem; gap: 1.75rem; text-align: center; justify-items: center }
+  html:not([data-theme="matrix"]) .hero-text { align-items: center }
+  html:not([data-theme="matrix"]) .hero .lead { max-width: 40ch }
+  html:not([data-theme="matrix"]) .portrait { order: -1 }
+  html:not([data-theme="matrix"]) .portrait img { width: clamp(200px, 20vw, 270px) }
+  html:not([data-theme="matrix"]) .stats { justify-content: center }
+  html:not([data-theme="matrix"]) .hero .cta { justify-content: center }
+}
+@media (min-width: 721px) {
+  html:not([data-theme="matrix"]) .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem }
+  html:not([data-theme="matrix"]) .cards > li { flex: 0 1 calc(50% - .625rem); min-width: 0 }
+}
+@media (max-width: 720px) {
+  html:not([data-theme="matrix"]) .dgrid > li { flex: 1 1 100% }
+  html:not([data-theme="matrix"]) .skill-tiles li.tech { flex-basis: 4.7rem }
+  html:not([data-theme="matrix"]) .skill-groups .skill-group:first-child .skill-tiles li.tech { flex-basis: 4.7rem }
+}

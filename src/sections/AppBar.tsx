@@ -3,6 +3,7 @@ import type { SectionInfo } from '../lib/sections'
 import type { Scheme } from '../lib/theme'
 import { MenuIcon, CloseIcon } from './Icons'
 import { ThemeToggle } from './ThemeToggle'
+import { cap } from '../lib/text'
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 
@@ -56,13 +57,13 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
             <ul>
               {sections.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={(e) => { setOpen(false); onGo(e, s.id) }}>{s.label}</a>
+                  <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={(e) => { setOpen(false); onGo(e, s.id) }}>{cap(s.label)}</a>
                 </li>
               ))}
             </ul>
           </nav>
         ) : (
-          <nav className="appnav project-nav" aria-label="Navegação"><ul><li><a href="#/">início</a></li></ul></nav>
+          <nav className="appnav project-nav" aria-label="Navegação"><ul><li><a href="#/">Início</a></li></ul></nav>
         )}
         <div className="bar-actions">
           {showTheme && <ThemeToggle scheme={scheme} onToggle={onToggleScheme} />}

@@ -28,7 +28,7 @@ export function AchievementPage({ id }: { id: string }) {
       </header>
       {paras.length > 0 && (
         <section className="panel" aria-labelledby="feito-h">
-          <h2 id="feito-h"><span className="p">&gt; </span>o que foi feito</h2>
+          <h2 id="feito-h"><span className="p">&gt; </span>O que foi feito</h2>
           {paras.map((t) => <p className="prose" key={t}>{t}</p>)}
         </section>
       )}
