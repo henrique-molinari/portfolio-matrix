@@ -4,14 +4,14 @@ import {
 } from 'simple-icons'
 
 /** Logo de uma tecnologia: caminho SVG (simple-icons, CC0) ou arquivo em public/tech (Java e AWS, que o simple-icons não distribui). */
-export interface Tech { nome: string; hex?: string; path?: string; src?: string }
+export interface Tech { nome: string; hex?: string; path?: string; src?: string; dark?: boolean }
 
 /** Cor do logo; marcas muito escuras (ex.: GitHub) ficam ilegíveis no fundo preto e usam o tom claro do tema. */
 export function logoColor(hex: string): string {
   const n = parseInt(hex, 16), lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255
   return lum < 0.3 ? 'e8fff0' : hex
 }
-const si = (nome: string, i: { path: string; hex: string }): Tech => ({ nome, path: i.path, hex: logoColor(i.hex) })
+const si = (nome: string, i: { path: string; hex: string }): Tech => ({ nome, path: i.path, hex: logoColor(i.hex), dark: logoColor(i.hex) !== i.hex })
 const TECHS: Tech[] = [
   { nome: 'Java', src: 'tech/java.svg' },
   si('JavaScript', siJavascript), si('TypeScript', siTypescript), si('Python', siPython), si('Dart', siDart),

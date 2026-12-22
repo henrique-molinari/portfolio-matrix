@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { MatrixRain } from './effects/MatrixRain'
 import { RainWipe } from './effects/RainWipe'
 import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
@@ -7,9 +6,14 @@ import { ProjectPage } from './sections/ProjectPage'
 import { content } from './content'
 import { parseRoute, type Route } from './lib/route'
 import { trackHit } from './lib/track'
+import { applyLook, loadMatrix, loadScheme, lookOf, saveMatrix, saveScheme, type Scheme } from './lib/theme'
+import { ThemeToggle } from './sections/ThemeToggle'
+import { useSecretTap } from './sections/useSecretTap'
 
 // O painel admin só é baixado quando alguém o abre (fora do JS inicial).
 const AdminPage = lazy(() => import('./admin/AdminPage'))
+// A chuva digital só é baixada no modo Matrix (o visual comercial não paga esse custo).
+const MatrixRain = lazy(() => import('./effects/MatrixRain').then((m) => ({ default: m.MatrixRain })))
 const UNLOCK_KEY = 'pm_unlock'
 const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1' } catch { return false } }
 
@@ -19,14 +23,26 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
+  const [scheme, setScheme] = useState<Scheme>(loadScheme)
+  const [matrix, setMatrix] = useState(loadMatrix)
   // #/admin só existe depois do gesto secreto; sem ele, a rota cai na página inicial.
   const view = route.page === 'admin' && !unlocked ? 'home' : route.page
+  // O painel admin mantém o visual Matrix (é a única folha de estilo dele).
+  const look = view === 'admin' ? 'matrix' : lookOf(scheme, matrix)
+  const isMatrix = look === 'matrix'
+  useEffect(() => applyLook(look), [look])
+
+  const toggleScheme = useCallback(() => {
+    const next: Scheme = scheme === 'dark' ? 'light' : 'dark'
+    setScheme(next); saveScheme(next)
+  }, [scheme])
 
   const onSecret = useCallback(() => {
     try { sessionStorage.setItem(UNLOCK_KEY, '1') } catch { /* sem storage: vale só até recarregar */ }
     setUnlocked(true)
     location.hash = '#/admin'
   }, [])
+  const footTap = useSecretTap(onSecret)
   const onExitAdmin = useCallback(() => {
     try { sessionStorage.removeItem(UNLOCK_KEY) } catch { /* ignora */ }
     setUnlocked(false)
@@ -84,11 +100,17 @@ export default function App() {
     if (fx) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [fx])
 
+  const toggleMatrix = useCallback(() => {
+    const next = !matrix
+    const flip = () => { setMatrix(next); saveMatrix(next) }
+    if (fx) { setWipe((n) => n + 1); window.setTimeout(flip, 300) } else flip()
+  }, [matrix, fx])
+
   return (
     <>
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
-      <MatrixRain still={reduced} />
-      {fx && <div className="crt" aria-hidden="true" />}
+      {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
+      {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       <RainWipe trigger={wipe} />
       <div className="shell">
         <nav className="nav" aria-label="Seções">
@@ -101,10 +123,11 @@ export default function App() {
         </nav>
         <main id="conteudo" tabIndex={-1}>
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
-            : route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero onSecret={onSecret} /><Sections /></>}
+            : route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
-        <footer className="foot">© Henrique Molinari · tema inspirado em ficção, sem material oficial</footer>
+        <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
+      {!isMatrix && <ThemeToggle scheme={scheme} onToggle={toggleScheme} />}
     </>
   )
 }

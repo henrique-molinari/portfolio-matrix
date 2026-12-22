@@ -1,8 +1,7 @@
-import { useRef } from 'react'
 import { content as c } from '../content'
 import { languagesByUse } from '../lib/projects'
 import { topicId, visibleSections } from '../lib/sections'
-import { initialTaps, registerTap, type TapState } from '../lib/secretTap'
+import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
@@ -15,15 +14,9 @@ const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: st
   [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
 export const SECTIONS = visibleSections(c)
 
-export function Hero({ onSecret }: { onSecret: () => void }) {
+export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => void; matrix: boolean; onToggleMatrix: () => void }) {
   const { profile: p } = c
-  const taps = useRef<TapState>(initialTaps)
-  // Gesto secreto: 10 cliques rápidos em "portfólio" abrem o login do admin (sem nenhuma pista visual).
-  const tap = () => {
-    const r = registerTap(taps.current, Date.now())
-    taps.current = r.state
-    if (r.fired) onSecret()
-  }
+  const tap = useSecretTap(onSecret) // 10 cliques rápidos em "portfólio" (modo Matrix) abrem o login do admin
   const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
     <header className="hero">
@@ -40,7 +33,9 @@ export function Hero({ onSecret }: { onSecret: () => void }) {
       </div>
       {p.foto && (
         <figure className="portrait">
-          <img src={publicUrl(p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
+          <button type="button" className="portrait-btn" onClick={onToggleMatrix} aria-pressed={matrix} aria-label={`Foto de ${p.nome}. Ativa ou desativa o modo Matrix`}>
+            <img src={publicUrl(p.foto)} alt="" width="240" height="240" fetchPriority="high" />
+          </button>
         </figure>
       )}
       {c.projects.length > 0 && (
