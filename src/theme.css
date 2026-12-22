@@ -27,7 +27,9 @@ html[data-theme="dark"] {
 html[data-theme="matrix"] {
   --line: rgba(0,143,42,.7); --tint: rgba(0,255,65,.07); --on-accent: #000; --dlg-bg: #020a05; --ico-dark: #e8fff0;
   --shadow: 0 10px 40px rgba(0,0,0,.55); --shadow-hover: 0 12px 34px rgba(0,255,65,.18);
+  --nav-bg: rgba(1,8,4,.92); --grad: linear-gradient(135deg, #00ff41, #008f2a); --panel: rgba(2,10,5,.92);
 }
+html[data-theme="matrix"] .mono { color: #000 }
 
 html:not([data-theme="matrix"]) body { background: var(--bg); color: var(--fg) }
 html:not([data-theme="matrix"]) a:hover { color: var(--accent-strong) }
@@ -62,11 +64,8 @@ html:not([data-theme="matrix"]) .stats dd { font-size: 2.4rem; line-height: 1.1;
 html:not([data-theme="matrix"]) .stats dt { color: var(--muted); text-shadow: none; letter-spacing: .08em }
 
 /* ---------- seções abertas, com número e título grande ---------- */
-html:not([data-theme="matrix"]) #conteudo { counter-reset: sec }
 html:not([data-theme="matrix"]) #conteudo > .panel { margin: 4.5rem 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; scroll-margin-top: 6rem }
 html:not([data-theme="matrix"]) #conteudo > .panel > h2 { display: block; margin: 0 0 2rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; color: var(--fg); text-shadow: none }
-html:not([data-theme="matrix"]) #conteudo > .panel > h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); content: counter(sec, decimal-leading-zero) / ''; display: block; margin-bottom: .6rem;
-  font-size: .8rem; font-weight: 700; letter-spacing: .18em; color: var(--accent) }
 html:not([data-theme="matrix"]) .panel h3 { color: var(--fg) }
 html:not([data-theme="matrix"]) .project .panel, html:not([data-theme="matrix"]) .phead.panel { margin: 1.5rem 0; padding: 1.75rem; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: none; -webkit-backdrop-filter: none }
 html:not([data-theme="matrix"]) .project .panel h2 { font-size: 1.3rem; color: var(--fg); text-shadow: none }

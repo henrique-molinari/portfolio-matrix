@@ -18,6 +18,7 @@ export function ListTab({ docKey, docs, save, fields, titleOf, addLabel, intro }
 
 export const EXPERIENCE: FieldDef[] = [
   { key: 'cargo', label: 'Cargo', kind: 'text' }, { key: 'empresa', label: 'Empresa', kind: 'text' },
+  { key: 'logo', label: 'Logo da empresa (arquivo em public/)', kind: 'text', hint: 'Ex.: empresas/continental.svg. Sem logo, aparece a inicial da empresa.' },
   { key: 'periodo', label: 'Período (texto livre)', kind: 'text', hint: 'Ex.: Atual, ou 2023 – 2025. Deixe vazio se não quiser mostrar datas.' },
   { key: 'local', label: 'Local', kind: 'text' }, { key: 'descricao', label: 'Descrição', kind: 'area' },
 ]

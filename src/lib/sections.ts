@@ -10,7 +10,7 @@ export interface SectionData {
 const ALL: (SectionInfo & { has: (d: SectionData) => boolean })[] = [
   { id: 'sobre', label: 'sobre', has: (d) => d.profile.sobre !== '' },
   { id: 'projetos', label: 'projetos', has: (d) => d.projects.length > 0 },
-  { id: 'feitos', label: 'feitos', has: (d) => d.achievements.length > 0 },
+  { id: 'feitos', label: 'graduação', has: (d) => d.achievements.length > 0 },
   { id: 'experiencia', label: 'experiência', has: (d) => d.experience.length > 0 },
   { id: 'apresentacoes', label: 'apresentações', has: (d) => d.talks.length > 0 },
   { id: 'habilidades', label: 'habilidades', has: (d) => d.skills.length > 0 },

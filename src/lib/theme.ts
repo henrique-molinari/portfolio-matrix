@@ -7,9 +7,9 @@ export const MATRIX_KEY = 'pm_matrix'
 
 export const isScheme = (v: unknown): v is Scheme => v === 'light' || v === 'dark'
 
-/** Escolha salva > preferência do sistema > claro. */
-export function initialScheme(stored: string | null, systemDark: boolean): Scheme {
-  return isScheme(stored) ? stored : systemDark ? 'dark' : 'light'
+/** Escolha salva do visitante; sem escolha, o site abre no modo escuro. */
+export function initialScheme(stored: string | null): Scheme {
+  return isScheme(stored) ? stored : 'dark'
 }
 
 export const lookOf = (scheme: Scheme, matrix: boolean): Look => (matrix ? 'matrix' : scheme)
@@ -20,8 +20,7 @@ export const THEME_COLOR: Record<Look, string> = { light: '#ffffff', dark: '#0b1
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* sem storage: vale só nesta visita */ } }
 
-export const loadScheme = (): Scheme =>
-  initialScheme(read(SCHEME_KEY), typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
+export const loadScheme = (): Scheme => initialScheme(read(SCHEME_KEY))
 export const loadMatrix = (): boolean => read(MATRIX_KEY) === '1'
 export const saveScheme = (s: Scheme) => write(SCHEME_KEY, s)
 export const saveMatrix = (on: boolean) => write(MATRIX_KEY, on ? '1' : null)

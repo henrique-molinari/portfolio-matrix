@@ -2,19 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { initialScheme, isScheme, lookOf } from './theme'
 
 describe('initialScheme', () => {
-  it('a escolha salva vence o sistema', () => {
-    expect(initialScheme('light', true)).toBe('light')
-    expect(initialScheme('dark', false)).toBe('dark')
+  it('a escolha salva vale', () => {
+    expect(initialScheme('light')).toBe('light')
+    expect(initialScheme('dark')).toBe('dark')
   })
-  it('sem escolha, segue o sistema', () => {
-    expect(initialScheme(null, true)).toBe('dark')
-    expect(initialScheme(null, false)).toBe('light')
+  it('sem escolha (ou com valor inválido), abre no modo escuro', () => {
+    expect(initialScheme(null)).toBe('dark')
+    expect(initialScheme('matrix')).toBe('dark')
   })
-  it('valor salvo inválido é ignorado', () => expect(initialScheme('matrix', false)).toBe('light'))
 })
 describe('lookOf / isScheme', () => {
   it('Matrix se sobrepõe ao modo claro/escuro', () => {
-    expect(lookOf('dark', true)).toBe('matrix')
+    expect(lookOf('light', true)).toBe('matrix')
     expect(lookOf('dark', false)).toBe('dark')
   })
   it('isScheme só aceita light e dark', () => { expect(isScheme('dark')).toBe(true); expect(isScheme('matrix')).toBe(false) })

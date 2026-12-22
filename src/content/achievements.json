@@ -1,13 +1,15 @@
 [
   {
-    "titulo": "SouferTools: software multiplataforma para a Soufer",
-    "descricao": "Entregue para a multinacional Soufer, em equipe com outros 3 desenvolvedores. Minha atuação foi no backend, na implantação na nuvem AWS e na organização de grande parte do banco de dados. Há uma postagem sobre o projeto no LinkedIn.",
-    "link": "https://lnkd.in/p/dNFpgZ2c",
+    "titulo": "Soluções IoT para a PackBag",
+    "data": "1º e 2º semestre da graduação",
+    "descricao": "Projetos práticos em parceria com a empresa PackBag, feitos em equipe na UNIFEOB (Linguagem C, redes, IHM e IoT). TankSense: protótipo de controle de nível de reservatórios, com porcentagem e status verde, amarelo e vermelho. LeakGuard: detector de gás GLP com ESP32, sensor MQ-2, buzzer e LEDs. FireGuard: versão 2.0 com ESP32 DevKit e sensor MQ-9, que detecta GLP e monóxido de carbono. Synaptic: interface central que reúne todos os dashboards para os gestores.",
+    "link": "https://lnkd.in/p/dAfB8-RN",
     "tecnologias": [
-      "TypeScript",
-      "JavaScript",
-      "PostgreSQL",
-      "AWS"
+      "IoT",
+      "C",
+      "Power BI",
+      "Firebase",
+      "MySQL"
     ]
   },
   {
@@ -22,16 +24,15 @@
     ]
   },
   {
-    "titulo": "Soluções IoT para a PackBag",
-    "data": "1º período da graduação",
-    "descricao": "Projetos práticos em parceria com a empresa PackBag, feitos em equipe na UNIFEOB (Linguagem C, redes, IHM e IoT). TankSense: protótipo de controle de nível de reservatórios, com porcentagem e status verde, amarelo e vermelho. LeakGuard: detector de gás GLP com ESP32, sensor MQ-2, buzzer e LEDs. FireGuard: versão 2.0 com ESP32 DevKit e sensor MQ-9, que detecta GLP e monóxido de carbono. Synaptic: interface central que reúne todos os dashboards para os gestores.",
-    "link": "https://lnkd.in/p/dAfB8-RN",
+    "titulo": "SouferTools: software multiplataforma para a Soufer",
+    "data": "4º semestre da graduação",
+    "descricao": "Entregue para a multinacional Soufer, em equipe com outros 3 desenvolvedores. Minha atuação foi no backend, na implantação na nuvem AWS e na organização de grande parte do banco de dados. Há uma postagem sobre o projeto no LinkedIn.",
+    "link": "https://lnkd.in/p/dNFpgZ2c",
     "tecnologias": [
-      "IoT",
-      "C",
-      "Power BI",
-      "Firebase",
-      "MySQL"
+      "TypeScript",
+      "JavaScript",
+      "PostgreSQL",
+      "AWS"
     ]
   }
 ]

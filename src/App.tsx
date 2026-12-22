@@ -3,6 +3,8 @@ import { RainWipe } from './effects/RainWipe'
 import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
 import { ProjectPage } from './sections/ProjectPage'
+import { AchievementPage } from './sections/AchievementPage'
+import { ACHIEVEMENTS } from './sections/achievementList'
 import { content } from './content'
 import { parseRoute, type Route } from './lib/route'
 import { trackHit } from './lib/track'
@@ -59,9 +61,8 @@ export default function App() {
     const apply = (next: Route, from: Route) => {
       setRoute(next)
       window.scrollTo(0, 0)
-      if (next.page === 'home' && from.page === 'project') {
-        requestAnimationFrame(() => document.getElementById('projetos')?.scrollIntoView({ behavior: 'auto', block: 'start' }))
-      }
+      const back = next.page === 'home' ? (from.page === 'project' ? 'projetos' : from.page === 'feito' ? 'feitos' : '') : ''
+      if (back) requestAnimationFrame(() => document.getElementById(back)?.scrollIntoView({ behavior: 'auto', block: 'start' }))
     }
     let current = route
     const onHash = () => {
@@ -79,13 +80,15 @@ export default function App() {
 
   useEffect(() => {
     const p = route.page === 'project' ? content.projects.find((x) => x.name === route.name) : null
+    const f = route.page === 'feito' ? ACHIEVEMENTS.find((x) => x.id === route.id) : null
     if (route.page === 'admin') { document.title = 'Admin'; return }
-    document.title = p ? `${p.titulo} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
-    if (route.page === 'project') document.getElementById('conteudo')?.focus({ preventScroll: true })
+    const own = p?.titulo ?? f?.titulo
+    document.title = own ? `${own} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
+    if (route.page === 'project' || route.page === 'feito') document.getElementById('conteudo')?.focus({ preventScroll: true })
   }, [route])
 
   useEffect(() => { // contador de acessos (o servidor ignora robôs e o dono logado)
-    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : '/')
+    if (route.page !== 'admin') trackHit(route.page === 'project' ? `#/projeto/${encodeURIComponent(route.name)}` : route.page === 'feito' ? `#/feito/${encodeURIComponent(route.id)}` : '/')
   }, [route])
 
   useEffect(() => {
@@ -118,21 +121,13 @@ export default function App() {
       {isMatrix && <RainWipe trigger={wipe} />}
       <Veil trigger={veil} />
       {!isMatrix && <div className="orbs" aria-hidden="true"><i /><i /><i /></div>}
-      {!isMatrix && view !== 'admin' && (
-        <AppBar name={content.profile.nome} sections={SECTIONS} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} />
+      {view !== 'admin' && (
+        <AppBar name={content.profile.nome} sections={SECTIONS} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} showTheme={!isMatrix} />
       )}
       <div className="shell">
-        {isMatrix && <nav className="nav" aria-label="Seções">
-          <ul>
-            {view !== 'home' && <li><a href="#/">início</a></li>}
-            {view === 'home' && SECTIONS.map((s) => (
-              <li key={s.id}><a href={`#${s.id}`} onClick={(e) => go(e, s.id)}>{s.label}</a></li>
-            ))}
-          </ul>
-        </nav>}
         <main id="conteudo" tabIndex={-1}>
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
-            : route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
+            : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>

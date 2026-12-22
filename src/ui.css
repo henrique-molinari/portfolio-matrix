@@ -117,3 +117,24 @@ html[data-theme="matrix"] .marquee { display: none }
   .orbs i { animation: none !important }
   .dcard:hover .more svg, .card:hover .more svg { transform: none }
 }
+
+/* logo da empresa (ou a inicial, quando não há arquivo) */
+.clogo { display: grid; place-items: center; flex: none; width: 52px; height: 52px; margin-bottom: .35rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden }
+.clogo img { width: 100%; height: 100%; padding: 7px; object-fit: contain }
+.clogo b { font-size: 1.35rem; font-weight: 800; color: #1d4ed8 }
+html[data-theme="matrix"] .clogo { background: #000; border-color: var(--green-dim) }
+html[data-theme="matrix"] .clogo b { color: var(--green) }
+.dialog-company { display: flex; align-items: center; gap: .85rem; margin: 0 }
+.dialog-company .clogo { margin: 0 }
+
+/* habilidades e faixa de tecnologias: todas as etiquetas com o mesmo tamanho */
+.tags.uniform { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; margin-top: .75rem }
+.tags.uniform li.tech, .marquee .tech { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px; padding: .4rem .9rem; border-radius: 999px; white-space: nowrap }
+.marquee .tech { width: 9.5rem; flex: none }
+@media (max-width: 720px) { .tags.uniform { grid-template-columns: repeat(2, minmax(0, 1fr)) } .marquee .tech { width: 8.5rem } }
+
+/* página de um feito */
+.apage-head { display: grid; gap: .9rem }
+.apage-head .kicker { margin: 0; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.apage-head .ph1 { margin: 0 }
+.apage-head .cta { margin: .25rem 0 0 }

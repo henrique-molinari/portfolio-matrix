@@ -13,10 +13,12 @@ interface Props {
   scheme: Scheme
   onToggleScheme: () => void
   onGo: (e: React.MouseEvent<HTMLAnchorElement>, id: string) => void
+  /** O botão claro/escuro só existe no visual comercial. */
+  showTheme: boolean
 }
 
 /** Barra superior do visual comercial. No celular: marca, botão de tema e botão de menu que abre uma lista de seções. */
-export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo }: Props) {
+export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, showTheme }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
 
@@ -63,7 +65,7 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo }: P
           <nav className="appnav project-nav" aria-label="Navegação"><ul><li><a href="#/">início</a></li></ul></nav>
         )}
         <div className="bar-actions">
-          <ThemeToggle scheme={scheme} onToggle={onToggleScheme} />
+          {showTheme && <ThemeToggle scheme={scheme} onToggle={onToggleScheme} />}
           {view === 'home' && (
             <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen((o) => !o)}>
               {open ? <CloseIcon /> : <MenuIcon />}

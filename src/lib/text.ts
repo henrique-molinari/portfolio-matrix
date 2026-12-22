@@ -1,3 +1,8 @@
+/** Texto → identificador de URL ("Soluções IoT" → "solucoes-iot"). */
+export function slugify(text: string, max = 60): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max).replace(/-+$/, '')
+}
+
 /** Primeira frase do texto, limitada a `max` caracteres (com reticências). */
 export function shortText(text: string, max = 190): string {
   const first = text.split(/(?<=\.)\s/)[0]
