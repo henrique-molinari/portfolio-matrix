@@ -46,7 +46,7 @@ export function ProjectPage({ name }: { name: string }) {
 
       {d && d.criei.length > 0 && (
         <section className="panel" aria-labelledby="criei-h">
-          <h2 id="criei-h"><span className="p">&gt; </span>O que foi criado</h2>
+          <h2 id="criei-h"><span className="p">&gt; </span>Escopo do projeto</h2>
           <ul className="bullets">{d.criei.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
       )}

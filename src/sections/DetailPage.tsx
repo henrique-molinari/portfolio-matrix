@@ -17,17 +17,17 @@ function build(kind: DetailKind, id: string): View | null {
   if (kind === 'sobre') {
     const body = paragraphs(c.profile.sobre)
     if (body.length === 0) return null
-    return { kicker: 'sobre', title: `Sobre ${c.profile.nome.split(' ')[0]}`, body, heading: 'A história completa', backTo: 'sobre', backLabel: 'voltar ao início', pager: [], index: 0, pagerLabel: '' }
+    return { kicker: 'sobre', title: `Sobre ${c.profile.nome.split(' ')[0]}`, body, heading: 'Trajetória', backTo: 'sobre', backLabel: 'voltar ao início', pager: [], index: 0, pagerLabel: '' }
   }
   if (kind === 'experiencia') {
     const i = EXPERIENCES.findIndex((x) => x.id === id), x = EXPERIENCES[i]
     if (!x) return null
-    return { kicker: period(x) || 'experiência', title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: 'O que fiz', backTo: 'experiencia', backLabel: 'voltar à experiência', pager: EXPERIENCES, index: i, pagerLabel: 'Outras experiências' }
+    return { kicker: period(x) || 'experiência', title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: 'Atuação e responsabilidades', backTo: 'experiencia', backLabel: 'voltar à experiência', pager: EXPERIENCES, index: i, pagerLabel: 'Outras experiências' }
   }
   if (kind === 'apresentacao') {
     const i = TALKS.findIndex((x) => x.id === id), x = TALKS[i]
     if (!x) return null
-    return { kicker: [x.evento, x.data].filter(Boolean).join(' · ') || 'apresentação', title: x.titulo, body: paragraphs(x.descricao ?? ''), link: x.link, linkLabel: 'abrir link', heading: 'Sobre a apresentação', backTo: 'apresentacoes', backLabel: 'voltar às apresentações', pager: TALKS, index: i, pagerLabel: 'Outras apresentações' }
+    return { kicker: [x.evento, x.data].filter(Boolean).join(' · ') || 'apresentação', title: x.titulo, body: paragraphs(x.descricao ?? ''), link: x.link, linkLabel: 'abrir link', heading: 'Resumo da apresentação', backTo: 'apresentacoes', backLabel: 'voltar às apresentações', pager: TALKS, index: i, pagerLabel: 'Outras apresentações' }
   }
   const i = TOPICS.findIndex((x) => x.id === id), x = TOPICS[i]
   if (!x) return null
