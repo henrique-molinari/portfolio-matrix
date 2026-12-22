@@ -156,7 +156,7 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 @media (max-width: 720px) { .skill-groups { grid-template-columns: minmax(0, 1fr) } .skill-tiles { grid-template-columns: repeat(auto-fill, minmax(4.9rem, 1fr)) } .skill-tiles li.tech { min-height: 5rem } }
 @media (prefers-reduced-motion: reduce) { .skill-tiles li.tech:hover { transform: none } }
 @media (min-width: 1000px) {
-  .skill-groups { grid-template-columns: 1fr 1.5fr 1.5fr }
+  .skill-groups { grid-template-columns: 1.3fr 1.4fr 1.4fr }
   .skill-groups .skill-tiles { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)) }
-  .skill-groups .skill-group:first-child .skill-tiles { grid-template-columns: repeat(7, minmax(0, 1fr)) }
+  .skill-groups .skill-group:first-child .skill-tiles { grid-template-columns: repeat(8, minmax(0, 1fr)) }
 }

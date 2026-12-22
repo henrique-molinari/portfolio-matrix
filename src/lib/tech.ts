@@ -1,6 +1,7 @@
 import {
   siJavascript, siTypescript, siPython, siDart, siCss, siHtml5, siReact, siFlutter, siPostgresql,
   siC, siKnime, siSupabase, siFirebase, siMysql, siNodedotjs, siGit, siGithub, siDocker, siVite, siFastapi, siSpringboot, siGodotengine,
+  siDotnet, siExpress, siNestjs, siPandas, siMongodb, siSqlite, siUnity,
 } from 'simple-icons'
 
 /** Logo de uma tecnologia: caminho SVG (simple-icons, CC0) ou arquivo em public/tech (Java e AWS, que o simple-icons não distribui). */
@@ -23,11 +24,16 @@ const TECHS: Tech[] = [
   si('C', siC), si('KNIME', siKnime),
   si('Git', siGit), si('GitHub', siGithub), si('Node.js', siNodedotjs), si('Docker', siDocker), si('Vite', siVite), si('FastAPI', siFastapi),
   si('Spring Boot', siSpringboot), si('Godot', siGodotengine),
+  si('ASP.NET Core', siDotnet), si('Express.js', siExpress), si('NestJS', siNestjs), si('Pandas', siPandas),
+  si('MongoDB', siMongodb), si('SQLite', siSqlite), si('Unity', siUnity),
+  // Sem logo oficial no simple-icons: ícones genéricos próprios (não são os logotipos das marcas).
+  { nome: 'Microsoft Azure', src: 'tech/azure.svg' }, { nome: 'Terminal', src: 'tech/terminal.svg' },
+  { nome: 'PowerShell', src: 'tech/powershell.svg' }, { nome: 'Apache Hop', src: 'tech/hop.svg' },
 ]
 
 const key = (s: string) => s.toLowerCase().replace(/\s+/g, '')
 const BY_KEY = new Map(TECHS.map((t) => [key(t.nome), t]))
-const ALIAS: Record<string, string> = { postgres: 'postgresql', postgree: 'postgresql', html5: 'html', css3: 'css', node: 'node.js', nodejs: 'node.js', 'godot4': 'godot', 'godotengine': 'godot' }
+const ALIAS: Record<string, string> = { postgres: 'postgresql', postgree: 'postgresql', html5: 'html', css3: 'css', node: 'node.js', nodejs: 'node.js', 'godot4': 'godot', 'godotengine': 'godot', aspnet: 'asp.netcore', 'asp.net': 'asp.netcore', dotnet: 'asp.netcore', express: 'express.js', expressjs: 'express.js', nest: 'nestjs', 'nest.js': 'nestjs', azure: 'microsoftazure', mongo: 'mongodb', hop: 'apachehop' }
 
 /** Procura o logo pelo nome (sem diferenciar maiúsculas); null se não houver. */
 export function findTech(nome: string): Tech | null {

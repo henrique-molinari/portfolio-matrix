@@ -1,6 +1,6 @@
 [
-  { "categoria": "Linguagens", "itens": ["Java", "JavaScript", "TypeScript", "Python", "Dart", "HTML", "CSS"] },
-  { "categoria": "Frameworks", "itens": ["React", "Flutter"] },
-  { "categoria": "Dados e nuvem", "itens": ["PostgreSQL", "MySQL", "Supabase", "Firebase", "AWS"] },
-  { "categoria": "Automação e ferramentas", "itens": ["IoT", "Power BI", "KNIME", "Git", "GitHub"] }
+  { "categoria": "Linguagens", "itens": ["Java", "C", "JavaScript", "TypeScript", "Python", "Dart", "HTML", "CSS"] },
+  { "categoria": "Frameworks e engines", "itens": ["React", "Flutter", "ASP.NET Core", "Spring Boot", "Express.js", "NestJS", "Unity", "Godot"] },
+  { "categoria": "Dados e nuvem", "itens": ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Supabase", "Firebase", "AWS", "Microsoft Azure"] },
+  { "categoria": "Automação e ferramentas", "itens": ["IoT", "Power BI", "KNIME", "Apache Hop", "Pandas", "Git", "GitHub", "Terminal", "PowerShell"] }
 ]
