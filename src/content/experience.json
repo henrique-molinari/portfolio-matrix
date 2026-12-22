@@ -2,12 +2,14 @@
   {
     "cargo": "Estagiário de TI",
     "empresa": "AUMOVIO",
+    "logo": "empresas/aumovio.png",
     "periodo": "Atual",
     "descricao": "Depois de 2 anos como aprendiz, comecei a etapa de estágio. Além de tudo o que já fazia, passei a atuar com cibersegurança, governança e desenvolvimento de sistemas para uso interno do time de TI.\n\nContinuo com o suporte técnico e o atendimento de chamados, e agora também trabalho com:\n\n• Cibersegurança e tratamento de eventos;\n\n• Governança de TI;\n\n• Cuidado do SharePoint do time de TI;\n\n• Criação de procedimentos de rotina para os usuários e de procedimentos internos com as atividades do time de TI;\n\n• Desenvolvimento de sistemas para uso do próprio time;\n\n• Scripts em Python para automatizar atividades repetitivas, e uso do KNIME para automação de atividades;\n\n• Mapeamento de pagamentos, contratos e pedidos de compra de equipamentos."
   },
   {
     "cargo": "Aprendiz de TI",
     "empresa": "Continental",
+    "logo": "empresas/continental.png",
     "descricao": "Minha entrada na área de TI de forma CLT. Comecei a aprender sobre softwares corporativos e atuei no suporte de nível 2, dando suporte a usuários, sistemas e equipamentos.\n\nMinha etapa como aprendiz foi focada em KPIs: atualizar computadores, manter os chamados com indicadores em dia, sem deixar nenhum estourar o SLA, e manter o estoque de equipamentos, toners e periféricos.\n\nPor um período de 1 mês fiquei de forma autônoma no escritório, sem supervisão, porque o coordenador da época saiu da empresa.\n\nDurante a transição de sistemas da Continental para a AUMOVIO, participei da migração de domínio de todas as máquinas da empresa, refazendo o processo junto ao time de outras localidades e dando suporte a usuários e sistemas.\n\nComo aprendiz de TI na AUMOVIO, atuei no suporte técnico de primeiro nível, solucionando incidentes de hardware e software com foco no cumprimento dos prazos de SLA e na satisfação dos usuários. Também fui responsável pela preparação e configuração de equipamentos para novos colaboradores e auxiliei na administração de contas e no controle de acessos, mantendo a documentação de ativos atualizada.\n\nAlém das rotinas, apoiei projetos de infraestrutura e iniciativas de melhoria contínua, executando processos técnicos baseados em diretrizes globais para manter os sistemas e a conformidade dos serviços de tecnologia.\n\nAtividades:\n\n• Suporte técnico a usuários finais (hardware e software);\n\n• Preparação e configuração de notebooks, desktops e periféricos;\n\n• Apoio em infraestrutura e sistemas internos;\n\n• Administração de contas e controle de acessos;\n\n• Documentação de ativos e procedimentos de TI;\n\n• Atendimento e gerenciamento de chamados com BMC Helix ITSM/ITOM."
   }
 ]
