@@ -96,7 +96,7 @@ function Experience() {
     <Panel id="experiencia" title="experiência">
       <ul className="dgrid">
         {EXPERIENCES.map((e) => (
-          <DetailCard key={e.id} logo={<CompanyLogo nome={e.empresa} logo={e.logo} />} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={shortText(e.descricao ?? '', 110)} href={detailHref('experiencia', e.id)} />
+          <DetailCard key={e.id} logo={<CompanyLogo nome={e.empresa} logo={e.logo} />} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={e.resumo || shortText(e.descricao ?? '', 110)} href={detailHref('experiencia', e.id)} />
         ))}
       </ul>
     </Panel>

@@ -10,7 +10,7 @@ import { EXPERIENCES, TALKS, TOPICS } from './detailList'
 
 const paragraphs = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
 
-interface View { kicker?: string; title: string; logo?: ReactNode; company?: string; body: string[]; bullets?: string[]; link?: string; linkLabel?: string; heading: string; backTo: string; backLabel: string; pager: { id: string; titulo: string }[]; index: number; pagerLabel: string }
+interface View { lead?: string; kicker?: string; title: string; logo?: ReactNode; company?: string; body: string[]; bullets?: string[]; link?: string; linkLabel?: string; heading: string; backTo: string; backLabel: string; pager: { id: string; titulo: string }[]; index: number; pagerLabel: string }
 
 /** Monta o que a página mostra para cada tipo de detalhe. */
 function build(kind: DetailKind, id: string): View | null {
@@ -22,7 +22,7 @@ function build(kind: DetailKind, id: string): View | null {
   if (kind === 'experiencia') {
     const i = EXPERIENCES.findIndex((x) => x.id === id), x = EXPERIENCES[i]
     if (!x) return null
-    return { kicker: period(x) || 'experiência', title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: 'Atuação e responsabilidades', backTo: 'experiencia', backLabel: 'voltar à experiência', pager: EXPERIENCES, index: i, pagerLabel: 'Outras experiências' }
+    return { lead: x.resumo, kicker: period(x) || 'experiência', title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: 'Atuação e responsabilidades', backTo: 'experiencia', backLabel: 'voltar à experiência', pager: EXPERIENCES, index: i, pagerLabel: 'Outras experiências' }
   }
   if (kind === 'apresentacao') {
     const i = TALKS.findIndex((x) => x.id === id), x = TALKS[i]
@@ -53,6 +53,7 @@ export function DetailPage({ kind, id }: { kind: DetailKind; id: string }) {
         {v.logo && <p className="dialog-company">{v.logo}<strong>{v.company}</strong></p>}
         {v.kicker && <p className="kicker">{cap(v.kicker)}</p>}
         <h1 className="ph1">{v.title}</h1>
+        {v.lead && <p className="prose">{v.lead}</p>}
         {v.link && <p className="cta"><Button variant="solid" href={v.link} external icon={<ExternalIcon />}>{v.linkLabel}</Button></p>}
       </header>
       {(v.body.length > 0 || (v.bullets?.length ?? 0) > 0) && (

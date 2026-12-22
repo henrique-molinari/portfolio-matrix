@@ -25,7 +25,7 @@ const SCHEMAS = {
       links: { github: httpUrl(l.github), linkedin: httpUrl(l.linkedin), email: email(l.email), site: httpUrl(l.site) },
     }
   },
-  experience: (v) => list(v, 50, (x) => { x = obj(x); const cargo = str(x.cargo), empresa = str(x.empresa); return cargo && empresa ? keep({ cargo, empresa, logo: image(x.logo), periodo: str(x.periodo), inicio: str(x.inicio, 40), fim: str(x.fim, 40), local: str(x.local), descricao: str(x.descricao, TEXT) }) : null }),
+  experience: (v) => list(v, 50, (x) => { x = obj(x); const cargo = str(x.cargo), empresa = str(x.empresa); return cargo && empresa ? keep({ cargo, empresa, logo: image(x.logo), periodo: str(x.periodo), inicio: str(x.inicio, 40), fim: str(x.fim, 40), local: str(x.local), resumo: str(x.resumo, 400), descricao: str(x.descricao, TEXT) }) : null }),
   achievements: (v) => list(v, 50, (x) => { x = obj(x); const titulo = str(x.titulo); return titulo ? keep({ titulo, descricao: str(x.descricao, TEXT), data: str(x.data), link: httpUrl(x.link), tecnologias: strings(x.tecnologias, 20, 60) }) : null }),
   talks: (v) => list(v, 50, (x) => { x = obj(x); const titulo = str(x.titulo); return titulo ? keep({ titulo, evento: str(x.evento), data: str(x.data), link: httpUrl(x.link), descricao: str(x.descricao, TEXT) }) : null }),
   skills: (v) => list(v, 30, (x) => { x = obj(x); const itens = strings(x.itens, 80, 60); return itens.length ? { categoria: str(x.categoria, 80), itens } : null }),

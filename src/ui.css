@@ -88,6 +88,8 @@ html[data-theme="matrix"] .marquee { display: none }
   .appbar { padding: .5rem .6rem 0 }
   .appbar-in { border-radius: 20px; padding: .4rem .45rem .4rem .5rem }
   .menu-btn { display: grid }
+  .bar-actions { margin-left: auto }
+  .project-nav + .bar-actions { margin-left: 0 }
   .appbar-in > .appnav:not(.project-nav) { display: none; position: absolute; left: 0; right: 0; top: calc(100% + .5rem); margin: 0; padding: .5rem; border-radius: 22px;
     background: var(--panel); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.28); animation: sheet-down .22s cubic-bezier(.2,.8,.2,1) }
   .appbar-in > .appnav.open { display: block }

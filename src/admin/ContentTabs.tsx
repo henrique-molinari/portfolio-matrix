@@ -20,7 +20,9 @@ export const EXPERIENCE: FieldDef[] = [
   { key: 'cargo', label: 'Cargo', kind: 'text' }, { key: 'empresa', label: 'Empresa', kind: 'text' },
   { key: 'logo', label: 'Logo da empresa (arquivo em public/)', kind: 'text', hint: 'Ex.: empresas/continental.svg. Sem logo, aparece a inicial da empresa.' },
   { key: 'periodo', label: 'Período (texto livre)', kind: 'text', hint: 'Ex.: Atual, ou 2023 – 2025. Deixe vazio se não quiser mostrar datas.' },
-  { key: 'local', label: 'Local', kind: 'text' }, { key: 'descricao', label: 'Descrição', kind: 'area' },
+  { key: 'local', label: 'Local', kind: 'text' },
+  { key: 'resumo', label: 'Resumo (aparece no cartão)', kind: 'area', rows: 3, hint: 'Duas ou três frases. Sem resumo, o cartão mostra a primeira frase da descrição.' },
+  { key: 'descricao', label: 'Descrição completa', kind: 'area', rows: 8 },
 ]
 export const ACHIEVEMENTS: FieldDef[] = [
   { key: 'titulo', label: 'Título', kind: 'text' }, { key: 'data', label: 'Data / época', kind: 'text' },
