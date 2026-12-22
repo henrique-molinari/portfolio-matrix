@@ -180,7 +180,7 @@ export function Sections() {
           <div className="skill-groups">
             {c.skills.map((g, n) => (
               <section className="skill-group" key={g.categoria || n} aria-label={g.categoria || 'Habilidades'}>
-                <header><h3>{g.categoria || 'Habilidades'}</h3><span aria-hidden="true">{g.itens.length}</span></header>
+                <header><h3>{g.categoria || 'Habilidades'}</h3></header>
                 <ul className="skill-tiles">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
               </section>
             ))}

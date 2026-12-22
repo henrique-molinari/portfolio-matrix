@@ -145,7 +145,6 @@ html[data-theme="matrix"] .clogo b { color: var(--green) }
 .skill-group { border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.1rem 1.2rem; background: var(--panel); min-width: 0 }
 .skill-group header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem }
 #habilidades .skill-group h3 { margin: 0; font-size: 1.05rem; color: var(--fg) }
-.skill-group header span { min-width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 999px; font-size: .8rem; background: var(--tint); border: 1px solid var(--line); color: var(--fg) }
 .skill-tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap) }
 .skill-tiles li.tech { flex: 0 0 calc((100% - 3 * var(--gap)) / 4); height: 6rem; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: .5rem .3rem; border: 1px solid var(--line); border-radius: 14px; background: var(--tint); text-align: center; font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; transition: transform .2s, border-color .2s, box-shadow .2s }
 .skill-tiles li.tech svg, .skill-tiles li.tech img { width: 2rem; height: 2rem }

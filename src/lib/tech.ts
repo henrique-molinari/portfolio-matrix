@@ -28,7 +28,7 @@ const TECHS: Tech[] = [
   si('MongoDB', siMongodb), si('SQLite', siSqlite), si('Unity', siUnity),
   // Sem logo oficial no simple-icons: ícones genéricos próprios (não são os logotipos das marcas).
   { nome: 'Microsoft Azure', src: 'tech/azure.svg' }, { nome: 'Terminal', src: 'tech/terminal.svg' },
-  { nome: 'PowerShell', src: 'tech/powershell.svg' }, { nome: 'Apache Hop', src: 'tech/hop.svg' },
+  { nome: 'Apache Hop', src: 'tech/hop.svg' },
 ]
 
 const key = (s: string) => s.toLowerCase().replace(/\s+/g, '')
