@@ -1,15 +1,16 @@
 import { content } from '../content'
 import type { Project } from '../lib/projects'
 import { projectHref } from '../lib/route'
-import { formatMonthYear, shortText } from '../lib/text'
+import { shortText } from '../lib/text'
 import { Emblem } from '../effects/Emblem'
-import { ArrowRightIcon, CodeIcon, ExternalIcon } from './Icons'
-import { Button } from './Button'
+import { ArrowRightIcon } from './Icons'
 import { publicUrl } from './shared'
+import { TechTag } from './TechTag'
 
+/** Cartão enxuto: arte, título, resumo e algumas tecnologias. Código e site ficam na página do projeto. */
 export function ProjectCard({ r }: { r: Project }) {
-  const resumo = content.details[r.name]?.resumo
-  const date = formatMonthYear(r.pushed_at)
+  const d = content.details[r.name]
+  const resumo = d?.resumo
   return (
     <li className="card">
       <div className="bar" aria-hidden="true"><i /><i /><i /><span>{r.name}</span></div>
@@ -19,17 +20,9 @@ export function ProjectCard({ r }: { r: Project }) {
       </div>
       <div className="body">
         <h3><a className="stretch" href={projectHref(r.name)}>{r.titulo}</a></h3>
-        <p>{resumo ? shortText(resumo) : r.description}</p>
-        <p className="meta">
-          {r.language && <span>{r.language}</span>}
-          {r.stargazers_count > 0 && <span>★ {r.stargazers_count}</span>}
-          {date && <span>atualizado em {date}</span>}
-        </p>
-        <p className="links">
-          <Button size="sm" iconAfter={<ArrowRightIcon />}>ver detalhes</Button>
-          {r.html_url && <Button size="sm" href={r.html_url} external icon={<CodeIcon />}>código<span className="sr-only"> de {r.titulo} no GitHub</span></Button>}
-          {r.homepage && <Button size="sm" href={r.homepage} external icon={<ExternalIcon />}>site<span className="sr-only"> de {r.titulo}</span></Button>}
-        </p>
+        <p className="dsum">{shortText(resumo || r.description, 130)}</p>
+        {d && d.tecnologias.length > 0 && <ul className="tags techs mini">{d.tecnologias.slice(0, 3).map((t) => <TechTag key={t} nome={t} />)}</ul>}
+        <span className="more" aria-hidden="true">ver detalhes <ArrowRightIcon /></span>
       </div>
     </li>
   )

@@ -28,3 +28,9 @@ export const SunIcon = () => (
 export const MoonIcon = () => (
   <svg {...base}><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>
 )
+export const CloseIcon = () => (
+  <svg {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>
+)
+export const MenuIcon = () => (
+  <svg {...base}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+)

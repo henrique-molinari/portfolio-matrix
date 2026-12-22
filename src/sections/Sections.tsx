@@ -1,19 +1,33 @@
+import { useEffect } from 'react'
 import { content as c } from '../content'
 import { languagesByUse } from '../lib/projects'
 import { topicId, visibleSections } from '../lib/sections'
-import { useEffect } from 'react'
+import { shortText } from '../lib/text'
 import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
-import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+import { ArrowRightIcon, ExternalIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
 import { Button } from './Button'
+import { DetailCard, DetailDialog, useDetail } from './Detail'
 import { ext, publicUrl } from './shared'
 
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: string }) =>
   [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
+const paragraphs = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
 export const SECTIONS = visibleSections(c)
+
+/** Faixa decorativa com as tecnologias (o conteúdo completo está em "habilidades"). */
+function TechMarquee() {
+  const names = c.skills.flatMap((g) => g.itens).slice(0, 16)
+  if (names.length === 0) return null
+  return (
+    <div className="marquee" aria-hidden="true">
+      {[0, 1].map((k) => <ul className="marquee-track" key={k}>{names.map((n) => <TechTag key={n} nome={n} />)}</ul>)}
+    </div>
+  )
+}
 
 export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => void; matrix: boolean; onToggleMatrix: () => void }) {
   const { profile: p } = c
@@ -28,9 +42,9 @@ export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => voi
         {p.headline && <p className="lead">{p.headline}</p>}
         {p.localizacao && <p className="muted">{p.localizacao}</p>}
         <p className="cta">
-          {p.links.github && <Button variant="solid" href={p.links.github} external icon={<GithubIcon />}>GitHub</Button>}
+          {c.projects.length > 0 && <Button variant="solid" href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
+          {p.links.github && <Button href={p.links.github} external icon={<GithubIcon />}>GitHub</Button>}
           {p.links.linkedin && <Button href={p.links.linkedin} external icon={<LinkedinIcon />}>LinkedIn</Button>}
-          {c.projects.length > 0 && <Button href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
         </p>
       </div>
       {p.foto && (
@@ -46,7 +60,101 @@ export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => voi
           {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
         </dl>
       )}
+      <TechMarquee />
     </header>
+  )
+}
+
+function About() {
+  const [first, ...rest] = paragraphs(c.profile.sobre)
+  const d = useDetail(rest.length ? [0] : [])
+  return (
+    <Panel id="sobre" title="sobre">
+      <div className="about">
+        <p className="about-lead">{first}</p>
+        {rest.length > 0 && <p><Button onClick={() => d.open(0)} iconAfter={<ArrowRightIcon />}>ler a história completa</Button></p>}
+      </div>
+      <DetailDialog open={!!d.item} onClose={d.close} title={`Sobre ${c.profile.nome.split(' ')[0]}`} kicker="sobre">
+        {[first, ...rest].map((t) => <p className="prose" key={t}>{t}</p>)}
+      </DetailDialog>
+    </Panel>
+  )
+}
+
+function Achievements() {
+  const d = useDetail(c.achievements)
+  const a = d.item
+  return (
+    <Panel id="feitos" title="feitos">
+      <ul className="dgrid">
+        {c.achievements.map((x, i) => (
+          <DetailCard key={x.titulo} kicker={x.data} title={x.titulo} summary={shortText(x.descricao ?? '', 150)} techs={x.tecnologias} onOpen={() => d.open(i)} />
+        ))}
+      </ul>
+      <DetailDialog open={!!a} onClose={d.close} title={a?.titulo ?? ''} kicker={a?.data}>
+        {a && <>
+          {paragraphs(a.descricao ?? '').map((t) => <p className="prose" key={t}>{t}</p>)}
+          {a.tecnologias && a.tecnologias.length > 0 && <ul className="tags techs">{a.tecnologias.map((t) => <TechTag key={t} nome={t} />)}</ul>}
+          {a.link && <p className="dialog-actions"><Button variant="solid" href={a.link} external icon={<ExternalIcon />}>ver publicação</Button></p>}
+        </>}
+      </DetailDialog>
+    </Panel>
+  )
+}
+
+function Experience() {
+  const d = useDetail(c.experience)
+  const x = d.item
+  return (
+    <Panel id="experiencia" title="experiência">
+      <ul className="dgrid">
+        {c.experience.map((e, i) => (
+          <DetailCard key={e.cargo + e.empresa + e.inicio} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={shortText(e.descricao ?? '', 110)} onOpen={() => d.open(i)} />
+        ))}
+      </ul>
+      <DetailDialog open={!!x} onClose={d.close} title={x ? `${x.cargo} · ${x.empresa}` : ''} kicker={x ? period(x) || 'experiência' : undefined}>
+        {x && paragraphs(x.descricao ?? '').map((t) => <p className="prose" key={t}>{t}</p>)}
+      </DetailDialog>
+    </Panel>
+  )
+}
+
+function Talks() {
+  const d = useDetail(c.talks)
+  const t = d.item
+  const when = (x: { evento?: string; data?: string }) => [x.evento, x.data].filter(Boolean).join(' · ')
+  return (
+    <Panel id="apresentacoes" title="apresentações">
+      <ul className="dgrid">
+        {c.talks.map((x, i) => <DetailCard key={x.titulo} kicker={when(x) || undefined} title={x.titulo} summary={shortText(x.descricao ?? '', 140)} onOpen={() => d.open(i)} />)}
+      </ul>
+      <DetailDialog open={!!t} onClose={d.close} title={t?.titulo ?? ''} kicker={t ? when(t) : undefined}>
+        {t && <>
+          {paragraphs(t.descricao ?? '').map((x) => <p className="prose" key={x}>{x}</p>)}
+          {t.link && <p className="dialog-actions"><Button variant="solid" href={t.link} external icon={<ExternalIcon />}>abrir link</Button></p>}
+        </>}
+      </DetailDialog>
+    </Panel>
+  )
+}
+
+function Topics() {
+  const d = useDetail(c.topics)
+  const t = d.item
+  return (
+    <>
+      {c.topics.map((x, i) => (
+        <Panel key={x.titulo + i} id={topicId(i)} title={x.titulo.toLowerCase()}>
+          <ul className="dgrid one"><DetailCard title={x.titulo} summary={shortText(x.texto.split(/\n\s*\n/)[0] ?? '', 160)} onOpen={() => d.open(i)} /></ul>
+        </Panel>
+      ))}
+      <DetailDialog open={!!t} onClose={d.close} title={t?.titulo ?? ''}>
+        {t && <>
+          {paragraphs(t.texto).map((x) => <p className="prose" key={x}>{x}</p>)}
+          {t.itens.length > 0 && <ul className="bullets">{t.itens.map((x) => <li key={x}>{x}</li>)}</ul>}
+        </>}
+      </DetailDialog>
+    </>
   )
 }
 
@@ -55,7 +163,7 @@ export function Sections() {
   const { profile: p } = c
   return (
     <>
-      {ids.has('sobre') && <Panel id="sobre" title="sobre">{p.sobre.split(/\n\s*\n/).map((t) => <p className="prose" key={t}>{t}</p>)}</Panel>}
+      {ids.has('sobre') && <About />}
       {ids.has('projetos') && (
         <Panel id="projetos" title="projetos">
           <p className="swipe-hint" aria-hidden="true">deslize para o lado →</p>
@@ -64,46 +172,9 @@ export function Sections() {
           </ul>
         </Panel>
       )}
-      {ids.has('feitos') && (
-        <Panel id="feitos" title="feitos">
-          <ul className="list">
-            {c.achievements.map((a) => (
-              <li key={a.titulo}>
-                <h3>{a.link ? <a href={a.link} {...ext}>{a.titulo}</a> : a.titulo}</h3>
-                {a.data && <p className="muted">{a.data}</p>}
-                {a.descricao && <p>{a.descricao}</p>}
-                {a.tecnologias && a.tecnologias.length > 0 && <ul className="tags techs">{a.tecnologias.map((t) => <TechTag key={t} nome={t} />)}</ul>}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
-      {ids.has('experiencia') && (
-        <Panel id="experiencia" title="experiência">
-          <ul className="list">
-            {c.experience.map((x) => (
-              <li key={x.cargo + x.empresa + x.inicio}>
-                <h3>{x.cargo} · {x.empresa}</h3>
-                {period(x) && <p className="muted">{period(x)}</p>}
-                {x.descricao && <p>{x.descricao}</p>}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
-      {ids.has('apresentacoes') && (
-        <Panel id="apresentacoes" title="apresentações">
-          <ul className="list">
-            {c.talks.map((t) => (
-              <li key={t.titulo}>
-                <h3>{t.link ? <a href={t.link} {...ext}>{t.titulo}</a> : t.titulo}</h3>
-                <p className="muted">{[t.evento, t.data].filter(Boolean).join(' · ')}</p>
-                {t.descricao && <p>{t.descricao}</p>}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
+      {ids.has('feitos') && <Achievements />}
+      {ids.has('experiencia') && <Experience />}
+      {ids.has('apresentacoes') && <Talks />}
       {ids.has('habilidades') && (
         <Panel id="habilidades" title="habilidades">
           {c.skills.map((g) => (
@@ -114,12 +185,7 @@ export function Sections() {
           ))}
         </Panel>
       )}
-      {c.topics.map((t, i) => (
-        <Panel key={t.titulo + i} id={topicId(i)} title={t.titulo.toLowerCase()}>
-          {t.texto.split(/\n\s*\n/).filter(Boolean).map((x) => <p className="prose" key={x}>{x}</p>)}
-          {t.itens.length > 0 && <ul className="bullets">{t.itens.map((x) => <li key={x}>{x}</li>)}</ul>}
-        </Panel>
-      ))}
+      <Topics />
       {ids.has('contato') && (
         <Panel id="contato" title="contato">
           <p className="muted">Vamos conversar? Estes são os canais públicos.</p>

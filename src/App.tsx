@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { RainWipe } from './effects/RainWipe'
 import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
@@ -7,7 +7,8 @@ import { content } from './content'
 import { parseRoute, type Route } from './lib/route'
 import { trackHit } from './lib/track'
 import { applyLook, loadMatrix, loadScheme, lookOf, saveMatrix, saveScheme, type Scheme } from './lib/theme'
-import { ThemeToggle } from './sections/ThemeToggle'
+import { AppBar } from './sections/AppBar'
+import { Veil } from './effects/Veil'
 import { useSecretTap } from './sections/useSecretTap'
 
 // O painel admin só é baixado quando alguém o abre (fora do JS inicial).
@@ -20,6 +21,7 @@ const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) ===
 export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
+  const [veil, setVeil] = useState(0)
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
@@ -30,6 +32,8 @@ export default function App() {
   // O painel admin mantém o visual Matrix (é a única folha de estilo dele).
   const look = view === 'admin' ? 'matrix' : lookOf(scheme, matrix)
   const isMatrix = look === 'matrix'
+  const wipeOn = useRef(false)
+  useEffect(() => { wipeOn.current = fx && isMatrix }, [fx, isMatrix]) // a chuva de glifos só existe no modo Matrix
   useEffect(() => applyLook(look), [look])
 
   const toggleScheme = useCallback(() => {
@@ -66,7 +70,7 @@ export default function App() {
       const from = current
       current = next
       clearTimeout(timer)
-      if (fx) { setWipe((n) => n + 1); timer = window.setTimeout(() => apply(next, from), 300) } else apply(next, from)
+      if (wipeOn.current) { setWipe((n) => n + 1); timer = window.setTimeout(() => apply(next, from), 300) } else apply(next, from)
     }
     window.addEventListener('hashchange', onHash)
     return () => { window.removeEventListener('hashchange', onHash); clearTimeout(timer) }
@@ -97,13 +101,13 @@ export default function App() {
       target.focus({ preventScroll: true })
       history.replaceState(null, '', `#${id}`)
     }
-    if (fx) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
-  }, [fx])
+    if (wipeOn.current) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
+  }, [])
 
   const toggleMatrix = useCallback(() => {
     const next = !matrix
     const flip = () => { setMatrix(next); saveMatrix(next) }
-    if (fx) { setWipe((n) => n + 1); window.setTimeout(flip, 300) } else flip()
+    if (fx) { setVeil((n) => n + 1); window.setTimeout(flip, 280) } else flip() // fade simples, sem glifos
   }, [matrix, fx])
 
   return (
@@ -111,23 +115,27 @@ export default function App() {
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
       {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
-      <RainWipe trigger={wipe} />
+      {isMatrix && <RainWipe trigger={wipe} />}
+      <Veil trigger={veil} />
+      {!isMatrix && <div className="orbs" aria-hidden="true"><i /><i /><i /></div>}
+      {!isMatrix && view !== 'admin' && (
+        <AppBar name={content.profile.nome} sections={SECTIONS} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} />
+      )}
       <div className="shell">
-        <nav className="nav" aria-label="Seções">
+        {isMatrix && <nav className="nav" aria-label="Seções">
           <ul>
             {view !== 'home' && <li><a href="#/">início</a></li>}
             {view === 'home' && SECTIONS.map((s) => (
               <li key={s.id}><a href={`#${s.id}`} onClick={(e) => go(e, s.id)}>{s.label}</a></li>
             ))}
           </ul>
-        </nav>
+        </nav>}
         <main id="conteudo" tabIndex={-1}>
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
             : route.page === 'project' ? <ProjectPage name={route.name} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
-      {!isMatrix && <ThemeToggle scheme={scheme} onToggle={toggleScheme} />}
     </>
   )
 }

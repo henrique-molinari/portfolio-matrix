@@ -1,25 +1,33 @@
-/* ===== Visual comercial (claro e escuro) =====
-   styles.css é o visual Matrix. Este arquivo vale em todo html que NÃO é data-theme="matrix":
-   redefine as variáveis e troca os poucos valores fixos do Matrix. O layout e a responsividade são os mesmos. */
+/* ===== Temas =====
+   styles.css é o visual Matrix. Este arquivo define as variáveis de cada tema e, para tudo que NÃO é
+   data-theme="matrix" (claro e escuro), o visual comercial. Layout e responsividade são compartilhados. */
 
 html:not([data-theme="matrix"]) {
-  --bg: #f6f7fb; --bg-2: #eef1f8; --fg: #111827; --muted: #4b5563; --panel: #ffffff;
-  --accent: #1d4ed8; --green: #1d4ed8; --accent-strong: #1e3a8a; --on-accent: #ffffff;
-  --green-dim: #cbd5e1; --line: #e2e8f0; --tint: rgba(29,78,216,.07); --glow: rgba(29,78,216,.18);
-  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06); --shadow-hover: 0 2px 4px rgba(15,23,42,.08), 0 14px 32px rgba(15,23,42,.12);
-  --warn-fg: #7a4b00; --warn-bd: #d9a441; --ico-dark: #1f2937; --nav-bg: rgba(255,255,255,.96);
+  --bg: #f5f7fc; --bg-2: #eaeffa; --fg: #0f172a; --muted: #4b5563; --panel: #ffffff;
+  --accent: #1d4ed8; --green: #1d4ed8; --accent-strong: #1e3a8a; --on-accent: #ffffff; --accent2: #6d28d9; --accent3: #0e7490;
+  --green-dim: #cbd5e1; --line: #e2e8f0; --tint: rgba(29,78,216,.08); --glow: rgba(29,78,216,.18); --glass: rgba(255,255,255,.7);
+  --grad: linear-gradient(135deg, #1d4ed8, #6d28d9); --grad-text: linear-gradient(110deg, #0f172a 5%, #1d4ed8 55%, #6d28d9 100%);
+  --orb1: rgba(59,130,246,.30); --orb2: rgba(139,92,246,.24); --orb3: rgba(6,182,212,.20); --dot: rgba(15,23,42,.11);
+  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.07); --shadow-hover: 0 2px 4px rgba(15,23,42,.06), 0 20px 44px rgba(29,78,216,.16);
+  --warn-fg: #7a4b00; --warn-bd: #d9a441; --ico-dark: #1f2937; --nav-bg: rgba(255,255,255,.93);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-family: var(--font); color-scheme: light;
 }
 html[data-theme="dark"] {
-  --bg: #0b1020; --bg-2: #0f1630; --fg: #e8ecf6; --muted: #a3aec7; --panel: #131a2e;
-  --accent: #8ab4ff; --green: #8ab4ff; --accent-strong: #c2d6ff; --on-accent: #0b1020;
-  --green-dim: #2c3757; --line: #243050; --tint: rgba(138,180,255,.09); --glow: rgba(138,180,255,.22);
-  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28); --shadow-hover: 0 2px 4px rgba(0,0,0,.4), 0 14px 32px rgba(0,0,0,.45);
-  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(19,26,46,.96);
+  --bg: #080c1a; --bg-2: #0d1328; --fg: #e8ecf6; --muted: #a3aec7; --panel: #111830;
+  --accent: #8ab4ff; --green: #8ab4ff; --accent-strong: #c2d6ff; --on-accent: #0b1020; --accent2: #b79cff; --accent3: #5eead4;
+  --green-dim: #2c3757; --line: #222c4a; --tint: rgba(138,180,255,.10); --glow: rgba(138,180,255,.22); --glass: rgba(17,24,48,.62);
+  --grad: linear-gradient(135deg, #3b82f6, #8b5cf6); --grad-text: linear-gradient(110deg, #ffffff 5%, #8ab4ff 55%, #b79cff 100%);
+  --orb1: rgba(59,130,246,.32); --orb2: rgba(139,92,246,.26); --orb3: rgba(20,184,166,.16); --dot: rgba(148,163,184,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.3); --shadow-hover: 0 2px 4px rgba(0,0,0,.5), 0 20px 44px rgba(0,0,0,.5);
+  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(14,20,40,.92);
   color-scheme: dark;
 }
-html[data-theme="matrix"] { --ico-dark: #e8fff0 }
+/* o Matrix também usa as variáveis dos componentes novos */
+html[data-theme="matrix"] {
+  --line: rgba(0,143,42,.7); --tint: rgba(0,255,65,.07); --on-accent: #000; --dlg-bg: #020a05; --ico-dark: #e8fff0;
+  --shadow: 0 10px 40px rgba(0,0,0,.55); --shadow-hover: 0 12px 34px rgba(0,255,65,.18);
+}
 
 html:not([data-theme="matrix"]) body { background: var(--bg); color: var(--fg) }
 html:not([data-theme="matrix"]) a:hover { color: var(--accent-strong) }
@@ -27,58 +35,77 @@ html:not([data-theme="matrix"]) :focus-visible { outline: 3px solid var(--accent
 html:not([data-theme="matrix"]) ::selection { background: var(--accent); color: var(--on-accent) }
 html:not([data-theme="matrix"]) .skip { background: var(--panel); color: var(--fg); border-color: var(--accent) }
 
-/* marcas do terminal somem no visual comercial */
+/* marcas de terminal somem no visual comercial */
 html:not([data-theme="matrix"]) .hero .prompt,
 html:not([data-theme="matrix"]) .project .prompt,
 html:not([data-theme="matrix"]) .panel h2 .p,
-html:not([data-theme="matrix"]) .bar,
-html:not([data-theme="matrix"]) .nav li a::before { display: none; content: none }
+html:not([data-theme="matrix"]) .bar { display: none }
+html:not([data-theme="matrix"]) .panel h2::after { display: none }
 
-/* navegação */
-html:not([data-theme="matrix"]) .nav { background: var(--nav-bg); border-color: var(--line); box-shadow: var(--shadow) }
-html:not([data-theme="matrix"]) .nav a { color: var(--fg); font-weight: 500 }
-html:not([data-theme="matrix"]) .nav a:hover { background: var(--tint); color: var(--accent) }
+/* ---------- início ---------- */
+html:not([data-theme="matrix"]) .hero { min-height: min(78vh, 46rem); padding: 3.5rem 0 2rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 2rem 3rem; align-content: center; animation: none }
+html:not([data-theme="matrix"]) .hero-text { display: flex; flex-direction: column; align-items: flex-start }
+html:not([data-theme="matrix"]) .hero .muted { order: -1; display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.1rem; padding: .4rem .95rem .4rem .8rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--glass); color: var(--fg); font-size: .88rem; font-weight: 600; text-shadow: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
+html:not([data-theme="matrix"]) .hero .muted::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint) }
+html:not([data-theme="matrix"]) .hero h1 { margin: 0; font-size: clamp(2.8rem, 8.5vw, 5.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.035em;
+  background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: none; text-shadow: none }
+html:not([data-theme="matrix"]) .hero .lead { margin: 1.1rem 0 0; max-width: 34ch; font-size: clamp(1.1rem, 2.4vw, 1.4rem); line-height: 1.5; color: var(--muted); text-shadow: none }
+html:not([data-theme="matrix"]) .hero .cta { margin-top: 2rem }
+html:not([data-theme="matrix"]) .portrait { position: relative; justify-self: center }
+html:not([data-theme="matrix"]) .portrait::before { inset: -14% -10%; border-radius: 50%; background: radial-gradient(circle, var(--orb1), var(--orb2) 45%, transparent 70%); filter: none; opacity: 1; z-index: -1 }
+html:not([data-theme="matrix"]) .portrait-btn { padding: 5px; border-radius: 44px; background: var(--grad); box-shadow: var(--shadow-hover) }
+html:not([data-theme="matrix"]) .portrait img { width: clamp(220px, 34vw, 380px); border: 0; border-radius: 39px; box-shadow: none; background: var(--panel) }
+html:not([data-theme="matrix"]) .stats { gap: 1rem; margin: 1rem 0 0; padding: 0; border: 0 }
+html:not([data-theme="matrix"]) .stats > div { min-width: 9.5rem; padding: 1rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px) }
+html:not([data-theme="matrix"]) .stats dd { font-size: 2.4rem; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none }
+html:not([data-theme="matrix"]) .stats dt { color: var(--muted); text-shadow: none; letter-spacing: .08em }
 
-/* início */
-html:not([data-theme="matrix"]) .hero h1 { background: none; filter: none; text-shadow: none; color: var(--fg); -webkit-text-fill-color: currentColor; font-weight: 800 }
-html:not([data-theme="matrix"]) .hero .lead, html:not([data-theme="matrix"]) .hero .muted, html:not([data-theme="matrix"]) .stats dt { text-shadow: none }
-html:not([data-theme="matrix"]) .hero .lead { color: var(--fg) }
-html:not([data-theme="matrix"]) .stats { border-top-color: var(--line) }
-html:not([data-theme="matrix"]) .stats dd { color: var(--accent); text-shadow: none }
-html:not([data-theme="matrix"]) .portrait::before { background: linear-gradient(135deg, var(--accent), transparent 70%); filter: blur(22px); opacity: .28 }
-html:not([data-theme="matrix"]) .portrait img { border: 3px solid var(--panel); box-shadow: 0 0 0 2px var(--accent), var(--shadow-hover); background: var(--panel) }
+/* ---------- seções abertas, com número e título grande ---------- */
+html:not([data-theme="matrix"]) #conteudo { counter-reset: sec }
+html:not([data-theme="matrix"]) #conteudo > .panel { margin: 4.5rem 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; scroll-margin-top: 6rem }
+html:not([data-theme="matrix"]) #conteudo > .panel > h2 { display: block; margin: 0 0 2rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; color: var(--fg); text-shadow: none }
+html:not([data-theme="matrix"]) #conteudo > .panel > h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); content: counter(sec, decimal-leading-zero) / ''; display: block; margin-bottom: .6rem;
+  font-size: .8rem; font-weight: 700; letter-spacing: .18em; color: var(--accent) }
+html:not([data-theme="matrix"]) .panel h3 { color: var(--fg) }
+html:not([data-theme="matrix"]) .project .panel, html:not([data-theme="matrix"]) .phead.panel { margin: 1.5rem 0; padding: 1.75rem; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: none; -webkit-backdrop-filter: none }
+html:not([data-theme="matrix"]) .project .panel h2 { font-size: 1.3rem; color: var(--fg); text-shadow: none }
+html:not([data-theme="matrix"]) .ph1 { color: var(--fg); text-shadow: none; font-weight: 800; letter-spacing: -.03em }
+html:not([data-theme="matrix"]) .about-lead { color: var(--fg) }
 
-/* seções e cartões */
-html:not([data-theme="matrix"]) .panel { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); backdrop-filter: none; -webkit-backdrop-filter: none }
-html:not([data-theme="matrix"]) .panel h2, html:not([data-theme="matrix"]) .ph1 { color: var(--fg); text-shadow: none }
-html:not([data-theme="matrix"]) .panel h2::after { background: linear-gradient(90deg, var(--line), transparent) }
-html:not([data-theme="matrix"]) .card { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow) }
-html:not([data-theme="matrix"]) .card:hover, html:not([data-theme="matrix"]) .card:focus-within { border-color: var(--accent); box-shadow: var(--shadow-hover) }
-html:not([data-theme="matrix"]) .card h3 a { color: var(--fg) }
+/* ---------- cartões ---------- */
+html:not([data-theme="matrix"]) .card, html:not([data-theme="matrix"]) .dcard { background: var(--panel); border-color: var(--line); border-radius: 22px; box-shadow: var(--shadow) }
+html:not([data-theme="matrix"]) .card { cursor: pointer }
+html:not([data-theme="matrix"]) .card:hover, html:not([data-theme="matrix"]) .card:focus-within { border-color: var(--accent); box-shadow: var(--shadow-hover); transform: translateY(-5px) }
+html:not([data-theme="matrix"]) .dcard:hover { box-shadow: var(--shadow-hover) }
+html:not([data-theme="matrix"]) .card h3 a { color: var(--fg); font-weight: 700 }
 html:not([data-theme="matrix"]) .card:hover h3 a, html:not([data-theme="matrix"]) .card h3 a:focus-visible { color: var(--accent) }
+html:not([data-theme="matrix"]) .card .body { gap: .55rem; padding: 1.1rem 1.25rem 1.3rem }
+html:not([data-theme="matrix"]) .card .more { margin-top: auto }
 /* arte do projeto: fundo escuro nos dois modos (os logos dos repositórios são claros) */
-html:not([data-theme="matrix"]) .art, html:not([data-theme="matrix"]) .part { border-color: var(--line); background: radial-gradient(circle at 50% 40%, rgba(138,180,255,.22), transparent 70%), #0f172a }
-html:not([data-theme="matrix"]) .art { border-bottom: 1px solid var(--line) }
+html:not([data-theme="matrix"]) .art, html:not([data-theme="matrix"]) .part { border-color: var(--line); background: radial-gradient(circle at 50% 40%, rgba(138,180,255,.28), transparent 70%), linear-gradient(135deg, #0f172a, #1e1b4b) }
+html:not([data-theme="matrix"]) .art { height: 150px; border-bottom: 0 }
+html:not([data-theme="matrix"]) .art img { height: 96px }
 html:not([data-theme="matrix"]) .emblem { fill: #8ab4ff; filter: none }
 html:not([data-theme="matrix"]) .art img, html:not([data-theme="matrix"]) .part img { filter: none }
-html:not([data-theme="matrix"]) .lang { color: #cbd5e1 }
+html:not([data-theme="matrix"]) .lang { right: .75rem; bottom: .6rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #e2e8f0; font-size: .75rem; backdrop-filter: blur(6px) }
 html:not([data-theme="matrix"]) .tags li { background: var(--tint); border-color: var(--line) }
 html:not([data-theme="matrix"]) .tags li:hover { background: var(--tint) }
 html:not([data-theme="matrix"]) .status { color: var(--warn-fg); border-color: var(--warn-bd) }
 html:not([data-theme="matrix"]) .bullets li::before { content: '•'; color: var(--accent) }
 html:not([data-theme="matrix"]) .bullets.win li::before { content: '★'; color: var(--accent) }
-html:not([data-theme="matrix"]) .contact { background: var(--panel); border-color: var(--line); color: var(--fg); box-shadow: var(--shadow) }
+html:not([data-theme="matrix"]) .contact { background: var(--panel); border-color: var(--line); color: var(--fg); border-radius: 20px; box-shadow: var(--shadow) }
 html:not([data-theme="matrix"]) .contact:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); color: var(--fg) }
-html:not([data-theme="matrix"]) .contact .ico { background: var(--tint); border-color: transparent; color: var(--accent) }
+html:not([data-theme="matrix"]) .contact .ico { background: var(--grad); border-color: transparent; color: #fff }
 html:not([data-theme="matrix"]) .contact strong { color: var(--fg) }
 html:not([data-theme="matrix"]) .foot { border-top-color: var(--line) }
 
-/* botões */
-html:not([data-theme="matrix"]) .btn { background: var(--panel); color: var(--accent); border-color: var(--accent); font-weight: 600 }
-html:not([data-theme="matrix"]) .btn:hover { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-hover) }
-html:not([data-theme="matrix"]) .btn.solid { background: var(--accent); color: var(--on-accent) }
-html:not([data-theme="matrix"]) .btn.solid:hover { background: var(--accent-strong); color: var(--on-accent); border-color: var(--accent-strong) }
-html:not([data-theme="matrix"]) .card:hover .links .btn:first-child { background: var(--accent); color: var(--on-accent) }
+/* ---------- botões ---------- */
+html:not([data-theme="matrix"]) .btn { background: var(--panel); color: var(--accent); border-color: var(--line); font-weight: 600 }
+html:not([data-theme="matrix"]) .btn:hover { background: var(--tint); color: var(--accent); border-color: var(--accent); box-shadow: var(--shadow) }
+html:not([data-theme="matrix"]) .btn.solid { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 22px var(--glow) }
+html:not([data-theme="matrix"]) .btn.solid:hover { background: var(--grad); color: #fff; filter: brightness(1.1); box-shadow: 0 12px 28px var(--glow) }
+html:not([data-theme="matrix"]) .cta .btn { padding: .75rem 1.35rem }
 
 /* Foto = botão do modo Matrix (sem pista visual além do cursor e de um leve realce) */
 .portrait-btn { display: block; padding: 0; margin: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent }
@@ -87,21 +114,30 @@ html:not([data-theme="matrix"]) .card:hover .links .btn:first-child { background
 .portrait-btn:focus-visible { outline-offset: 6px }
 @media (prefers-reduced-motion: reduce) { .portrait-btn:hover img { transform: none } }
 
-/* Botão claro/escuro: fixo no canto, alvo de toque >= 44 px */
-.theme-toggle { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 60;
-  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; cursor: pointer; border-radius: 50%;
-  color: var(--accent); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-hover); transition: transform .2s, background .2s, color .2s }
-.theme-toggle:hover { background: var(--accent); color: var(--on-accent); transform: translateY(-2px) }
-.theme-toggle svg { width: 22px; height: 22px }
-@media (prefers-reduced-motion: reduce) { .theme-toggle:hover { transform: none } }
-
-/* Celular: fonte um pouco maior no sans-serif (o 14px do Matrix foi pensado para a monoespaçada) */
+/* ---------- celular ---------- */
+@media (max-width: 860px) {
+  html:not([data-theme="matrix"]) .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 1.5rem 0 1rem; gap: 1.5rem; text-align: center; justify-items: center }
+  html:not([data-theme="matrix"]) .hero-text { align-items: center }
+  html:not([data-theme="matrix"]) .hero .lead { max-width: 30ch }
+  html:not([data-theme="matrix"]) .portrait { order: -1 }
+  html:not([data-theme="matrix"]) .portrait img { width: clamp(180px, 56vw, 260px) }
+  html:not([data-theme="matrix"]) .stats { width: 100%; justify-content: center; gap: .75rem }
+  html:not([data-theme="matrix"]) .stats > div { flex: 1 1 8rem; min-width: 0; padding: .8rem 1rem; text-align: center }
+  html:not([data-theme="matrix"]) .stats dd { font-size: 1.9rem }
+}
 @media (max-width: 720px) {
   html:not([data-theme="matrix"]) { font-size: 15px }
   html:not([data-theme="matrix"]) body { font-size: 15px }
-  html:not([data-theme="matrix"]) .nav a { border-color: var(--line); background: var(--tint); font-weight: 600 }
-  html:not([data-theme="matrix"]) .hero .lead { font-size: 1rem }
-  html:not([data-theme="matrix"]) .stats dt { font-size: .7rem }
-  .theme-toggle { width: 44px; height: 44px; right: .75rem; bottom: .75rem }
-  .shell { padding-bottom: 4.5rem }
+  html:not([data-theme="matrix"]) .hero h1 { font-size: clamp(2.4rem, 12vw, 3.2rem) }
+  html:not([data-theme="matrix"]) .hero .lead { font-size: 1.05rem }
+  html:not([data-theme="matrix"]) .hero .cta .btn { flex: 1 1 100% ; justify-content: center }
+  html:not([data-theme="matrix"]) #conteudo > .panel { margin: 3rem 0; scroll-margin-top: 5rem; padding: 0 }
+  html:not([data-theme="matrix"]) #conteudo > .panel > h2 { margin-bottom: 1.25rem; font-size: 1.9rem }
+  html:not([data-theme="matrix"]) .card .art { height: 128px }
+  html:not([data-theme="matrix"]) .card:hover, html:not([data-theme="matrix"]) .card:focus-within { transform: none }
+  html:not([data-theme="matrix"]) .project .panel, html:not([data-theme="matrix"]) .phead.panel { padding: 1.25rem 1.1rem; border-radius: 20px }
+  .shell { padding-bottom: 2.5rem }
+  /* o carrossel de projetos sangra até a borda da tela (a seção não tem mais recuo próprio) */
+  html:not([data-theme="matrix"]) .cards { margin: 0 -.85rem; padding: .25rem .85rem 1rem; scroll-padding: 0 .85rem }
 }
+@media (max-width: 380px) { html:not([data-theme="matrix"]) .cards { margin: 0 -.7rem; padding-left: .7rem; padding-right: .7rem; scroll-padding: 0 .7rem } }
