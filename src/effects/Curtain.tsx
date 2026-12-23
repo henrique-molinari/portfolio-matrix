@@ -3,6 +3,7 @@ import { DURATION, LEAD, bandFor, cover, frontAt, oldClip, streak, swell, veil }
 import { pick, rainMetrics } from './glyphs'
 
 const EDGE = 4 // largura (px) de cada fatia do véu e passo do recorte
+const TONES = ['#e6fff0', '#7dffa0', '#00ff41']
 
 /**
  * Entrada no Matrix: uma faixa de chuva desce a tela uma vez. O que está atrás dela já é o site novo e o que está à
@@ -21,8 +22,6 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
     const { size, col } = rainMetrics(w), cols = Math.ceil(w / col), rows = h / size, band = bandFor(rows)
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.font = `${size}px "JetBrains Mono", monospace`
-    ctx.textBaseline = 'top'
 
     const phase = Math.random() * 6, waves = Array.from({ length: Math.ceil(w / EDGE) + 1 }, (_, i) => swell(i * EDGE, phase))
     // o véu é desenhado uma vez (gradiente vertical que segue a onda); a cada quadro só muda de lugar
@@ -37,16 +36,32 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
 
     // o recorte usa um ponto a cada 4 fatias: a curva é a mesma e o polígono fica leve
     const ridge = waves.flatMap((wave, i): [number, number][] => (i % 4 === 0 || i === waves.length - 1 ? [[i * EDGE, wave]] : []))
+    // as letras são desenhadas uma vez, em três tons (a ponta já com o brilho); a cada quadro só se copia
+    const set = Array.from({ length: 64 }, pick), box = size * 2, px = Math.ceil(box * dpr)
+    const atlas = document.createElement('canvas'), ink = atlas.getContext('2d')!
+    atlas.width = px * set.length; atlas.height = px * TONES.length
+    TONES.forEach((tone, k) => set.forEach((char, i) => {
+      ink.setTransform(dpr, 0, 0, dpr, i * px, k * px)
+      ink.font = `${size}px "JetBrains Mono", monospace`
+      ink.textBaseline = 'top'
+      ink.shadowColor = '#00ff41'; ink.shadowBlur = k === 0 ? size * .8 * dpr : 0
+      ink.fillStyle = tone
+      ink.fillText(char, size / 2, size / 2)
+    }))
+    const glyph = () => Math.floor(Math.random() * set.length)
+
     // três fios por coluna, cada um com velocidade, comprimento e profundidade próprios
     const columns = Array.from({ length: cols }, () => ({
-      text: Array.from({ length: Math.ceil(rows) + 1 }, pick),
+      text: Array.from({ length: Math.ceil(rows) + 1 }, glyph),
       streaks: Array.from({ length: 3 }, (_, k) => ({ seed: (k + Math.random() * .8) / 3, speed: 12 + Math.random() * 34, len: 7 + Math.random() * 16, depth: .45 + Math.random() * .55 })),
     }))
 
-    let raf = 0, t0 = 0, half = false
+    let raf = 0, prev = 0, t = 0, clipped = -Infinity, half = false
     const frame = (now: number) => {
-      t0 ||= now
-      const t = (now - t0) / 1000, front = frontAt(rows, t)
+      // um engasgo (a foto da página, no começo) atrasa a chuva em vez de fazê-la saltar
+      t += prev ? Math.min(.034, (now - prev) / 1000) : 0
+      prev = now
+      const front = frontAt(rows, t)
       ctx.clearRect(0, 0, w, h)
       ctx.globalAlpha = 1
       ctx.drawImage(shade, 0, (front - band + low) * size, w, shade.height)
@@ -57,17 +72,18 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
           const last = Math.min(text.length - 1, Math.ceil(head)), first = Math.max(0, Math.floor(head - len))
           for (let row = first; row <= last; row++) {
             const tail = head - row // contínuo: o brilho acende e apaga aos poucos, sem saltar de linha
-            const glow = tail < 0 ? Math.max(0, 1 + tail) : Math.max(0, 1 - tail / len)
+            const glow = tail < 0 ? Math.max(0, 1 + tail) : Math.max(0, 1 - tail / len) ** 1.4
             const alpha = glow * depth * cover(edge - row, band)
             if (alpha < .03) continue
-            if (Math.random() < .03) text[row] = pick()
+            if (Math.random() < .03) text[row] = glyph()
             ctx.globalAlpha = alpha
-            ctx.fillStyle = tail < 1 ? '#d8ffe4' : tail < 3 ? '#7dffa0' : '#00ff41'
-            ctx.fillText(text[row], x, row * size)
+            const tone = tail < 1 ? 0 : tail < 3 ? 1 : 2
+            ctx.drawImage(atlas, text[row] * px, tone * px, px, px, x - size / 2, row * size - size / 2, box, box)
           }
         }
       })
-      root.style.setProperty('--curtain', oldClip(ridge.map(([x, wave]) => [x, (front + wave - band / 2) * size]), w, h))
+      // mover o recorte recalcula a página toda: só vale a pena de poucas em poucas linhas (o véu esconde o passo)
+      if (front - clipped >= 4 || t >= DURATION) { clipped = front; root.style.setProperty('--curtain', oldClip(ridge.map(([x, wave]) => [x, (front + wave - band / 2) * size]), w, h)) }
       if (!half && t > DURATION / 2) { half = true; calls.current.onHalf() }
       if (t >= DURATION) calls.current.onDone()
       else raf = requestAnimationFrame(frame)

@@ -22,9 +22,10 @@ export const veil = (d: number, band: number) => smooth((d + LEAD) / (band * .3 
 
 export const REACH = 12      // quanto os fios podem passar à frente da chuva
 
-/** Fio de chuva dentro da faixa: cai mais rápido que o véu (`speed`, linhas/s a mais) e recomeça atrás ao sair pela frente. */
+/** Fio de chuva dentro da faixa: cai mais que o véu, ganhando velocidade (`speed` = média em linhas/s a mais), e recomeça atrás. */
 export function streak(t: number, seed: number, speed: number, band: number) {
-  return band - ((seed * (band + REACH) + speed * t) % (band + REACH)) // distância atrás da frente
+  const span = band + REACH, u = (seed + speed * t / span) % 1
+  return band - span * u ** 1.4 // distância atrás da frente
 }
 
 /** Visibilidade das letras a `d` linhas atrás da frente: nascem suaves no fundo da faixa e se dissolvem na ponta. */
