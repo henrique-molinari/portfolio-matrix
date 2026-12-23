@@ -12,7 +12,6 @@ import { parseRoute, type Route } from './lib/route'
 import { trackHit } from './lib/track'
 import { applyLook, loadMatrix, loadScheme, lookOf, saveMatrix, saveScheme, type Scheme } from './lib/theme'
 import { AppBar } from './sections/AppBar'
-import { Veil } from './effects/Veil'
 import { useSecretTap } from './sections/useSecretTap'
 
 // O painel admin só é baixado quando alguém o abre (fora do JS inicial).
@@ -26,7 +25,7 @@ const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) ===
 export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
-  const [veil, setVeil] = useState(0)
+  const [waking, setWaking] = useState(false) // saída pela pílula azul
   const [intro, setIntro] = useState<'' | 'front' | 'out'>('') // entrada pela pílula: a chuva desce por cima da página
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
@@ -111,11 +110,14 @@ export default function App() {
     if (wipeOn.current) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [])
 
-  const toggleMatrix = useCallback(() => {
-    const next = !matrix
-    const flip = () => { setMatrix(next); saveMatrix(next); window.scrollTo(0, 0) }
-    if (fx) { setVeil((n) => n + 1); window.setTimeout(flip, 280) } else flip() // fade simples, sem glifos
-  }, [matrix, fx])
+  // Pílula azul (só no Matrix): os olhos fecham, o visual volta ao comum por baixo, piscam uma vez e abrem.
+  const wakeUp = useCallback(() => {
+    const flip = () => { setMatrix(false); saveMatrix(false); window.scrollTo(0, 0) }
+    if (!fx) return flip()
+    setWaking(true)
+    window.setTimeout(flip, 1200)
+    window.setTimeout(() => setWaking(false), 2700)
+  }, [fx])
 
   // Pílula vermelha do rodapé: a chuva padrão desce por cima da página, o visual troca por baixo e ela fica de fundo.
   const takePill = useCallback(() => {
@@ -135,7 +137,7 @@ export default function App() {
       {(isMatrix || intro) && <Suspense fallback={null}><MatrixRain still={reduced} layer={intro} /></Suspense>}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       {isMatrix && <RainWipe trigger={wipe} />}
-      <Veil trigger={veil} />
+      {waking && <div className="wake" aria-hidden="true"><i /><i /></div>}
       {!isMatrix && <div className="orbs" aria-hidden="true"><i /><i /><i /></div>}
       {view !== 'admin' && (
         <AppBar name={content.profile.nome} sections={SECTIONS} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} showTheme={!isMatrix} />
@@ -143,9 +145,9 @@ export default function App() {
       <div className="shell">
         <main id="conteudo" tabIndex={-1}>
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
-            : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
+            : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} /><Sections /></>}
         </main>
-        {view === 'home' && <PillScene key={look} pill={isMatrix ? 'blue' : 'red'} onTake={isMatrix ? toggleMatrix : takePill} reduced={reduced} />}
+        {view === 'home' && <PillScene key={look} pill={isMatrix ? 'blue' : 'red'} onTake={isMatrix ? wakeUp : takePill} reduced={reduced} />}
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
     </>

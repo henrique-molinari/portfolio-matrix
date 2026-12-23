@@ -56,7 +56,7 @@ html:not([data-theme="matrix"]) .hero .lead { margin: 1.1rem 0 0; max-width: 34c
 html:not([data-theme="matrix"]) .hero .cta { margin-top: 2rem }
 html:not([data-theme="matrix"]) .portrait { position: relative; justify-self: center }
 html:not([data-theme="matrix"]) .portrait::before { inset: -14% -10%; border-radius: 50%; background: radial-gradient(circle, var(--orb1), var(--orb2) 45%, transparent 70%); filter: none; opacity: 1; z-index: -1 }
-html:not([data-theme="matrix"]) .portrait-btn { padding: 5px; border-radius: 44px; background: var(--grad); box-shadow: var(--shadow-hover) }
+html:not([data-theme="matrix"]) .portrait-frame { padding: 5px; border-radius: 44px; background: var(--grad); box-shadow: var(--shadow-hover) }
 html:not([data-theme="matrix"]) .portrait img { width: clamp(220px, 34vw, 380px); border: 0; border-radius: 39px; box-shadow: none; background: var(--panel) }
 html:not([data-theme="matrix"]) .stats { gap: 1rem; margin: 1rem 0 0; padding: 0; border: 0 }
 html:not([data-theme="matrix"]) .stats > div { min-width: 9.5rem; padding: 1rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px) }
@@ -106,12 +106,7 @@ html:not([data-theme="matrix"]) .btn.solid { background: var(--grad); color: #ff
 html:not([data-theme="matrix"]) .btn.solid:hover { background: var(--grad); color: #fff; filter: brightness(1.1); box-shadow: 0 12px 28px var(--glow) }
 html:not([data-theme="matrix"]) .cta .btn { padding: .75rem 1.35rem }
 
-/* Foto = botão do modo Matrix (sem pista visual além do cursor e de um leve realce) */
-.portrait-btn { display: block; padding: 0; margin: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent }
-.portrait-btn img { transition: transform .25s }
-.portrait-btn:hover img { transform: scale(1.03) }
-.portrait-btn:focus-visible { outline-offset: 6px }
-@media (prefers-reduced-motion: reduce) { .portrait-btn:hover img { transform: none } }
+.portrait-frame { border-radius: 50% }
 
 /* ---------- celular ---------- */
 @media (max-width: 860px) {

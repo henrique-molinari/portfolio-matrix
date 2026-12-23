@@ -31,7 +31,7 @@ function TechMarquee() {
   )
 }
 
-export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => void; matrix: boolean; onToggleMatrix: () => void }) {
+export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boolean }) {
   const { profile: p } = c
   useEffect(() => { if (p.fotoMatrix) new Image().src = publicUrl(p.fotoMatrix) }, [p.fotoMatrix]) // já deixa a outra foto no cache
   const tap = useSecretTap(onSecret) // 10 cliques rápidos em "portfólio" (modo Matrix) abrem o login do admin
@@ -51,9 +51,9 @@ export function Hero({ onSecret, matrix, onToggleMatrix }: { onSecret: () => voi
       </div>
       {p.foto && (
         <figure className="portrait">
-          <button type="button" className="portrait-btn" onClick={onToggleMatrix} aria-pressed={matrix} aria-label={`Foto de ${p.nome}. Ativa ou desativa o modo Matrix`}>
-            <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt="" width="240" height="240" fetchPriority="high" />
-          </button>
+          <div className="portrait-frame">
+            <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
+          </div>
         </figure>
       )}
       {c.projects.length > 0 && (
