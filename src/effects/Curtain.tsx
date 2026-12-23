@@ -50,12 +50,13 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
     }))
     const glyph = () => Math.floor(Math.random() * set.length)
 
-    // três fios por coluna, cada um com velocidade, comprimento e profundidade próprios
+    // seis fios por coluna, cada um com velocidade, comprimento e profundidade próprios
     const columns = Array.from({ length: cols }, () => ({
       text: Array.from({ length: Math.ceil(rows) + 1 }, glyph),
-      streaks: Array.from({ length: 3 }, (_, k) => ({ seed: (k + Math.random() * .8) / 3, speed: 12 + Math.random() * 34, len: 7 + Math.random() * 16, depth: .45 + Math.random() * .55 })),
+      streaks: Array.from({ length: 6 }, (_, k) => ({ seed: (k + Math.random() * .8) / 6, speed: 12 + Math.random() * 34, len: 12 + Math.random() * 20, depth: .65 + Math.random() * .35 })),
     }))
 
+    const light = new Float32Array(Math.ceil(rows) + 1), tones = new Uint8Array(light.length)
     let raf = 0, prev = 0, t = 0, clipped = -Infinity, half = false
     const frame = (now: number) => {
       // um engasgo (a foto da página, no começo) atrasa a chuva em vez de fazê-la saltar
@@ -67,19 +68,23 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
       ctx.drawImage(shade, 0, (front - band + low) * size, w, shade.height)
       columns.forEach(({ text, streaks }, i) => {
         const x = i * col, edge = front + waves[Math.min(waves.length - 1, Math.round((x + col / 2) / EDGE))]
+        light.fill(0)
+        // onde os fios se cruzam vale o mais forte: cada letra é desenhada uma vez só
         for (const { seed, speed, len, depth } of streaks) {
-          const d = streak(t, seed, speed, band), head = edge - d
+          const head = edge - streak(t, seed, speed, band)
           const last = Math.min(text.length - 1, Math.ceil(head)), first = Math.max(0, Math.floor(head - len))
           for (let row = first; row <= last; row++) {
             const tail = head - row // contínuo: o brilho acende e apaga aos poucos, sem saltar de linha
-            const glow = tail < 0 ? Math.max(0, 1 + tail) : Math.max(0, 1 - tail / len) ** 1.4
-            const alpha = glow * depth * cover(edge - row, band)
-            if (alpha < .03) continue
-            if (Math.random() < .03) text[row] = glyph()
-            ctx.globalAlpha = alpha
-            const tone = tail < 1 ? 0 : tail < 3 ? 1 : 2
-            ctx.drawImage(atlas, text[row] * px, tone * px, px, px, x - size / 2, row * size - size / 2, box, box)
+            const glow = tail < 0 ? Math.max(0, 1 + tail) : Math.max(0, 1 - tail / len)
+            if (glow * depth > light[row]) { light[row] = glow * depth; tones[row] = tail < 1 ? 0 : tail < 3 ? 1 : 2 }
           }
+        }
+        for (let row = 0; row < text.length; row++) {
+          const alpha = light[row] * cover(edge - row, band)
+          if (alpha < .03) continue
+          if (Math.random() < .03) text[row] = glyph()
+          ctx.globalAlpha = alpha
+          ctx.drawImage(atlas, text[row] * px, tones[row] * px, px, px, x - size / 2, row * size - size / 2, box, box)
         }
       })
       // mover o recorte recalcula a página toda: só vale a pena de poucas em poucas linhas (o véu esconde o passo)
