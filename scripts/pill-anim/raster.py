@@ -20,8 +20,9 @@ def srgb(h):
 
 
 # paleta desenhada a partir das cores da arte
-INK, COAT, COAT_HI, COAT_SH, LINING = map(srgb, ('0b0b0e', '3b3c40', '55575c', '2b2c30', '1a1a1e'))
-EDGE, SHIRT, SHIRT_HI, PANTS, PANTS_HI, PANTS_SH = map(srgb, ('6f7278', '1f2023', '2b2d31', '34353a', '45474c', '26272b'))
+INK, COAT, COAT_HI, COAT_SH, LINING = map(srgb, ('0b0b0e', '35373d', '484b53', '25262b', '17171b'))
+EDGE, SHIRT, SHIRT_HI, PANTS, PANTS_HI, PANTS_SH = map(srgb, ('7d828c', '1b1c1f', '27292d', '2a2c32', '3a3d45', '1f2025'))
+COAT_DEEP, COAT_GLOSS, LAPEL = map(srgb, ('1b1c20', '5f636d', '3f4249'))
 BELT, BUCKLE, SHOE, SHOE_HI = map(srgb, ('121215', '9a9da3', '202126', '4a4d54'))
 SKIN, SKIN_SH, SKIN_INK = map(srgb, ('e9ab82', 'b9714f', '4a2418'))
 

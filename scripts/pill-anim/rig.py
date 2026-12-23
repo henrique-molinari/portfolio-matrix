@@ -58,6 +58,77 @@ def draw_leg(cv, hip, foot, tau, near):
     cv.shape(cv.poly(f(sole)), SHOE, details=[(cv.poly(f(up)), SHOE_HI)])
 
 
+def near_cuff(cv, c, wr):
+    x, y = cv.xy(c)
+    return np.hypot(GX[..., 0] - x, GY[..., 0] - y) < (wr * 2.4) * cv.k
+
+
+class Panel:
+    """Frente do casaco como tecido: u vai da costura lateral (0) à borda da frente (1); v do ombro (0), pela cintura (1), à barra (2).
+    Tudo o que é desenhado nessas coordenadas acompanha o balanço da barra."""
+    def __init__(self, cv, top, waist, hem):
+        self.cv, self.rows = cv, [np.asarray(r, float) for r in (top, waist, hem)]
+
+    def at(self, u, v):
+        i = min(int(v), 1)
+        a, b = self.rows[i], self.rows[i + 1]
+        f = v - i
+        return lerp(lerp(a[0], b[0], f), lerp(a[1], b[1], f), u)
+
+    def fold(self, u0, v0, u1, v1, w, bend=.04):
+        """Dobra em cunha: nasce fina em (u0, v0) e abre até a largura w em (u1, v1)."""
+        s = np.linspace(0, 1, 7)
+        mid = [u0 + (u1 - u0) * t + bend * np.sin(np.pi * t) for t in s]
+        l = [self.at(m - w / 2 * t ** .8, v0 + (v1 - v0) * t) for m, t in zip(mid, s)]
+        r = [self.at(m + w / 2 * t ** .8, v0 + (v1 - v0) * t) for m, t in zip(mid, s)]
+        return self.cv.poly(l + r[::-1])
+
+    def strip(self, u0, u1, v0=0, v1=2.1):
+        s = np.linspace(v0, v1, 9)
+        return self.cv.poly([self.at(u0, v) for v in s] + [self.at(u1, v) for v in s[::-1]])
+
+    def line(self, pts, w=.6):
+        return self.cv.line([self.at(*q) for q in pts], w)
+
+    def dot(self, u, v, r):
+        a = np.linspace(0, 2 * np.pi, 14)
+        return self.cv.poly(self.at(u, v) + r * np.stack([np.cos(a), np.sin(a)], -1))
+
+    def details(self, lit, extras=True):
+        """Sombras, dobras, costuras, bolso e botões. `lit`: lado que recebe a luz (perto) ou o que fica na sombra (longe)."""
+        d = []
+        if lit:
+            d += [(self.strip(-.1, .17), COAT_SH), (self.fold(.30, .75, .33, 2.1, .16), COAT_HI), (self.fold(.33, .95, .325, 2.1, .045), COAT_GLOSS)]
+        else:
+            d += [(self.strip(-.1, .26), COAT_SH), (self.fold(.62, .7, .60, 2.1, .15), COAT_HI)]
+        d += [(self.fold(.52, 1.02, .52, 2.1, .15), COAT_SH), (self.fold(.55, 1.2, .555, 2.1, .06), COAT_DEEP),
+              (self.fold(.12, 1.25, .20, 2.1, .07), COAT_DEEP), (self.fold(.74, 1.25, .76, 2.1, .10), COAT_HI if lit else COAT_SH),
+              (self.fold(.80, .98, .40, .74, .10, 0), COAT_SH), (self.fold(.86, .9, .55, .58, .08, 0), COAT_SH)]          # repuxado na cintura
+        d += [(self.line([(-.05, 1.88), (.5, 1.905), (1.05, 1.88)], .5), COAT_DEEP)]                                     # pesponto da barra
+        d += [(self.line([(.86, .8), (.86, 1.4), (.86, 2.1)], .5), COAT_SH), (self.line([(.945, .75), (.945, 1.4), (.945, 2.1)], .9), EDGE)]
+        if extras:
+            a, b, c, e = (.20, 1.13), (.60, 1.07), (.60, 1.21), (.20, 1.27)
+            d += [(self.cv.poly([self.at(*q) for q in (a, b, c, e)]), LAPEL), (self.line([a, b, c, e, a], .7), INK), (self.line([(.23, 1.165), (.57, 1.11)], .5), COAT_GLOSS if lit else COAT_HI)]
+            for v in (.94, 1.36):
+                d += [(self.dot(.77, v, 1.7), INK), (self.dot(.765, v - .003, .95), COAT_GLOSS)]
+        return d
+
+
+def collar(cv, neck, col, tip, lap, s, lit, tip0=None):
+    """Gola levantada e lapela recortada. s: -1 lado de perto (esquerda), 1 lado de longe. `tip0`: ponta em repouso (a gola não estica quando a aba abre)."""
+    o = lambda p, x, y: np.asarray(p, float) + (x * s, y)
+    tip0 = tip if tip0 is None else tip0
+    notch = o(tip0, -6.0, -4.6)
+    lapel = [o(neck, -1, 3), notch, o(tip, 1.4, -5.4), o(tip, .4, 0), lerp(o(tip, 0, 0), lap, .55) + (1.3 * s, 0), np.asarray(lap, float)]
+    cv.shape(cv.poly(lapel), LAPEL if lit else COAT, details=[
+        (cv.poly([o(neck, -1, 3), lerp(o(neck, -1, 3), notch, .55), lerp(notch, lap, .55), np.asarray(lap, float)]), COAT if lit else COAT_SH),
+        (cv.line([o(tip, .1, -4.2), o(tip, -1.0, 0), lerp(o(tip, -1.6, 0), lap, .55), lerp(o(tip, -1.6, 0), lap, .9)], .5), EDGE if lit else COAT_GLOSS)])
+    top = [o(neck, -.5, 4), o(neck, 0, -5.5), o(col, .5, -4.5), o(col, 4.0, 1.5), o(tip0, -.6, -7.0), notch]
+    cv.shape(cv.poly(top), LAPEL if lit else COAT, details=[
+        (cv.poly([o(neck, -1, 5), o(neck, -1, -6), o(neck, 2.6, -6), lerp(o(neck, 3.2, 0), notch, .8)]), COAT_SH),
+        (cv.line([o(col, 2.8, 1.2), o(tip0, -1.6, -8.0)], .5), EDGE if lit else COAT_GLOSS)])
+
+
 def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip=None, r0=8.0, wrist_gap=5.5, elbow=None, re=7.0):
     """Manga com punho. `hand` = centro da mão. Devolve o ângulo do antebraço."""
     sh, hand = np.asarray(sh, float), np.asarray(hand, float)
@@ -74,21 +145,43 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
     cut = ((GX[..., 0] + .0 - cv.xy(wr_p + u * 1.2)[0]) * u[0] + (GY[..., 0] - cv.xy(wr_p + u * 1.2)[1]) * u[1]) < 0
     near_wrist = np.hypot(GX[..., 0] - cv.xy(wr_p)[0], GY[..., 0] - cv.xy(wr_p)[1]) < (wr + 3) * cv.k
     m = m & (cut | ~near_wrist)
-    light = cv.limb([p + np.array([-1.8, -1.6]) for p in pts[:4]], [3.6, 3.2, 2.6, 1.6])
-    c0 = wr_p - u * 5.5
-    cuff = cv.line([c0 + n * 10, c0 - n * 10], 1)
-    fold = cv.line([el + u * 1 + n * 5 * side, el + u * 3 - n * 1 * side], 1)
-    cv.shape(m, base, clip=clip, details=[(light, hi), (fold, COAT_SH), (cuff, INK)])
+    big = wr / 5.6
+    lit = np.array([-.62, -.78])          # de onde vem a luz
+    up = n if n @ lit > 0 else -n
+    core = cv.limb([q + lit * r * .42 for q, r in zip(pts, rad)], [r * .86 for r in rad])      # o que sobra fora é a sombra
+    light = cv.limb([q + lit * r * .40 for q, r in zip(pts[:4], rad)], [r * f for r, f in zip(rad, (.46, .42, .34, .20))])
+    gloss = cv.limb([q + lit * r * .55 for q, r in zip(pts[1:4], rad[1:])], [r * f for r, f in zip(rad[1:], (.07, .15, .05))])
+    a1 = (el - sh) / (np.hypot(*(el - sh)) + 1e-9)
+    inner = -(a1 - u) if np.hypot(*(a1 - u)) > .25 else -up      # lado de dentro da dobra
+    inner = -inner / (np.hypot(*inner) + 1e-9)
+    creases, soft = [], float(np.clip((10 - re) / 2, 0, 1))      # na manga ampliada do fim o braço já não está dobrado
+    for k, (v, s) in enumerate(((-a1 * .55 + inner * .1, 1.0), (up * .35, .85), (u * .6 + inner * .1, .9))):
+        if soft < .05:
+            break
+        o = el - inner * re * .95 + v * re * .5
+        e = lerp(o, el + v * re * 1.25 * s + inner * re * .15, soft)
+        creases.append(cv.poly([o + (-.7, -.7), o + (.7, .7), e]))
+    c0, c1 = wr_p - u * 5.0 * big, wr_p - u * 4.0 * big
+    band = cv.poly([c0 + n * 14 * big, c0 - n * 14 * big, wr_p + u * 6 - n * 14 * big, wr_p + u * 6 + n * 14 * big]) & near_cuff(cv, wr_p, wr)
+    cuff = cv.line([c0 + n * 12 * big, c0 - n * 12 * big], .9)
+    stitch = cv.line([c1 + n * 12 * big, c1 - n * 12 * big], .5)
+    dark, mid = (COAT_DEEP, COAT_SH) if base == COAT else (COAT_DEEP, COAT_DEEP)
+    det = [(~core, mid), (light, hi), (gloss, COAT_GLOSS if base == COAT else hi)] + [(q, dark) for q in creases] + [(band, base), (band & ~core, mid), (band & light, hi), (stitch, hi), (cuff, INK)]
+    cv.shape(m, base, clip=clip, details=det)
+    # boca da manga: elipse escura de onde a mão sai
+    ang = np.linspace(0, 2 * np.pi, 20)
+    mouth = cv.poly(wr_p + u * .4 + n * (wr - .4) * np.cos(ang)[:, None] + u * wr * .30 * np.sin(ang)[:, None])
+    cv.paint(mouth & m, LINING, clip)
     return np.arctan2(u[1], u[0]), el, wr_p
 
 
 def mitt(cv, at, ang, side=1.0):
     """Mão de trás, relaxada: palma, polegar e a divisão dos dedos. `side`: lado do polegar (1 = à frente, -1 = junto ao corpo, já de frente)."""
-    f = lambda q: rot(np.array(q, float) * (side if abs(side) > .05 else .05, 1), ang) + np.asarray(at, float)
+    f = lambda q, s=1.0: rot(np.array(q, float) * (s, 1), ang) + np.asarray(at, float)
     palm = cv.poly(f(smooth([(-3.8, -5), (3.6, -5), (4.8, 0), (4.3, 5), (2.4, 8.6), (-1.4, 8.8), (-4.0, 5.5), (-4.8, 0)])))
     shade = cv.poly(f([(-6, -6), (-2.6, -6), (-2.4, 2), (-1.2, 10), (-6, 10)]))
     cv.shape(palm, SKIN, ink=SKIN_INK, details=[(shade, SKIN_SH), (cv.line(f([(.9, 4.6), (.7, 8.8)]), .7), SKIN_INK), (cv.line(f([(-1.6, 5.0), (-1.7, 8.6)]), .7), SKIN_INK)])
-    cv.shape(cv.poly(f(smooth([(2.2, -4), (5.0, -1.5), (6.0, 2.2), (4.6, 4.2), (3.0, 1.6)]))), SKIN, ink=SKIN_INK)
+    cv.shape(cv.poly(f(smooth([(2.2, -4), (5.0, -1.5), (6.0, 2.2), (4.6, 4.2), (3.0, 1.6)]), side if abs(side) > .05 else .05)), SKIN, ink=SKIN_INK)
 
 
 def draw(p):
@@ -111,6 +204,7 @@ def draw(p):
     for i, k in enumerate(('hem_no', 'hem_ni', 'hem_fi', 'hem_fo')):
         G[k] = G[k] + hem[i]
     op = p.get('open', 0.0)
+    tip0 = G['tip_f'].copy()
     if op > 0:  # aba do casaco aberta pela mão de trás
         fl = p['flap']
         G['lap_f'] = lerp(G['lap_f'], np.array(fl) + (-3, 5), op)
@@ -139,16 +233,18 @@ def draw(p):
     cv.shape(cv.poly(lin), LINING)
     far_poly = [G['neck_f'], G['col_f'], G['out_f'], G['arm_f'], G['hem_fo'], (G['hem_fo'] + G['hem_fi']) / 2 + (0, 2), G['hem_fi'], G['wai_f'], G['lap_f'], (G['neck_f'] + G['lap_f']) / 2 + (0, -1)]
 
+    far_cloth = Panel(cv, (G['out_f'], G['lap_f'] * (1, 0) + G['out_f'] * (0, 1)), (G['arm_f'] * (1, 0) + G['wai_f'] * (0, 1), G['wai_f']), (G['hem_fo'], G['hem_fi']))
+    near_cloth = Panel(cv, (G['out_n'], G['lap_n'] * (1, 0) + G['out_n'] * (0, 1)), (G['arm_n'] * (1, 0) + G['wai_n'] * (0, 1) + (-1.5, 0), G['wai_n']), (G['hem_no'], G['hem_ni']))
+
     def far_panel(skirt_only=False, top_only=False):
         m = cv.poly(far_poly)
         clip = GY[..., 0] < cv.xy((0, -60 + bob))[1] if top_only else None
-        edge = cv.line([G['lap_f'] + (1.3, 0), G['wai_f'] + (1.3, 0), G['hem_fi'] + (1.0, -2)], 1)
-        shade = cv.poly([G['arm_f'] + (-3, 0), G['arm_f'] + (3, 0), G['hem_fo'] + (3, 3), G['hem_fo'] + (-4, 3)])
-        cv.shape(m, COAT, clip=clip, details=[(shade, COAT_SH), (edge, EDGE)])
+        cv.shape(m, COAT, clip=clip, details=far_cloth.details(False, extras=op <= 0 and tau > .5))
         if skirt_only:
             return
-        lap = [G['neck_f'] + (0, 1), G['col_f'] + (1, 0), G['tip_f'] + (0, -5), G['tip_f'] + (-5, -2), G['tip_f'] + (0, 1), G['lap_f']]
-        cv.shape(cv.poly(lap), COAT_HI)
+        cast = cv.poly([G['neck_f'], G['tip_f'] + (3, -4), G['tip_f'] + (1.5, 2.5), G['lap_f'] + (1.5, 3), G['lap_f']])
+        cv.paint(cast & m & binary_erosion(m, DISK), COAT_DEEP, clip)
+        collar(cv, G['neck_f'], G['col_f'], G['tip_f'], G['lap_f'], 1, False, tip0)
 
     walkish = p.get('stride', 0.0) > .02 and tau < .5
     if op <= 0:
@@ -164,12 +260,11 @@ def draw(p):
 
     # frente do casaco, lado de perto
     near_poly = [G['neck_n'], G['col_n'], G['out_n'], G['arm_n'], (G['arm_n'] + G['hem_no']) / 2 + (-1, 0), G['hem_no'], (G['hem_no'] * .45 + G['hem_ni'] * .55) + (0, 3), G['hem_ni'], (G['wai_n'] + G['hem_ni']) / 2 + (1, 0), G['wai_n'], G['lap_n'], (G['neck_n'] + G['lap_n']) / 2 + (0, -1)]
-    fold = cv.line([G['wai_n'] + (-7, 6), (G['hem_no'] + G['hem_ni']) / 2 + (1, -6)], 1)
-    shade = cv.poly([G['arm_n'] + (-4, 0), G['arm_n'] + (4, 0), G['hem_no'] * .72 + G['hem_ni'] * .28 + (0, 4), G['hem_no'] + (-5, 4)])
-    edge = cv.line([G['lap_n'] + (-1.3, 0), G['wai_n'] + (-1.3, 0), (G['wai_n'] + G['hem_ni']) / 2 + (-.3, 0), G['hem_ni'] + (-1.2, -2)], 1)
-    cv.shape(cv.poly(near_poly), COAT, details=[(shade, COAT_SH), (fold, COAT_SH), (edge, EDGE)])
-    lap = [G['neck_n'] + (0, 1), G['col_n'] + (-1, 0), G['tip_n'] + (0, -5), G['tip_n'] + (6, -2), G['tip_n'] + (1, 1), G['lap_n']]
-    cv.shape(cv.poly(lap), COAT_HI)
+    m = cv.poly(near_poly)
+    cv.shape(m, COAT, details=near_cloth.details(True))
+    cast = cv.poly([G['neck_n'], G['tip_n'] + (-3, -4), G['tip_n'] + (-1.5, 2.5), G['lap_n'] + (-1.5, 3), G['lap_n']])
+    cv.paint(cast & binary_erosion(m, DISK), COAT_DEEP)
+    collar(cv, G['neck_n'], G['col_n'], G['tip_n'], G['lap_n'], -1, True)
 
     big = p.get('pill', 0.0)      # escala da mão com a pílula (0 = sem pílula)
     gun = p.get('gun', 0)
