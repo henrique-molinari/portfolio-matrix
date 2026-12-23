@@ -244,9 +244,9 @@ def draw(p):
         h = np.clip((-56 - q[..., 1]) / 50, 0, 1.3)
         return np.stack([q[..., 0] + lean * h, q[..., 1] + bob], -1)
     G = {k: body(v) for k, v in g.items()}
-    for k in ('sh_n', 'out_n', 'col_n'):
+    for k in ('sh_n', 'out_n'):       # a gola não gira com os ombros: fica presa ao pescoço
         G[k] = G[k] + (tw, 0)
-    for k in ('sh_f', 'out_f', 'col_f'):
+    for k in ('sh_f', 'out_f'):
         G[k] = G[k] - (tw * .6, 0)
     hem = p.get('hem', np.zeros((4, 2)))
     for i, k in enumerate(('hem_no', 'hem_ni', 'hem_fi', 'hem_fo')):
@@ -343,8 +343,9 @@ def draw(p):
     far_panel(top_only=op <= 0 and not (inside and gun))
     # pescoço e cabeça
     ho = np.asarray(p.get('head', (0, 0)), float) + (lean, bob)
+    ho = cv.snap(np.array([0., -101.]) + ho) - (0, -101)      # cabeça e pescoço andam juntos, no mesmo pixel
     nk = lerp(1, 0, tau)
-    cv.shape(cv.poly([(ho[0] + nk - 9, -112 + bob), (ho[0] + nk + 9, -112 + bob), (nk + lean + 9, -101 + bob), (nk + lean + 1, -98 + bob), (nk + lean - 8, -101 + bob)]), SKIN_SH, ink=SKIN_INK)
+    cv.shape(cv.poly([(ho[0] + nk - 9, -112 + ho[1]), (ho[0] + nk + 9, -112 + ho[1]), (ho[0] + nk + 9, -101 + ho[1]), (ho[0] + nk + 1, -98 + ho[1]), (ho[0] + nk - 8, -101 + ho[1])]), SKIN_SH, ink=SKIN_INK)
     hm, lens, box = head(cv, ho, tau, p.get('head_rot', 0.0))
     gl = p.get('glint', -1)
     if gl >= 0:  # brilho correndo pela lente

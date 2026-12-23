@@ -168,6 +168,7 @@ def simulate():
         bob += 1.6 * np.sin(np.pi * np.clip((t - B1 - .35) / .45, 0, 1))
         bob = round(bob * Z) / Z
         lean = 2.2 * sp - 1.8 * np.sin(np.pi * np.clip((t - B1 - .2) / .5, 0, 1))
+        lean = round(lean * Z) / Z
         sw = np.cos(2 * np.pi * (g + .02)) * sp    # >0: braço de perto à frente
         tw = 2.0 * sw * (1 - tau)
 
@@ -193,8 +194,8 @@ def simulate():
                     hem=np.stack([hx, -.10 * np.abs(hx) + np.array([0, .1, .1, 0]) * hx], -1), open=float(opened(t)), flap=hand_f(t) + off,
                     far_front=int(G - .02 < t < G + 1.18), gun=int(t < PILL_OUT), gap=float(lerp(5.5, 9, ease(t, G + .4, PILL_OUT - .02))) if t < PILL_OUT else None, gun_rot=gun_rot(t) + .04 * np.sin(4 * np.pi * g) * sp,
                     inside=int(G + .42 < t < G + 1.14), pill=big, pill_rot=float(track((0, .25), (S - .1, .12), (S + .24, .5), (S + .58, 0), (99, 0))(t)),
-                    head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1))),
-                    head_rot=float(.02 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .008 * sw),
+                    head=(0.0, 0.0),       # presa ao tronco: em pixel art, balanço próprio vira pescoço esticando
+                    head_rot=0.0,
                     zoom=float(zz), pan=(float(np.round(PANX * zp)), float(np.round(PANY * zp))), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
                     elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
         pose['front'] = (float(ease(t, S + .02, S + .30)), float(zp))
