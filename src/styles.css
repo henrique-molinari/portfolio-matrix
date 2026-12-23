@@ -166,7 +166,8 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .portrait::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; background: conic-gradient(from 0deg, var(--green), transparent 40%, var(--green-dim), transparent 80%, var(--green)); filter: blur(14px); opacity: .55; z-index: -1 }
 .portrait img { display: block; width: clamp(210px, 32vw, 340px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 2px solid var(--green); box-shadow: 0 0 28px var(--glow); background: #010603 }
 @media (max-width: 720px) { .hero { grid-template-columns: 1fr; gap: 1.5rem } .portrait { order: -1; justify-self: start } }
-.contacts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem }
+.contacts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+@media (max-width: 720px) { .contacts { grid-template-columns: minmax(0, 1fr) } }
 .contact { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border: 1px solid var(--green-dim); border-radius: 12px; text-decoration: none; color: var(--fg); background: rgba(0,255,65,.04); transition: transform .2s, border-color .2s, box-shadow .2s }
 .contact:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 24px var(--glow); color: #fff }
 .contact .ico { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: #000; border: 1px solid var(--green); color: var(--green); flex: none }

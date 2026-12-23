@@ -7,7 +7,7 @@ import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
-import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon } from './Icons'
+import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon, WhatsappIcon } from './Icons'
 import { Button } from './Button'
 import { DetailCard } from './Detail'
 import { CompanyLogo, period } from './CompanyLogo'
@@ -160,9 +160,10 @@ export function Sections() {
         <Panel id="contato" title="contato">
           <p className="muted">Vamos conversar? Estes são os canais públicos.</p>
           <ul className="contacts">
+            {p.links.whatsapp && <li><a className="contact" href={p.links.whatsapp} {...ext}><span className="ico"><WhatsappIcon /></span><span><strong>WhatsApp</strong><small>Enviar mensagem</small></span></a></li>}
+            {p.links.email && <li><a className="contact" href={`mailto:${p.links.email}`}><span className="ico"><MailIcon /></span><span><strong>E-mail</strong><small>{p.links.email}</small></span></a></li>}
             {p.links.github && <li><a className="contact" href={p.links.github} {...ext}><span className="ico"><GithubIcon /></span><span><strong>GitHub</strong><small>{shortUrl(p.links.github)}</small></span></a></li>}
             {p.links.linkedin && <li><a className="contact" href={p.links.linkedin} {...ext}><span className="ico"><LinkedinIcon /></span><span><strong>LinkedIn</strong><small>{shortUrl(p.links.linkedin)}</small></span></a></li>}
-            {p.links.email && <li><a className="contact" href={`mailto:${p.links.email}`}><span className="ico"><MailIcon /></span><span><strong>E-mail</strong><small>{p.links.email}</small></span></a></li>}
           </ul>
         </Panel>
       )}

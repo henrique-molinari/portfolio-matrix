@@ -8,7 +8,7 @@ import snapshotRaw from './github.snapshot.json'
 import detailsRaw from './project-details.json'
 import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo, type SkillGroup } from '../lib/projects'
 
-interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; fotoMatrix: string; links: { github: string; linkedin: string; email: string; site: string } }
+interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; fotoMatrix: string; links: { github: string; linkedin: string; email: string; whatsapp: string; site: string } }
 interface Experience { cargo: string; empresa: string; logo?: string; inicio?: string; fim?: string; periodo?: string; local?: string; resumo?: string; descricao?: string }
 interface Achievement { titulo: string; descricao?: string; data?: string; link?: string; tecnologias?: string[] }
 interface Topic { titulo: string; texto: string; itens: string[] }
@@ -45,7 +45,7 @@ export function loadContent(raw: RawContent): Content {
   const p = raw.profile ?? {}
   const profile: Profile = {
     nome: str(p.nome), headline: str(p.headline), sobre: str(p.sobre), localizacao: str(p.localizacao), foto: str(p.foto), fotoMatrix: str(p.fotoMatrix),
-    links: { github: safeHttp(p.links?.github), linkedin: safeHttp(p.links?.linkedin), email: str(p.links?.email), site: safeHttp(p.links?.site) },
+    links: { github: safeHttp(p.links?.github), linkedin: safeHttp(p.links?.linkedin), email: str(p.links?.email), whatsapp: safeHttp(p.links?.whatsapp), site: safeHttp(p.links?.site) },
   }
   const o: Overrides = { somente: raw.overrides?.somente ?? [], destaques: raw.overrides?.destaques ?? [], ocultar: raw.overrides?.ocultar ?? [], ajustes: raw.overrides?.ajustes ?? {} }
   const details: Record<string, ProjectDetail> = {}

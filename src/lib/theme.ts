@@ -7,7 +7,7 @@ export const MATRIX_KEY = 'pm_matrix'
 
 export const isScheme = (v: unknown): v is Scheme => v === 'light' || v === 'dark'
 
-/** Escolha salva do visitante; sem escolha, o site abre no modo escuro. */
+/** Escolha feita nesta aba; toda visita nova abre no modo escuro. */
 export function initialScheme(stored: string | null): Scheme {
   return isScheme(stored) ? stored : 'dark'
 }
@@ -20,9 +20,10 @@ export const THEME_COLOR: Record<Look, string> = { light: '#f4f8ee', dark: '#091
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* sem storage: vale só nesta visita */ } }
 
-export const loadScheme = (): Scheme => initialScheme(read(SCHEME_KEY))
+const readTab = (k: string) => { try { return sessionStorage.getItem(k) } catch { return null } }
+export const loadScheme = (): Scheme => initialScheme(readTab(SCHEME_KEY))
 export const loadMatrix = (): boolean => read(MATRIX_KEY) === '1'
-export const saveScheme = (s: Scheme) => write(SCHEME_KEY, s)
+export const saveScheme = (s: Scheme) => { try { sessionStorage.setItem(SCHEME_KEY, s) } catch { /* sem storage: vale só até recarregar */ } }
 export const saveMatrix = (on: boolean) => write(MATRIX_KEY, on ? '1' : null)
 
 /** Aplica o visual no <html> (atributo que o CSS usa) e na cor da barra do navegador. */

@@ -1,3 +1,4 @@
+import { siWhatsapp } from 'simple-icons'
 /** Ícones simples em SVG (traço/forma própria); decorativos, por isso aria-hidden. */
 const base = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false } as const
 
@@ -6,6 +7,9 @@ export const GithubIcon = () => (
 )
 export const LinkedinIcon = () => (
   <svg {...base} fill="currentColor" stroke="none"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11.5H3V9.75Zm6.5 0h3.83v1.57h.06c.53-.95 1.84-1.95 3.78-1.95 4.04 0 4.78 2.55 4.78 5.88v6H18v-5.32c0-1.27-.02-2.9-1.84-2.9-1.84 0-2.12 1.38-2.12 2.81v5.41H9.5V9.75Z" /></svg>
+)
+export const WhatsappIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={siWhatsapp.path} /></svg>
 )
 export const MailIcon = () => (
   <svg {...base}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>

@@ -46,9 +46,9 @@ export const SKILLS: FieldDef[] = [
 export function ProfileTab({ docs, save }: TabProps) {
   const p = (docs.profile ?? {}) as Rec
   const l = (p.links ?? {}) as Rec
-  const [v, setV] = useState({ nome: s(p.nome), headline: s(p.headline), localizacao: s(p.localizacao), foto: s(p.foto), fotoMatrix: s(p.fotoMatrix), sobre: s(p.sobre), github: s(l.github), linkedin: s(l.linkedin), email: s(l.email), site: s(l.site) })
+  const [v, setV] = useState({ nome: s(p.nome), headline: s(p.headline), localizacao: s(p.localizacao), foto: s(p.foto), fotoMatrix: s(p.fotoMatrix), sobre: s(p.sobre), github: s(l.github), linkedin: s(l.linkedin), email: s(l.email), whatsapp: s(l.whatsapp), site: s(l.site) })
   const up = (k: keyof typeof v) => (x: string) => setV((o) => ({ ...o, [k]: x }))
-  const build = () => ({ nome: v.nome, headline: v.headline, localizacao: v.localizacao, foto: v.foto, fotoMatrix: v.fotoMatrix, sobre: v.sobre, links: { github: v.github, linkedin: v.linkedin, email: v.email, site: v.site } })
+  const build = () => ({ nome: v.nome, headline: v.headline, localizacao: v.localizacao, foto: v.foto, fotoMatrix: v.fotoMatrix, sobre: v.sobre, links: { github: v.github, linkedin: v.linkedin, email: v.email, whatsapp: v.whatsapp, site: v.site } })
   return (
     <Card title="Perfil e texto “sobre”">
       <TextField label="Nome" value={v.nome} onChange={up('nome')} />
@@ -60,6 +60,7 @@ export function ProfileTab({ docs, save }: TabProps) {
       <TextField label="GitHub" type="url" value={v.github} onChange={up('github')} />
       <TextField label="LinkedIn" type="url" value={v.linkedin} onChange={up('linkedin')} />
       <TextField label="E-mail público (opcional)" value={v.email} onChange={up('email')} />
+      <TextField label="WhatsApp (link https://wa.me/…)" value={v.whatsapp} onChange={up('whatsapp')} />
       <TextField label="Endereço do site" type="url" value={v.site} onChange={up('site')} />
       <SaveBar onSave={() => save({ profile: build() })} />
     </Card>

@@ -22,7 +22,7 @@ const SCHEMAS = {
     const p = obj(v), l = obj(p.links)
     return {
       nome: str(p.nome, 120), headline: str(p.headline, 200), sobre: str(p.sobre, 12000), localizacao: str(p.localizacao, 120), foto: image(p.foto), fotoMatrix: image(p.fotoMatrix),
-      links: { github: httpUrl(l.github), linkedin: httpUrl(l.linkedin), email: email(l.email), site: httpUrl(l.site) },
+      links: { github: httpUrl(l.github), linkedin: httpUrl(l.linkedin), email: email(l.email), whatsapp: httpUrl(l.whatsapp), site: httpUrl(l.site) },
     }
   },
   experience: (v) => list(v, 50, (x) => { x = obj(x); const cargo = str(x.cargo), empresa = str(x.empresa); return cargo && empresa ? keep({ cargo, empresa, logo: image(x.logo), periodo: str(x.periodo), inicio: str(x.inicio, 40), fim: str(x.fim, 40), local: str(x.local), resumo: str(x.resumo, 400), descricao: str(x.descricao, TEXT) }) : null }),

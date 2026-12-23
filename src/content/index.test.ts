@@ -40,8 +40,9 @@ describe('loadContent', () => {
     expect(loadContent({ snapshot: { repos: [r] }, details: d, overrides: o }).projects[0].imagem).toBe('meu.png')
   })
   it('links com esquema perigoso são descartados', () => {
-    const c = loadContent({ profile: { links: { github: 'javascript:alert(1)', linkedin: 'https://l.com', email: '', site: '' } }, achievements: [{ titulo: 'a', link: 'data:text/html,x' }], talks: [{ titulo: 't', link: 'https://ok.com' }] })
+    const c = loadContent({ profile: { links: { github: 'javascript:alert(1)', linkedin: 'https://l.com', email: '', whatsapp: 'javascript:1', site: '' } }, achievements: [{ titulo: 'a', link: 'data:text/html,x' }], talks: [{ titulo: 't', link: 'https://ok.com' }] })
     expect(c.profile.links.github).toBe('')
+    expect(c.profile.links.whatsapp).toBe('')
     expect(c.profile.links.linkedin).toBe('https://l.com')
     expect(c.achievements[0].link).toBeUndefined()
     expect(c.talks[0].link).toBe('https://ok.com')

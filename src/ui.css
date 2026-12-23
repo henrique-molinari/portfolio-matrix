@@ -45,7 +45,7 @@ html { -webkit-tap-highlight-color: transparent }
 
 /* claro/escuro: o visual novo é recortado num círculo que cresce a partir do botão (--bx, --by, --br) */
 html.bubbling::view-transition-old(root) { animation: none; mix-blend-mode: normal }
-html.bubbling::view-transition-new(root) { mix-blend-mode: normal; animation: bubble .7s cubic-bezier(.45, 0, .2, 1) both }
+html.bubbling::view-transition-new(root) { mix-blend-mode: normal; animation: bubble .6s cubic-bezier(.4, 0, .8, .8) both }
 @keyframes bubble { from { clip-path: circle(0 at var(--bx) var(--by)) } to { clip-path: circle(var(--br) at var(--bx) var(--by)) } }
 
 /* pílula azul: acordar. Duas pálpebras fecham e abrem uma vez (o visual troca com elas fechadas) */

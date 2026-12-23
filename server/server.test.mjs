@@ -44,7 +44,7 @@ describe('schema', () => {
   it('perfil: limpa, corta e descarta link perigoso', () => {
     const p = sanitizeDoc('profile', { nome: '  Ana  ', sobre: 'x'.repeat(20000), links: { github: 'javascript:1', email: 'nao-e-email', site: 'https://a.com' }, extra: 'x' })
     expect(p.nome).toBe('Ana'); expect(p.sobre).toHaveLength(12000)
-    expect(p.links).toEqual({ github: '', linkedin: '', email: '', site: 'https://a.com/' })
+    expect(p.links).toEqual({ github: '', linkedin: '', email: '', whatsapp: '', site: 'https://a.com/' })
     expect(p.extra).toBeUndefined()
   })
   it('listas descartam itens incompletos e vazios', () => {

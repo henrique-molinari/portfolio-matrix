@@ -2,12 +2,12 @@
 // Arquivo separado porque a política de segurança do servidor não aceita script inline.
 (function () {
   try {
-    var s = localStorage.getItem('pm_scheme');
+    var s = sessionStorage.getItem('pm_scheme'); // claro só vale nesta aba
     if (s !== 'light' && s !== 'dark') s = 'dark'; // padrão: escuro
     var t = localStorage.getItem('pm_matrix') === '1' ? 'matrix' : s;
     document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]').setAttribute('content', { light: '#f4f8ee', dark: '#09120c', matrix: '#000000' }[t]);
-  } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  } catch (e) { document.documentElement.dataset.theme = 'dark'; }
 })();
 
 // Vigia de carregamento: se em 10 s o site não iniciou (rede ruim, arquivo ausente), troca a tela
