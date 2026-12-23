@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { at, BUBBLE, cameraAt, framesFor, layoutFor, lengthOf, PX, type Layout, type Script } from './pill'
+import { BUBBLE, cameraAt, framesFor, layoutFor, PX, type Layout, type Script } from './pill'
 import { publicUrl } from '../sections/shared'
 
 const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.'
@@ -28,7 +28,7 @@ function drawGround(c: CanvasRenderingContext2D, w: number, y: number, cam: numb
 }
 
 /**
- * Cena do rodapé: sai de um portal, guarda a arma, caminha, tira a pílula vermelha do casaco e a oferece.
+ * Cena do rodapé: sai de um portal já andando, guarda a arma, tira a pílula vermelha do casaco e a oferece no meio do palco.
  * No fim aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix).
  * O espaço do palco e do balão é reservado desde o início: nada na página se move. Pausa com a aba escondida ou fora da
  * tela; tem "pular" e "rever"; com "reduzir movimento" mostra direto o último quadro.
@@ -41,7 +41,6 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   const [layout, setLayout] = useState<Layout | null>(null)
   const [ended, setEnded] = useState(false)
   const frame = useRef(0)       // quadro atual da apresentação
-  const loops = useRef<number | undefined>(undefined) // fixado quando a cena começa
   const visible = useRef(false)
   const done = !!assets && (ended || reduced)
 
@@ -62,7 +61,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   useLayoutEffect(() => {
     const el = stage.current
     if (!el || !assets) return
-    const measure = () => setLayout(layoutFor(assets.script, el.clientWidth, loops.current))
+    const measure = () => setLayout(layoutFor(assets.script, el.clientWidth))
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(measure)
@@ -77,7 +76,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     if (cv.width !== layout.w || cv.height !== s.h) { cv.width = layout.w; cv.height = s.h }
     c.imageSmoothingEnabled = false
     c.clearRect(0, 0, cv.width, cv.height)
-    const { k, x } = at(s, layout.loops, i), cam = cameraAt(s, layout, x)
+    const k = Math.floor(i), x = s.seq[k][1], cam = cameraAt(s, layout, x)
     const put = (n: number, left: number) => { if (n >= 0) { const r = s.rects[n]; c.drawImage(sheet, r[0], r[1], r[2], r[3], left + r[4], r[5], r[2], r[3]) } }
     drawGround(c, layout.w, s.ground, cam, getComputedStyle(cv).color, 1 - Math.max(0, Math.min(1, (k - s.zoom[0]) / (s.zoom[1] - s.zoom[0]))))
     put(s.seq[k][2], layout.origin - cam - s.portalX)
@@ -87,7 +86,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   // reprodução: um quadro por atualização de tela a 60 Hz
   useEffect(() => {
     if (!assets || !layout) return
-    const end = lengthOf(assets.script, layout.loops) - 1
+    const end = assets.script.seq.length - 1
     if (done) { frame.current = end; paint(end); return }
     paint(frame.current)
     let raf = 0, last = 0
@@ -96,7 +95,6 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
       const dt = last ? now - last : 0
       last = now
       if (!visible.current || document.hidden) return
-      loops.current = layout.loops
       const before = Math.floor(frame.current)
       frame.current = Math.min(end, frame.current + framesFor(dt, assets.script.fps))
       if (Math.floor(frame.current) !== before) paint(frame.current)

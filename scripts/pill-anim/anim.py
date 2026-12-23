@@ -8,11 +8,10 @@ from PIL import Image
 from rig import *
 
 FPS = 60
-T = 0.9                 # duração de um ciclo de caminhada (dois passos)
-L = 76.0                # avanço por ciclo: 76 px de arte = 57 px nativos exatos (o pé não escorrega)
+T = 0.78                # duração de um ciclo de caminhada (dois passos)
+L = 80.0                # avanço por ciclo (px de arte)
 V = L / T
-SWING, HALF = .36, .45  # tempo do pé no ar; intervalo entre passos
-CYC = int(T * FPS)
+SWING, HALF = .32, .39  # tempo do pé no ar; intervalo entre passos
 
 
 def ease(t, a, b):
@@ -30,28 +29,23 @@ def track(*keys):
 
 
 # ---------------------------------------------------------------- roteiro (segundos)
-P_OPEN = .62
-A0, A1 = .50, 2.02      # sai do portal andando
-P_CLOSE = (2.0, 2.55)
-G = 2.10                # guarda a arma
-O = 3.72                # ajeita os óculos
-B0 = 4.55               # começa a caminhada
-STEADY = 2              # ciclos em regime antes do gesto da pílula (o último é o que se repete)
-R = B0 + .5 + STEADY * T        # começa a tirar a pílula
-B1 = R + 1.35                   # começa a parar
-S = B1 + .30                    # vira de frente
-C = S + .85                     # aproximação da câmera
-END = C + 1.62
-LOOP0 = int(round((B0 + .4 + (STEADY - 1) * T) * FPS))
+P_OPEN = .45
+A0 = .22                # sai do portal já andando
+P_CLOSE = (1.42, 1.88)
+G = 1.06                # sem parar de andar: a mão entra no casaco com a arma...
+PILL_OUT = G + .92      # ...e, lá dentro, troca pela pílula
+B1 = G + 1.46           # começa a parar
+S = B1 + .16            # vira de frente ainda no último passo
+C = S + .60             # aproximação da câmera
+END = C + 1.45
 
 _t = np.arange(0, END + 1.2, 1 / 960)
-_v = V * (np.where(_t < A1 - .1, 1 - ease(_t, A1 - .5, A1), 1 - ease(_t, A1 - .5, A1)) * (_t > A0) + ease(_t, B0, B0 + .4) * (1 - ease(_t, B1, B1 + .5)))
+_v = V * (_t > A0) * (1 - ease(_t, B1, B1 + .5))
 _x = np.cumsum(_v) / 960
 _x += -58 - _x[0]
 X = lambda t: np.interp(t, _t, _x)
 SP = lambda t: np.interp(t, _t, _v / V)
 
-REST_N, REST_F = -17.0, 10.0
 WALK_N, WALK_F = -9.0, 5.0
 FR_N, FR_F = -17.0, 17.0
 
@@ -62,7 +56,7 @@ def plan(t0, t_end, first, pos, rest):
     t, k = t0, first
     while t < t_end:
         land = t + SWING
-        mid = land + .27
+        mid = land + (T - SWING) / 2
         s = SP(mid)
         w = WALK_N if k == 'n' else WALK_F
         to = X(mid) + w * s + rest[k] * (1 - s)
@@ -75,9 +69,7 @@ def plan(t0, t_end, first, pos, rest):
 
 
 p0 = {'n': X(A0) + WALK_N - 14, 'f': X(A0) + WALK_F + 18}
-S1 = plan(A0, B0 - .2, 'n', p0, {'n': REST_N, 'f': REST_F})
-S2 = plan(B0 + .02, C, 'n', p0, {'n': FR_N, 'f': FR_F})
-STEPS = {k: S1[k] + S2[k] for k in 'nf'}
+STEPS = plan(A0, C, 'n', p0, {'n': FR_N, 'f': FR_F})
 
 
 def rolled(x, ang):
@@ -117,28 +109,21 @@ def foot(k, t):
 
 def gait(t):
     """Fase da passada: 0 no pouso do pé de trás (longe), .5 no do pé de perto."""
-    st = S1 if t < B0 else S2       # troca de referência só quando ele está parado
-    l, k = min((q[0][1], k) for k, q in st.items())
+    l, k = min((q[0][1], k) for k, q in STEPS.items())
     return ((t - l) / T + (0 if k == 'f' else .5)) % 1
 
 
 # ---------------------------------------------------------------- gestos (relativos ao corpo)
 AIM = (25, -80)
-hand_n = track((0, AIM), (G, AIM), (G + .32, (15, -76)), (G + .62, (18, -80)), (G + .92, (17, -71)), (G + 1.12, (16, -70)), (G + 1.42, (2, -68)), (G + 1.78, (-28, -53)), (R, (-28, -53)))
-gun_rot = track((0, -.02), (G, -.02), (G + .34, -.16), (G + .66, .95), (G + .95, 1.42), (9, 1.42))
-hand_f = track((G - .18, (27, -54)), (G + .14, (21, -83)), (G + .22, (21, -84)), (G + .56, (36, -86)), (G + .95, (36, -85)), (G + 1.22, (20, -83)), (G + 1.36, (20, -82)),
-               (O + .02, (31, -92)), (O + .28, (24, -123)), (O + .40, (22.5, -124)), (O + .62, (22.5, -125.5)), (O + .74, (25, -122)), (O + 1.12, (28, -54)))
-wg_f = lambda t: ease(t, G - .2, G) * (1 - ease(t, O + .72, O + 1.2))      # peso do gesto sobre o balanço da caminhada
-wg_n = lambda t: 1 - ease(t, G + 1.35, G + 1.8)
-opened = lambda t: ease(t, G + .2, G + .58) * (1 - ease(t, G + .93, G + 1.24))
-
-IN = (17, -78)
-pill_n = track((R, (-10, -62)), (R + .30, (13, -80)), (R + .42, IN), (R + .60, IN), (R + .88, (22, -88)), (R + 1.05, (24, -92)), (S - .02, (23, -91)), (S + .26, (-8, -70)), (S + .46, (-41, -70)), (S + .74, (-39, -92)), (C, (-39, -93)), (C + .85, (-28, -107)), (END + 2, (-28, -107)))
-elbow_n = track((S + .1, (-34, -82)), (S + .34, (-36, -79)), (S + .60, (-34, -71)), (C, (-33, -70)), (C + .6, (-35, -66)), (END + 2, (-35, -66)))
-wp = lambda t: ease(t, R - .05, R + .28)
-PILL_OUT = R + .52
-zoom = lambda t: np.exp(np.log(1.72) * ease(t, C - .06, C + .98))
-pill_s = track((0, .20), (R + .6, .20), (S, .22), (S + .5, .25), (C - .06, .25), (C + .4, .39), (C + .92, .56), (END + 2, .56))
+hand_n = track((0, AIM), (G, AIM), (G + .24, (13, -79)), (G + .46, (19, -82)), (G + .66, (19, -70)), (G + .82, (20, -69)), (G + .96, (20, -72)), (G + 1.14, (3, -83)), (G + 1.34, (25, -92)), (G + 1.46, (26, -92)),
+               (S, (25, -91)), (S + .20, (-8, -72)), (S + .36, (-40, -71)), (S + .58, (-39, -92)), (C, (-39, -93)), (C + .62, (-28, -108)), (C + .82, (-28, -107)), (END + 2, (-28, -107)))
+gun_rot = track((0, -.02), (G, -.02), (G + .24, -.18), (G + .48, .95), (G + .68, 1.42), (9, 1.42))
+hand_f = track((G - .14, (27, -54)), (G + .16, (21, -83)), (G + .22, (21, -84)), (G + .46, (36, -86)), (G + .62, (36, -85)), (G + .86, (22, -83)), (G + 1.02, (23, -82)), (G + 1.16, (26, -78)), (G + 1.50, (28, -54)))
+wg_f = lambda t: ease(t, G - .16, G + .10) * (1 - ease(t, G + 1.10, G + 1.52))      # peso do gesto sobre o balanço da caminhada
+opened = lambda t: ease(t, G + .19, G + .47) * (1 - ease(t, G + .62, G + .88))
+elbow_n = track((S + .06, (-34, -82)), (S + .28, (-36, -79)), (S + .48, (-34, -71)), (C, (-33, -70)), (C + .5, (-35, -66)), (END + 2, (-35, -66)))
+zoom = lambda t: np.exp(np.log(1.72) * ease(t, C - .10, C + .74))
+pill_s = track((0, .20), (G + 1, .20), (S, .22), (S + .4, .25), (C - .06, .25), (C + .32, .39), (C + .68, .575), (C + .88, .56), (END + 2, .56))
 
 GLOW = np.array([(214, 255, 170), (120, 240, 90), (62, 190, 60), (30, 120, 48)])
 
@@ -165,7 +150,6 @@ def simulate():
             t = max(0, i + (j + 1 - sub) / sub) / FPS
             sp = SP(t); x = X(t); g = gait(t)
             fn, ff = foot('n', t)[0] - x, foot('f', t)[0] - x
-            tau = ease(t, S, S + .55)
             rn, rf = WALK_N, WALK_F
             turn = np.sin(np.pi * np.clip((t - S) / .6, 0, 1))
             cn = (fn - rn) * sp; cf = (ff - rf) * sp
@@ -176,11 +160,11 @@ def simulate():
             hx += hvx * dt
         t = i / FPS
         sp, x, g = SP(t), X(t), gait(t)
-        tau = ease(t, S, S + .55)
+        tau = ease(t, S, S + .46)
         # sobe e desce: mais baixo logo após o pouso, mais alto na passagem
         bob = sp * (1.0 + 1.5 * np.cos(4 * np.pi * (g - .05))) + (1 - sp) * (.3 + .3 * np.sin(2 * np.pi * t / 2.4))
-        bob += 1.6 * np.sin(np.pi * np.clip((t - B1 - .35) / .45, 0, 1)) + 1.0 * np.sin(np.pi * np.clip((t - B0 + .18) / .36, 0, 1))
-        lean = 2.2 * sp - 1.6 * np.sin(np.pi * np.clip((t - A1 + .25) / .5, 0, 1)) - 1.8 * np.sin(np.pi * np.clip((t - B1 - .2) / .5, 0, 1))
+        bob += 1.6 * np.sin(np.pi * np.clip((t - B1 - .35) / .45, 0, 1))
+        lean = 2.2 * sp - 1.8 * np.sin(np.pi * np.clip((t - B1 - .2) / .5, 0, 1))
         sw = np.cos(2 * np.pi * (g + .02)) * sp    # >0: braço de perto à frente
         tw = 2.0 * sw * (1 - tau)
 
@@ -188,16 +172,14 @@ def simulate():
             a = np.radians(base + amp * fwd)
             r = 44.0 - 3.4 * max(0, fwd)
             return np.asarray(sh) + r * np.array([np.sin(a), np.cos(a)])
-        nb = hang((-20 + tw + lean * .8, -95 + bob), -11 + 8 * sp, 24, sw)
         fb = hang((lerp(19, 21, tau) - tw * .6 + lean * .8, -95 + bob), 11 - 5 * sp + 4 * tau, 24, -sw)
         off = np.array([lean * .8, bob])
         up = hand_n(t) + off + (0, .8 * np.sin(4 * np.pi * g) * sp)
-        hn = lerp(nb, up, wg_n(t))
-        hn = lerp(hn, pill_n(t) + off, wp(t))
+        hn = up
         hf = lerp(fb, hand_f(t) + off, wg_f(t))
         big = pill_s(t) if t >= PILL_OUT else 0.0
         fN, fF = foot('n', t), foot('f', t)
-        yawn = lerp(.55, -.55, ease(t, S + .02, S + .45)); yawf = lerp(1, .55, tau)
+        yawn = lerp(.55, -.55, ease(t, S + .02, S + .38)); yawf = lerp(1, .55, tau)
         zz = zoom(t)
         zp = (zz - 1) / .72
         rx = x * Z
@@ -206,15 +188,14 @@ def simulate():
         pose = dict(foot_n=(fN[0] - x, fN[1], fN[2], float(yawn)), foot_f=(fF[0] - x, fF[1], fF[2], float(yawf)), hand_n=hn, hand_f=hf, side_n=float(side_n),
                     side_f=float(lerp(lerp(-1, 1, min(1, sp + wg_f(t))), -1, tau)), bob=bob, lean=lean, twist=tw, tau=float(tau), stride=sp,
                     hem=np.stack([hx, -.10 * np.abs(hx) + np.array([0, .1, .1, 0]) * hx], -1), open=float(opened(t)), flap=hand_f(t) + off,
-                    far_front=int(G - .16 < t < O + 1.0), gun=int(t < G + 1.25), gun_rot=gun_rot(t) + .04 * np.sin(4 * np.pi * g) * sp,
-                    inside=int(G + .5 < t < G + 1.42 or R + .30 < t < R + .80), pill=big, pill_rot=float(track((0, .25), (R + 1, .12), (S + .3, .5), (S + .74, 0), (99, 0))(t)),
-                    head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .35) / 1.0, 0, 1))),
-                    head_rot=float(.055 * np.sin(np.pi * np.clip((t - G - .3) / 1.05, 0, 1)) - .05 * np.sin(np.pi * np.clip((t - O - .2) / .6, 0, 1)) + .015 * sw),
-                    zoom=float(zz), pan=(rx - root + 6 * zp, 72 * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .10, S + .34))),
-                    elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .3) * (1 - ease(t, G + 1.2, O + .15)))))
-        for a, d in ((O + .56, .42), (C + 1.0, .5)):
-            if a <= t <= a + d:
-                pose['glint'] = (t - a) / d
+                    far_front=int(G - .02 < t < G + 1.18), gun=int(t < PILL_OUT), gap=float(lerp(5.5, 9, ease(t, G + .4, PILL_OUT - .02))) if t < PILL_OUT else None, gun_rot=gun_rot(t) + .04 * np.sin(4 * np.pi * g) * sp,
+                    inside=int(G + .42 < t < G + 1.14), pill=big, pill_rot=float(track((0, .25), (S - .1, .12), (S + .24, .5), (S + .58, 0), (99, 0))(t)),
+                    head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1))),
+                    head_rot=float(.06 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .015 * sw),
+                    zoom=float(zz), pan=(rx - root + 6 * zp, 72 * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
+                    elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
+        if 0 <= t - (C + .84) <= .45:
+            pose['glint'] = (t - C - .84) / .45
         out.append((t, root, pose))
     return out
 
@@ -235,7 +216,7 @@ def portal(t):
     kx = k * (1 if t < P_CLOSE[0] else max(.12, k))
     u, v = (x + .5 - PCX) / (PRX * max(kx, .05)), (y + .5 - PCY) / (PRY * max(k, .05))
     r, th = np.hypot(u, v), np.arctan2(v, u)
-    edge = 1 + .028 * np.sin(5 * th + 5 * t) + .022 * np.sin(8 * th - 6 * t) + .012 * np.sin(13 * th + 8 * t)
+    edge = 1 + .020 * np.sin(5 * th + 5 * t) + .022 * np.sin(8 * th - 6 * t) + .012 * np.sin(13 * th + 8 * t)
     q = r / edge
     arm = 2 * th + 7.2 * np.log(q + .16) + 6.5 * t                      # dois braços de espiral
     s = 1.05 * np.sin(arm) + .38 * np.sin(2 * arm + 1.1 * np.sin(3 * th - 2 * t)) + .30 * np.sin(5 * th + 11 * q - 3 * t)
@@ -329,7 +310,7 @@ def scene(t, root, im, dx=40, bg=(13, 18, 32, 255), w=SW):
 
 if __name__ == '__main__':
     out = Path(sys.argv[2])
-    print('marcos', {k: round(v * FPS) for k, v in dict(G=G, O=O, B0=B0, R=R, B1=B1, S=S, C=C, END=END).items()}, 'LOOP0', LOOP0)
+    print('marcos', {k: round(v * FPS) for k, v in dict(G=G, PILL=PILL_OUT, B1=B1, S=S, C=C, END=END).items()}, 'percurso', X(END) * Z)
     if sys.argv[1] == 'sheet':  # folha de contato: início fim passo
         a, b, st = map(int, sys.argv[3:6])
         ps, ims = build(list(range(a, b, st)))
@@ -346,6 +327,6 @@ if __name__ == '__main__':
         k = 3
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW*k}x{SH*k}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', str(out)], stdin=subprocess.PIPE)
         for (t, root, _), im in zip(ps, ims):
-            ff.stdin.write(scene(t, root, im, dx=2).resize((SW * k, SH * k), 0).convert('RGB').tobytes())
+            ff.stdin.write(scene(t, root, im, dx=9).resize((SW * k, SH * k), 0).convert('RGB').tobytes())
         ff.stdin.close(); ff.wait()
         print('px nativos percorridos', ps[-1][1] - ps[0][1], 'quadros', len(ps))

@@ -3,11 +3,6 @@ from anim import *
 
 if __name__ == '__main__':
     ps, ims = build()
-    key = lambda p: np.concatenate([np.ravel(p[k]) for k in ('foot_n', 'foot_f', 'hand_n', 'hand_f', 'hem', 'head')] + [[p['bob'], p['lean']]])
-    d = np.abs(key(ps[LOOP0][2]) - key(ps[LOOP0 + CYC][2]))
-    print('laco: dif max %.2f px, avanco %d' % (d.max(), ps[LOOP0 + CYC][1] - ps[LOOP0][1]))
-    same = (ims[LOOP0] != ims[LOOP0 + CYC]).any(-1).sum()
-    print('laco: pixels diferentes', same)
     for h in ('hand_n', 'hand_f'):
         v = [np.hypot(*(np.array(ps[i + 1][2][h]) - np.array(ps[i][2][h]))) for i in range(len(ps) - 1)]
         print(h, 'maior passo', round(max(v), 2), 'no quadro', int(np.argmax(v)))

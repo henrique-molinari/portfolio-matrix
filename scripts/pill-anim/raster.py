@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import RBFInterpolator, CubicSpline
-from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, label
+from scipy.ndimage import distance_transform_edt, binary_dilation, binary_erosion, binary_fill_holes, label
 import parts
 
 ROOT = parts.ROOT
@@ -222,13 +222,28 @@ def head(cv, at, tau, rot=0.0):
         col, m = HEAD_F.sample(lx / FS + 91.5, (ly + 103) / FS + 116)
     else:
         L = WQ * (1 - tau) + WF * tau
-        src, pc = (_LQ, HEAD_Q) if tau < .5 else (_LF, HEAD_F)
-        f = RBFInterpolator(L, src, kernel='thin_plate_spline', smoothing=.5)
         box = (np.abs(lx) < 45) & (ly > -170) & (ly < -92)
-        sx, sy = np.full(lx.shape, -99.), np.full(lx.shape, -99.)
-        s = f(np.stack([lx[box], ly[box]], -1))
-        sx[box], sy[box] = s[:, 0], s[:, 1]
-        col, m = pc.sample(sx, sy)
+
+        def warp(src, pc):
+            f = RBFInterpolator(L, src, kernel='thin_plate_spline', smoothing=.5)
+            sx, sy = np.full(lx.shape, -99.), np.full(lx.shape, -99.)
+            s = f(np.stack([lx[box], ly[box]], -1))
+            sx[box], sy[box] = s[:, 0], s[:, 1]
+            return pc.sample(sx, sy)
+        w = np.clip((tau - .12) / .76, 0, 1)     # quanto da cabeça de frente já aparece
+        if w <= 0 or w >= 1:
+            col, m = warp(_LQ, HEAD_Q) if w <= 0 else warp(_LF, HEAD_F)
+        else:  # funde as duas (rostos já alinhados pelos marcos) e volta para a paleta chapada
+            (ca, ma), (cb, mb) = warp(_LQ, HEAD_Q), warp(_LF, HEAD_F)
+            sd = lambda q: distance_transform_edt(q) - distance_transform_edt(~q)
+            m = sd(ma) * (1 - w) + sd(mb) * w > 0
+            wa, wb = (1 - w) * ma, w * mb
+            tot = wa + wb
+            m &= tot > 0
+            mix = (ca[m] * wa[m][:, None] + cb[m] * wb[m][:, None]) / tot[m][:, None]
+            pal = np.unique(np.concatenate([ca[ma], cb[mb]]), axis=0).astype(float)
+            col = np.zeros_like(ca)
+            col[m] = pal[((mix[:, None] - pal[None]) ** 2).sum(-1).argmin(1)]
     lab, n = label(m)
     if n > 1:
         m = lab == np.bincount(lab[lab > 0]).argmax()

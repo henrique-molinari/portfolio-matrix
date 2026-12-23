@@ -168,7 +168,7 @@ def draw(p):
     def near_arm():
         hn = np.asarray(p['hand_n'], float)
         wr = 5.6 if not big else max(5.6, 5.6 * (big / .24) ** .95)
-        gap = 5.5 if not big else max(6.0, 45 * big)
+        gap = (p.get('gap') or 5.5) if not big else max(6.0, 45 * big)
         a, el, wp = draw_arm(cv, s_n, hn, p.get('side_n', 1), wr=wr, wrist_gap=gap, r0=8.4, re=7.0 + max(0, big - .26) * 13, elbow=p.get('elbow_n'), clip=ic)
         if big:
             place(cv, HAND, (42, 108), hn, big, p.get('pill_rot', 0.0), SKIN_INK, clip=ic)
