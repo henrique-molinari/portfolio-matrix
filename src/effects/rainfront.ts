@@ -20,6 +20,16 @@ export function frontAt(rows: number, t: number) {
 /** Escuridão do véu a `d` linhas atrás da frente (negativo = à frente): sobe e desce suave, cheia no meio da faixa. */
 export const veil = (d: number, band: number) => smooth((d + LEAD) / (band * .3 + LEAD)) * smooth((band - d) / (band * .35))
 
+export const REACH = 12      // quanto os fios podem passar à frente da chuva
+
+/** Fio de chuva dentro da faixa: cai mais rápido que o véu (`speed`, linhas/s a mais) e recomeça atrás ao sair pela frente. */
+export function streak(t: number, seed: number, speed: number, band: number) {
+  return band - ((seed * (band + REACH) + speed * t) % (band + REACH)) // distância atrás da frente
+}
+
+/** Visibilidade das letras a `d` linhas atrás da frente: nascem suaves no fundo da faixa e se dissolvem na ponta. */
+export const cover = (d: number, band: number) => smooth((d + REACH) / REACH) * smooth((band - d) / (band * .35))
+
 /** Recorte do site antigo: só o que está abaixo de `points` ([x, y] em px, o meio do véu, onde tudo está escuro). */
 export function oldClip(points: [number, number][], width: number, height: number) {
   const top = points.map(([x, y]) => `${x}px ${Math.round(Math.min(height, Math.max(0, y)))}px`)

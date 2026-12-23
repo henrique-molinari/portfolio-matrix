@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { DURATION, LEAD, bandFor, frontAt, oldClip, swell, veil } from './rainfront'
+import { DURATION, LEAD, bandFor, cover, frontAt, oldClip, streak, swell, veil } from './rainfront'
 import { pick, rainMetrics } from './glyphs'
 
 const EDGE = 4 // largura (px) de cada fatia do véu e passo do recorte
@@ -37,7 +37,11 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
 
     // o recorte usa um ponto a cada 4 fatias: a curva é a mesma e o polígono fica leve
     const ridge = waves.flatMap((wave, i): [number, number][] => (i % 4 === 0 || i === waves.length - 1 ? [[i * EDGE, wave]] : []))
-    const drops = Array.from({ length: cols }, () => ({ lag: Math.random() * 7, text: Array.from({ length: Math.ceil(rows) + 1 }, pick) }))
+    // três fios por coluna, cada um com velocidade, comprimento e profundidade próprios
+    const columns = Array.from({ length: cols }, () => ({
+      text: Array.from({ length: Math.ceil(rows) + 1 }, pick),
+      streaks: Array.from({ length: 3 }, (_, k) => ({ seed: (k + Math.random() * .8) / 3, speed: 12 + Math.random() * 34, len: 7 + Math.random() * 16, depth: .45 + Math.random() * .55 })),
+    }))
 
     let raf = 0, t0 = 0, half = false
     const frame = (now: number) => {
@@ -46,19 +50,21 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
       ctx.clearRect(0, 0, w, h)
       ctx.globalAlpha = 1
       ctx.drawImage(shade, 0, (front - band + low) * size, w, shade.height)
-      drops.forEach((drop, i) => {
-        const x = i * col, p = t / DURATION
-        // cada coluna fica um pouco atrás da onda e alcança a frente até o fim
-        const head = front + waves[Math.min(waves.length - 1, Math.round((x + col / 2) / EDGE))] - drop.lag * (1 - p)
-        const last = Math.min(drop.text.length - 1, Math.ceil(head)), first = Math.max(0, Math.floor(head - band * .9))
-        for (let row = first; row <= last; row++) {
-          const d = head - row // contínuo: o brilho acende e apaga aos poucos, sem saltar de linha
-          const alpha = d < 0 ? Math.max(0, 1 + d) : Math.pow(Math.max(0, 1 - d / (band * .9)), 1.6)
-          if (alpha < .02) continue
-          if (Math.random() < .012) drop.text[row] = pick()
-          ctx.globalAlpha = alpha
-          ctx.fillStyle = d < 1 ? '#d8ffe4' : d < 3 ? '#7dffa0' : '#00ff41'
-          ctx.fillText(drop.text[row], x, row * size)
+      columns.forEach(({ text, streaks }, i) => {
+        const x = i * col, edge = front + waves[Math.min(waves.length - 1, Math.round((x + col / 2) / EDGE))]
+        for (const { seed, speed, len, depth } of streaks) {
+          const d = streak(t, seed, speed, band), head = edge - d
+          const last = Math.min(text.length - 1, Math.ceil(head)), first = Math.max(0, Math.floor(head - len))
+          for (let row = first; row <= last; row++) {
+            const tail = head - row // contínuo: o brilho acende e apaga aos poucos, sem saltar de linha
+            const glow = tail < 0 ? Math.max(0, 1 + tail) : Math.max(0, 1 - tail / len)
+            const alpha = glow * depth * cover(edge - row, band)
+            if (alpha < .03) continue
+            if (Math.random() < .03) text[row] = pick()
+            ctx.globalAlpha = alpha
+            ctx.fillStyle = tail < 1 ? '#d8ffe4' : tail < 3 ? '#7dffa0' : '#00ff41'
+            ctx.fillText(text[row], x, row * size)
+          }
         }
       })
       root.style.setProperty('--curtain', oldClip(ridge.map(([x, wave]) => [x, (front + wave - band / 2) * size]), w, h))
