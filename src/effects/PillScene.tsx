@@ -21,6 +21,9 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   const near = seenNear || still
   const done = played || still
 
+  /** Quanto ele anda do portal (beira esquerda do palco) até o lugar final. */
+  const startDist = useCallback(() => Math.max(0, (fig.current?.offsetLeft ?? 0) - 4), [])
+
   const paint = useCallback((frame: number, dist: number) => {
     const s = spr.current, f = fig.current
     if (!s || !f) return
@@ -34,11 +37,12 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     const el = stage.current
     if (!el) return
     if (still) { paint(PILL.frames - 1, 0); return }
-    paint(0, 1e4) // começa fora da tela, à esquerda
+    if (fig.current) fig.current.style.opacity = '0' // só aparece quando o portal abrir
+    paint(0, startDist()) // começa na beira esquerda, onde o portal abre
     const preload = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); preload.disconnect() } }, { rootMargin: '600px 0px' })
     preload.observe(el)
     return () => preload.disconnect()
-  }, [still, paint])
+  }, [still, paint, startDist])
 
   useEffect(() => {
     const el = stage.current, f = fig.current
@@ -48,7 +52,8 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     const play = () => {
       if (cancelled || started.current) return
       started.current = true
-      const dist = f.offsetLeft + f.offsetWidth + 8 // quanto andar para sair totalmente da tela
+      const dist = startDist()
+      f.style.opacity = '1'
       let elapsed = 0, last = performance.now()
       const tick = (now: number) => {
         elapsed += Math.min(now - last, 100) // aba escondida não adianta o tempo
@@ -68,7 +73,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     img.onerror = whenSeen
     img.src = SHEET
     return () => { cancelled = true; cancelAnimationFrame(raf); io?.disconnect() }
-  }, [near, still, paint])
+  }, [near, still, paint, startDist])
 
   return (
     <section className="pill" aria-label="Convite para o modo Matrix">

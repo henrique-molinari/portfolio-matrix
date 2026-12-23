@@ -145,10 +145,10 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 
 /* cena do rodapé: personagem, balão de fala e pílula clicável */
 .pill { margin: 4rem 0 0 }
-.pill-stage { --s: 1.2; position: relative; display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem 0 0; overflow: hidden; min-height: calc(189px * var(--s) + 1rem) }
+.pill-stage { --s: 1.2; position: relative; display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem 0 0 clamp(0px, 12vw, 9rem); overflow: hidden; min-height: calc(189px * var(--s) + 1rem) }
 .pill-fig { position: relative; flex: none; width: calc(168px * var(--s)); aspect-ratio: 168 / 189; will-change: transform }
-.pill-sprite { width: 100%; height: 100%; background-size: 800% 400%; background-position: 0 0; background-repeat: no-repeat; image-rendering: auto }
-.pill-hit { position: absolute; left: 15%; top: 21%; width: 29%; height: 39%; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; animation: pill-glow 1.8s ease-in-out infinite }
+.pill-sprite { width: 100%; height: 100%; background-size: 800% 800%; background-position: 0 0; background-repeat: no-repeat; image-rendering: auto }
+.pill-hit { position: absolute; left: 21%; top: 39%; width: 24%; height: 36%; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; animation: pill-glow 1.8s ease-in-out infinite }
 .pill-hit:hover { box-shadow: 0 0 0 6px rgba(255, 60, 60, .45), 0 0 28px 8px rgba(255, 40, 40, .5); animation: none }
 .pill-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
 @keyframes pill-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 60, 60, .0) } 50% { box-shadow: 0 0 0 7px rgba(255, 60, 60, .28), 0 0 22px 4px rgba(255, 40, 40, .35) } }
@@ -158,7 +158,7 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 .pill-bubble::before { content: ''; position: absolute; left: -9px; top: 2.2rem; width: 16px; height: 16px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); transform: rotate(45deg) }
 html[data-theme="matrix"] .pill-bubble p { border-radius: 6px }
 @media (max-width: 640px) {
-  .pill-stage { --s: 1; flex-direction: column-reverse; gap: .9rem; min-height: 0 }
+  .pill-stage { --s: 1; flex-direction: column-reverse; gap: .9rem; min-height: 0; padding-left: 0 }
   .pill-bubble { flex: none; width: 100%; transform-origin: center bottom }
   .pill-bubble::before { left: 50%; top: auto; bottom: -9px; margin-left: -8px; border-left: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line) }
   .pill-bubble:not(.show) { display: none }
