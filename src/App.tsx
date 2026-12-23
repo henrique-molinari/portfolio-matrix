@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { RainWipe } from './effects/RainWipe'
+import { PillScene } from './effects/PillScene'
 import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
 import { ProjectPage } from './sections/ProjectPage'
@@ -25,6 +26,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
   const [veil, setVeil] = useState(0)
+  const [rain, setRain] = useState(0) // chuva de caracteres da entrada pela pílula
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
@@ -114,12 +116,20 @@ export default function App() {
     if (fx) { setVeil((n) => n + 1); window.setTimeout(flip, 280) } else flip() // fade simples, sem glifos
   }, [matrix, fx])
 
+  // Pílula vermelha do rodapé: chuva de caracteres cobre a tela e, no meio dela, o visual troca para o Matrix.
+  const enterMatrix = useCallback(() => {
+    if (matrix) return
+    const flip = () => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }
+    if (fx) { setRain((n) => n + 1); window.setTimeout(flip, 800) } else flip()
+  }, [matrix, fx])
+
   return (
     <>
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
       {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       {isMatrix && <RainWipe trigger={wipe} />}
+      <RainWipe trigger={rain} long />
       <Veil trigger={veil} />
       {!isMatrix && <div className="orbs" aria-hidden="true"><i /><i /><i /></div>}
       {view !== 'admin' && (
@@ -130,6 +140,7 @@ export default function App() {
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
             : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
+        {view === 'home' && !isMatrix && <PillScene onTake={enterMatrix} reduced={reduced} />}
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
     </>

@@ -1,0 +1,84 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { frameAt, isLastFrame, PILL, spritePos, walkProgress } from './pill'
+import { publicUrl } from '../sections/shared'
+
+const SHEET = publicUrl('pill/sprite.webp')
+const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.'
+
+/**
+ * Cena do rodapé: o personagem entra andando, tira a pílula vermelha do casaco e a oferece.
+ * No último quadro aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix).
+ * Só usa transform e background-position; pausa com a aba escondida; com "reduzir movimento" mostra direto o último quadro.
+ */
+export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: boolean }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const fig = useRef<HTMLDivElement>(null)
+  const spr = useRef<HTMLDivElement>(null)
+  const [seenNear, setNear] = useState(false) // perto da tela: baixa a planilha
+  const [played, setPlayed] = useState(false) // terminou de tocar
+  const started = useRef(false)
+  const still = reduced || typeof IntersectionObserver === 'undefined' // sem animação: mostra direto o último quadro
+  const near = seenNear || still
+  const done = played || still
+
+  const paint = useCallback((frame: number, dist: number) => {
+    const s = spr.current, f = fig.current
+    if (!s || !f) return
+    const { x, y } = spritePos(frame)
+    s.style.backgroundPosition = `${x}% ${y}%`
+    f.style.transform = `translateX(${(-(1 - walkProgress(frame)) * dist).toFixed(1)}px)`
+  }, [])
+
+  // 1) quando o rodapé se aproxima da tela, baixa a planilha; 2) quando aparece de verdade, toca uma vez.
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    if (still) { paint(PILL.frames - 1, 0); return }
+    paint(0, 1e4) // começa fora da tela, à esquerda
+    const preload = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); preload.disconnect() } }, { rootMargin: '600px 0px' })
+    preload.observe(el)
+    return () => preload.disconnect()
+  }, [still, paint])
+
+  useEffect(() => {
+    const el = stage.current, f = fig.current
+    if (!near || still || !el || !f || started.current) return
+    let raf = 0, io: IntersectionObserver | undefined, cancelled = false
+    const img = new Image()
+    const play = () => {
+      if (cancelled || started.current) return
+      started.current = true
+      const dist = f.offsetLeft + f.offsetWidth + 8 // quanto andar para sair totalmente da tela
+      let elapsed = 0, last = performance.now()
+      const tick = (now: number) => {
+        elapsed += Math.min(now - last, 100) // aba escondida não adianta o tempo
+        last = now
+        const frame = frameAt(elapsed)
+        paint(frame, dist)
+        if (isLastFrame(frame)) { setPlayed(true); return }
+        raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    const whenSeen = () => {
+      io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io?.disconnect(); play() } }, { threshold: 0.5 })
+      io.observe(el)
+    }
+    img.onload = whenSeen
+    img.onerror = whenSeen
+    img.src = SHEET
+    return () => { cancelled = true; cancelAnimationFrame(raf); io?.disconnect() }
+  }, [near, still, paint])
+
+  return (
+    <section className="pill" aria-label="Convite para o modo Matrix">
+      <div className="pill-stage" ref={stage}>
+        <div className="pill-fig" ref={fig}>
+          <div className="pill-sprite" ref={spr} style={near ? { backgroundImage: `url(${SHEET})` } : undefined} role="img" aria-label="Personagem de casaco preto e óculos escuros oferecendo uma pílula vermelha" />
+          {done && <button type="button" className="pill-hit" onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}
+        </div>
+        <div className={`pill-bubble${done ? ' show' : ''}`} aria-live="polite">{done && <p>{SPEECH}</p>}</div>
+      </div>
+    </section>
+  )
+}
