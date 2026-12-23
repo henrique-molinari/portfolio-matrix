@@ -40,6 +40,11 @@
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
 
+/* claro/escuro: o visual novo é recortado num círculo que cresce a partir do botão (--bx, --by, --br) */
+html.bubbling::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+html.bubbling::view-transition-new(root) { mix-blend-mode: normal; animation: bubble .7s cubic-bezier(.45, 0, .2, 1) both }
+@keyframes bubble { from { clip-path: circle(0 at var(--bx) var(--by)) } to { clip-path: circle(var(--br) at var(--bx) var(--by)) } }
+
 /* pílula azul: acordar. Duas pálpebras fecham e abrem uma vez (o visual troca com elas fechadas) */
 .wake { position: fixed; inset: 0; z-index: 100; overflow: hidden }
 .wake i { position: absolute; left: -25%; width: 150%; height: 76%; background: #000; box-shadow: 0 0 60px 30px #000; animation: wake-top 2.4s cubic-bezier(.45, 0, .3, 1) both }

@@ -12,7 +12,7 @@ interface Props {
   sections: SectionInfo[]
   view: 'home' | 'project'
   scheme: Scheme
-  onToggleScheme: () => void
+  onToggleScheme: (from: Element) => void
   onGo: (e: React.MouseEvent<HTMLAnchorElement>, id: string) => void
   /** O botão claro/escuro só existe no visual comercial. */
   showTheme: boolean

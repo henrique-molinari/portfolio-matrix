@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { bubble } from './effects/bubble'
 import { RainWipe } from './effects/RainWipe'
 import { PillScene } from './effects/PillScene'
 import { useReducedMotion } from './effects/useReducedMotion'
@@ -41,10 +43,12 @@ export default function App() {
   useEffect(() => { wipeOn.current = fx && isMatrix }, [fx, isMatrix]) // a chuva de glifos só existe no modo Matrix
   useEffect(() => applyLook(look), [look])
 
-  const toggleScheme = useCallback(() => {
+  // claro/escuro: o tema novo aparece numa bolha que cresce a partir do botão
+  const toggleScheme = useCallback((from: Element) => {
     const next: Scheme = scheme === 'dark' ? 'light' : 'dark'
-    setScheme(next); saveScheme(next)
-  }, [scheme])
+    const flip = () => { flushSync(() => setScheme(next)); applyLook(lookOf(next, matrix)); saveScheme(next) }
+    if (fx) bubble(from, flip); else flip()
+  }, [scheme, matrix, fx])
 
   const onSecret = useCallback(() => {
     try { sessionStorage.setItem(UNLOCK_KEY, '1') } catch { /* sem storage: vale só até recarregar */ }
