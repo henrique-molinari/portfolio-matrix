@@ -1,92 +1,129 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { buildTimeline, frameAt, isDone, offsetAt, PILL, spritePos, type Timeline } from './pill'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { at, BUBBLE, cameraAt, framesFor, layoutFor, lengthOf, PX, type Layout, type Script } from './pill'
 import { publicUrl } from '../sections/shared'
 
-const SHEET = publicUrl('pill/sprite.webp')
 const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.'
 
+interface Assets { script: Script; sheet: HTMLImageElement }
+
+async function load(): Promise<Assets> {
+  const sheet = new Image()
+  sheet.src = publicUrl('pill/cena.webp')
+  const [script] = await Promise.all([fetch(publicUrl('pill/cena.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Script> }), sheet.decode()])
+  return { script, sheet }
+}
+
+/** Chão: uma linha com pedrinhas fixas no mundo (é o que mostra a câmera andando no celular) e pontas que somem. */
+function drawGround(c: CanvasRenderingContext2D, w: number, y: number, cam: number, color: string, strength: number) {
+  if (strength <= 0) return
+  c.fillStyle = color
+  for (let x = 0; x < w; x++) {
+    const edge = Math.min(1, Math.min(x, w - 1 - x) / 36), wx = x + cam
+    c.globalAlpha = Math.ceil(edge * 5) / 5 * strength
+    c.fillRect(x, y, 1, 1)
+    const h = (Math.imul(wx + 911, 2654435761) >>> 0) % 97
+    if (h < 7) c.fillRect(x, y + 2 + (h % 4), h < 3 ? 2 : 1, 1)
+  }
+  c.globalAlpha = 1
+}
+
 /**
- * Cena do rodapé: o personagem entra andando, tira a pílula vermelha do casaco e a oferece.
- * No último quadro aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix).
- * Só usa transform e background-position; pausa com a aba escondida; com "reduzir movimento" mostra direto o último quadro.
+ * Cena do rodapé: sai de um portal, guarda a arma, caminha, tira a pílula vermelha do casaco e a oferece.
+ * No fim aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix).
+ * O espaço do palco e do balão é reservado desde o início: nada na página se move. Pausa com a aba escondida ou fora da
+ * tela; tem "pular" e "rever"; com "reduzir movimento" mostra direto o último quadro.
  */
 export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: boolean }) {
   const stage = useRef<HTMLDivElement>(null)
-  const fig = useRef<HTMLDivElement>(null)
-  const spr = useRef<HTMLDivElement>(null)
-  const [seenNear, setNear] = useState(false) // perto da tela: baixa a planilha
-  const [played, setPlayed] = useState(false) // terminou de tocar
-  const started = useRef(false)
-  const still = reduced || typeof IntersectionObserver === 'undefined' // sem animação: mostra direto o último quadro
-  const near = seenNear || still
-  const done = played || still
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [assets, setAssets] = useState<Assets | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [layout, setLayout] = useState<Layout | null>(null)
+  const [ended, setEnded] = useState(false)
+  const frame = useRef(0)       // quadro atual da apresentação
+  const loops = useRef<number | undefined>(undefined) // fixado quando a cena começa
+  const visible = useRef(false)
+  const done = !!assets && (ended || reduced)
 
-  /** Quanto ele anda do portal (beira esquerda do palco) até o lugar final. */
-  const startDist = useCallback(() => Math.max(0, (fig.current?.offsetLeft ?? 0) - 4), [])
-
-  /** Quadro (troca em ritmo de desenho) e posição (contínua, a cada rAF). `left` = quanto falta andar. */
-  const paint = useCallback((frame: number, left: number) => {
-    const s = spr.current, f = fig.current
-    if (!s || !f) return
-    const { x, y } = spritePos(frame)
-    s.style.backgroundPosition = `${x}% ${y}%`
-    f.style.transform = `translate3d(${(-left).toFixed(2)}px,0,0)`
-  }, [])
-  const scale = useCallback(() => (spr.current?.offsetWidth ?? PILL.cellW) / PILL.cellW, [])
-
-  // 1) quando o rodapé se aproxima da tela, baixa a planilha; 2) quando aparece de verdade, toca uma vez.
+  // baixa a cena só quando o rodapé se aproxima
   useEffect(() => {
     const el = stage.current
     if (!el) return
-    if (still) { paint(PILL.frames - 1, 0); return }
-    if (fig.current) fig.current.style.opacity = '0' // só aparece quando o portal abrir
-    paint(0, startDist()) // começa na beira esquerda, onde o portal abre
-    const preload = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setNear(true); preload.disconnect() } }, { rootMargin: '600px 0px' })
-    preload.observe(el)
-    return () => preload.disconnect()
-  }, [still, paint, startDist])
+    let alive = true
+    const get = () => { load().then((a) => { if (alive) setAssets(a) }, () => { if (alive) setFailed(true) }) }
+    if (typeof IntersectionObserver === 'undefined') { get(); return () => { alive = false } }
+    const near = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { near.disconnect(); get() } }, { rootMargin: '900px 0px' })
+    const seen = new IntersectionObserver((e) => { visible.current = e[e.length - 1].intersectionRatio >= .45 }, { threshold: [0, .45, .6] })
+    near.observe(el); seen.observe(el)
+    return () => { alive = false; near.disconnect(); seen.disconnect() }
+  }, [])
 
+  // composição para a largura do palco
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el || !assets) return
+    const measure = () => setLayout(layoutFor(assets.script, el.clientWidth, loops.current))
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [assets])
+
+  const paint = useCallback((i: number) => {
+    const cv = canvas.current, c = cv?.getContext('2d')
+    if (!cv || !c || !assets || !layout) return
+    const { script: s, sheet } = assets
+    if (cv.width !== layout.w || cv.height !== s.h) { cv.width = layout.w; cv.height = s.h }
+    c.imageSmoothingEnabled = false
+    c.clearRect(0, 0, cv.width, cv.height)
+    const { k, x } = at(s, layout.loops, i), cam = cameraAt(s, layout, x)
+    const put = (n: number, left: number) => { if (n >= 0) { const r = s.rects[n]; c.drawImage(sheet, r[0], r[1], r[2], r[3], left + r[4], r[5], r[2], r[3]) } }
+    drawGround(c, layout.w, s.ground, cam, getComputedStyle(cv).color, 1 - Math.max(0, Math.min(1, (k - s.zoom[0]) / (s.zoom[1] - s.zoom[0]))))
+    put(s.seq[k][2], layout.origin - cam - s.portalX)
+    put(s.seq[k][0], layout.origin + x - cam - s.cx)
+  }, [assets, layout])
+
+  // reprodução: um quadro por atualização de tela a 60 Hz
   useEffect(() => {
-    const el = stage.current, f = fig.current
-    if (!near || still || !el || !f || started.current) return
-    let raf = 0, io: IntersectionObserver | undefined, cancelled = false
-    const img = new Image()
-    const play = () => {
-      if (cancelled || started.current) return
-      started.current = true
-      const dist = startDist()
-      const tl: Timeline = buildTimeline(dist, scale())
-      f.style.opacity = '1'
-      let elapsed = 0, last = performance.now()
-      const tick = (now: number) => {
-        const dt = now - last
-        last = now
-        if (document.hidden) { raf = requestAnimationFrame(tick); return } // aba escondida: pausa
-        elapsed += Math.min(dt, 64) // engasgo não vira salto
-        paint(frameAt(tl, elapsed), dist - offsetAt(tl, elapsed))
-        if (isDone(tl, elapsed)) { paint(PILL.frames - 1, 0); setPlayed(true); return }
-        raf = requestAnimationFrame(tick)
-      }
+    if (!assets || !layout) return
+    const end = lengthOf(assets.script, layout.loops) - 1
+    if (done) { frame.current = end; paint(end); return }
+    paint(frame.current)
+    let raf = 0, last = 0
+    const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
+      const dt = last ? now - last : 0
+      last = now
+      if (!visible.current || document.hidden) return
+      loops.current = layout.loops
+      const before = Math.floor(frame.current)
+      frame.current = Math.min(end, frame.current + framesFor(dt, assets.script.fps))
+      if (Math.floor(frame.current) !== before) paint(frame.current)
+      if (frame.current >= end) setEnded(true)
     }
-    const whenSeen = () => {
-      io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io?.disconnect(); play() } }, { threshold: 0.5 })
-      io.observe(el)
-    }
-    img.onload = whenSeen
-    img.onerror = whenSeen
-    img.src = SHEET
-    return () => { cancelled = true; cancelAnimationFrame(raf); io?.disconnect() }
-  }, [near, still, paint, startDist, scale])
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [assets, layout, done, paint])
 
+  // a cor da linha do chão acompanha a troca claro/escuro
+  useEffect(() => {
+    const mo = new MutationObserver(() => paint(frame.current))
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => mo.disconnect()
+  }, [paint])
+
+  const replay = () => { frame.current = 0; setEnded(false) }
+
+  if (failed) return null
+  const pill = assets && layout ? { left: (layout.end + assets.script.pill[0]) * PX, top: assets.script.pill[1] * PX } : undefined
   return (
-    <section className="pill" aria-label="Convite para o modo Matrix">
+    <section className={`pill${done ? ' done' : ''}`} aria-label="Convite para o modo Matrix">
+      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * PX, width: BUBBLE } : undefined}><p>{SPEECH}</p></div>
       <div className="pill-stage" ref={stage}>
-        <div className="pill-fig" ref={fig}>
-          <div className="pill-sprite" ref={spr} style={near ? { backgroundImage: `url(${SHEET})` } : undefined} role="img" aria-label="Personagem de casaco preto e óculos escuros oferecendo uma pílula vermelha" />
-          {done && <button type="button" className="pill-hit" onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}
-        </div>
-        <div className={`pill-bubble${done ? ' show' : ''}`} aria-live="polite">{done && <p>{SPEECH}</p>}</div>
+        <canvas ref={canvas} width={1} height={146} role="img" aria-label="Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha" style={layout ? { width: layout.w * PX } : undefined} />
+        {done && <button type="button" className="pill-hit" style={pill} onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}
+        {!reduced && assets && <button type="button" className="pill-ctl" onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
       </div>
     </section>
   )

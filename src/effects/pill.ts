@@ -1,87 +1,72 @@
 /**
- * Planilha de quadros do personagem (public/pill/sprite.webp): 8 colunas x 8 linhas, 64 quadros, da esquerda para a direita.
- * Quadros 0–31: sai do portal, anda com a arma, guarda a arma, ajeita o casaco e os óculos.
- * Quadros 32–63: anda, tira a pílula do casaco e a oferece (o último quadro é a pílula em primeiro plano).
- *
- * Para andar com fluidez, os quadros trocam em ritmo de desenho (12 por segundo) mas o corpo desliza de forma
- * contínua (a cada rAF), com a velocidade casada com o passo; a caminhada repete um ciclo limpo (34–37) quantas
- * vezes forem precisas para cobrir a distância medida na tela.
+ * Lógica da cena do rodapé. A animação vem pronta de scripts/pill-anim (60 quadros por segundo, pixel art):
+ *  - public/pill/cena.webp: planilha com os quadros aparados;
+ *  - public/pill/cena.json: roteiro, quadro a quadro (qual desenho, onde o personagem está, qual portal).
+ * Aqui só se decide a composição para a largura disponível: quantos ciclos de caminhada repetir e quanto a câmera anda.
+ * Unidade: px nativo da arte; na tela cada um ocupa PX px de CSS.
  */
-export const PILL = {
-  cols: 8, rows: 8, frames: 64, fps: 12,
-  cellW: 168,       // largura de um quadro na planilha, em px
-  stride: 44,       // quanto o corpo avança (px da planilha) a cada ciclo de 4 quadros da caminhada
-  ramp: 260,        // ms para arrancar e para frear
-} as const
+export const PX = 2
 
-/** Ciclo de caminhada que se repete (o quadro 38 fecha o ciclo no 34). */
-const LOOP = [34, 35, 36, 37]
-const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
-
-export interface Step { frame: number; moving: boolean }
-export interface Timeline {
-  steps: Step[]
-  frameMs: number
-  runs: { start: number; len: number }[] // trechos (ms) em que ele se desloca
-  v: number      // px por ms
-  dist: number
-  total: number  // ms até o último quadro
-  loops: number
+export interface Script {
+  fps: number; w: number; h: number; cx: number; ground: number; portalX: number
+  loop: [number, number]          // trecho da caminhada que se repete sem emenda
+  walk: [number, number]          // trecho em que ele cruza o palco (a câmera acompanha)
+  zoom: [number, number]          // aproximação final: o chão some
+  pill: [number, number]          // centro da pílula no último quadro: x relativo ao personagem, y na célula
+  rects: [number, number, number, number, number, number][] // x, y, largura, altura na planilha; x, y na célula
+  seq: [number, number, number][] // desenho, posição no mundo, portal (-1 = nenhum)
 }
 
-/** Monta a sequência de quadros para cobrir `dist` px na tela, com a planilha desenhada na escala `scale`. */
-export function buildTimeline(dist: number, scale = 1): Timeline {
-  const frameMs = 1000 / PILL.fps
-  const head = [...range(0, 7).map((f) => ({ frame: f, moving: false })), ...range(8, 15).map((f) => ({ frame: f, moving: true })), ...range(16, 32).map((f) => ({ frame: f, moving: false }))]
-  const approach = (n: number): Step[] => [33, ...Array.from({ length: n }, () => LOOP).flat(), 38, 39, ...range(40, 48)].map((f) => ({ frame: f, moving: true }))
-  const tail = range(49, PILL.frames - 1).map((f) => ({ frame: f, moving: false }))
-
-  const r = PILL.ramp
-  const v0 = (PILL.stride * scale) / (LOOP.length * frameMs) // velocidade casada com o passo
-  const run1 = 8 * frameMs
-  const d1 = Math.max(0, v0 * (run1 - r))
-  const fixed2 = (approach(0).length) * frameMs
-  const need2 = Math.max(0, dist - d1) / v0 + r
-  const loops = Math.max(0, Math.ceil((need2 - fixed2) / (LOOP.length * frameMs)))
-  const steps = [...head, ...approach(loops), ...tail]
-
-  const runs: { start: number; len: number }[] = []
-  steps.forEach((s, i) => {
-    if (!s.moving) return
-    const last = runs[runs.length - 1]
-    if (last && Math.abs(last.start + last.len - i * frameMs) < 1e-6) last.len += frameMs
-    else runs.push({ start: i * frameMs, len: frameMs })
-  })
-  const eff = runs.reduce((a, x) => a + Math.max(0, x.len - Math.min(r, x.len / 2)), 0)
-  const v = eff > 0 ? dist / eff : 0
-  return { steps, frameMs, runs, v, dist, total: steps.length * frameMs, loops }
+export interface Layout {
+  narrow: boolean
+  w: number       // largura do palco
+  loops: number   // ciclos extras de caminhada
+  origin: number  // posição do portal na tela no início
+  pan: number     // quanto a câmera anda até o fim
+  end: number     // posição final do personagem na tela
 }
 
-/** Quadro mostrado depois de `t` ms (o último quadro fica parado). */
-export function frameAt(tl: Timeline, t: number): number {
-  const i = Math.max(0, Math.min(tl.steps.length - 1, Math.floor(t / tl.frameMs)))
-  return tl.steps[i].frame
+const EDGE = 44        // folga para o portal caber inteiro
+const REACH = 62       // do centro do personagem até a borda direita no quadro final
+export const BUBBLE = 320 // largura do balão ao lado (px de CSS)
+export const NARROW = 640 // abaixo disso o balão fica em cima
+
+export const loopWidth = (s: Script) => s.seq[s.loop[1]][1] - s.seq[s.loop[0]][1]
+
+/** Composição para a largura `cssW`. `fixed` mantém o número de ciclos já escolhido (redimensionar no meio da cena). */
+export function layoutFor(s: Script, cssW: number, fixed?: number): Layout {
+  const w = Math.max(1, Math.ceil(cssW / PX)), narrow = cssW < NARROW
+  const step = loopWidth(s), base = s.seq[s.seq.length - 1][1]
+  const target = narrow ? Math.round(w / 2) + 3 : Math.floor(w - REACH - (BUBBLE + 28) / PX)
+  const spare = target - EDGE - base
+  const loops = fixed ?? (spare > 0 ? Math.min(2, Math.floor(spare / step)) : 0)
+  const total = base + loops * step
+  const free = target - EDGE - total
+  const origin = EDGE + Math.max(0, Math.floor(free / 2))
+  const pan = Math.max(0, -free)
+  return { narrow, w, loops, origin, pan, end: origin + total - pan }
 }
 
-/** Quanto ele já andou (px) depois de `t` ms: arranca, mantém a velocidade e freia suavemente em cada trecho. */
-export function offsetAt(tl: Timeline, t: number): number {
-  const r = PILL.ramp
-  let sum = 0
-  for (const run of tl.runs) {
-    const m = Math.max(0, Math.min(run.len, t - run.start))
-    const rr = Math.min(r, run.len / 2)
-    const k = tl.v
-    if (m < rr) sum += (k * m * m) / (2 * rr)
-    else if (m <= run.len - rr) sum += k * (m - rr / 2)
-    else { const left = run.len - m; sum += k * (run.len - rr) - (k * left * left) / (2 * rr) }
-  }
-  return Math.min(tl.dist, sum)
+export const lengthOf = (s: Script, loops: number) => s.seq.length + loops * (s.loop[1] - s.loop[0])
+
+/** Quadro `i` da apresentação → índice no roteiro e posição no mundo, com os ciclos repetidos já contados. */
+export function at(s: Script, loops: number, i: number): { k: number; x: number } {
+  const [a, b] = s.loop, n = b - a
+  const j = Math.max(0, Math.min(lengthOf(s, loops) - 1, Math.floor(i)))
+  if (j < b) return { k: j, x: s.seq[j][1] }
+  const r = Math.min(loops, Math.floor((j - a) / n)), k = j - r * n
+  return { k, x: s.seq[k][1] + r * loopWidth(s) }
 }
 
-/** Posição do quadro na planilha, em % (formato do background-position). */
-export function spritePos(frame: number): { x: number; y: number } {
-  const f = Math.max(0, Math.min(PILL.frames - 1, frame))
-  return { x: ((f % PILL.cols) / (PILL.cols - 1)) * 100, y: (Math.floor(f / PILL.cols) / (PILL.rows - 1)) * 100 }
+/** Deslocamento da câmera: acompanha o personagem na proporção certa para terminar enquadrado. */
+export function cameraAt(s: Script, l: Layout, x: number): number {
+  const from = s.seq[s.walk[0]][1], to = s.seq[s.seq.length - 1][1] + l.loops * loopWidth(s)
+  return Math.round(l.pan * Math.max(0, Math.min(1, (x - from) / (to - from))))
 }
 
-export const isDone = (tl: Timeline, t: number) => t >= tl.total - tl.frameMs
+/** Quadros a avançar neste passo do rAF. Perto de um número inteiro, trava nele: em telas de 60/120 Hz nenhum quadro repete nem pula. */
+export function framesFor(dtMs: number, fps: number): number {
+  const n = Math.min(dtMs, 50) * fps / 1000, r = Math.round(n)
+  if (r >= 1 && Math.abs(n - r) < .2) return r
+  return Math.abs(n - .5) < .08 ? .5 : n
+}

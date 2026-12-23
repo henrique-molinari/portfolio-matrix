@@ -35,7 +35,7 @@
 
 @keyframes dlg-in { from { opacity: 0; transform: translateY(14px) scale(.98) } to { opacity: 1; transform: none } }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
-@media (max-width: 720px) {
+@container (max-width: 639.98px) {
   .dgrid { grid-template-columns: 1fr }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -120,7 +120,7 @@ html[data-theme="matrix"] .clogo b { color: var(--green) }
 .tags.uniform { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .75rem; margin-top: .75rem }
 .tags.uniform li.tech, .marquee .tech { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px; padding: .4rem .9rem; border-radius: 999px; white-space: nowrap }
 .marquee .tech { width: 9.5rem; flex: none }
-@media (max-width: 720px) { .tags.uniform { grid-template-columns: repeat(2, minmax(0, 1fr)) } .marquee .tech { width: 8.5rem } }
+@container (max-width: 639.98px) { .tags.uniform { grid-template-columns: repeat(2, minmax(0, 1fr)) } .marquee .tech { width: 8.5rem } }
 
 /* página de um feito */
 .apage-head { display: grid; gap: .9rem }
@@ -143,25 +143,23 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 @media (max-width: 480px) { .skill-group { padding: .9rem .75rem 1rem } .skill-tiles { --gap: .45rem } .skill-tiles li.tech { height: 5.4rem; font-size: .72rem } .skill-tiles li.tech svg, .skill-tiles li.tech img { width: 1.7rem; height: 1.7rem } }
 @media (prefers-reduced-motion: reduce) { .skill-tiles li.tech:hover { transform: none } }
 
-/* cena do rodapé: personagem, balão de fala e pílula clicável */
-.pill { margin: 4rem 0 0 }
-.pill-stage { --s: 1.2; position: relative; display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem 0 0 clamp(0px, 12vw, 9rem); overflow: hidden; min-height: calc(189px * var(--s) + 1rem) }
-.pill-fig { position: relative; flex: none; width: calc(168px * var(--s)); aspect-ratio: 168 / 189; will-change: transform; backface-visibility: hidden }
-.pill-fig::before { content: ''; position: absolute; left: 24%; width: 40%; bottom: 3%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.38), transparent); filter: blur(2px); pointer-events: none }
-.pill-sprite { position: relative; width: 100%; height: 100%; background-size: 800% 800%; background-position: 0 0; background-repeat: no-repeat; image-rendering: auto }
-.pill-hit { position: absolute; left: 21%; top: 39%; width: 24%; height: 36%; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; animation: pill-glow 1.8s ease-in-out infinite }
-.pill-hit:hover { box-shadow: 0 0 0 6px rgba(255, 60, 60, .45), 0 0 28px 8px rgba(255, 40, 40, .5); animation: none }
-.pill-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
-@keyframes pill-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 60, 60, .0) } 50% { box-shadow: 0 0 0 7px rgba(255, 60, 60, .28), 0 0 22px 4px rgba(255, 40, 40, .35) } }
-.pill-bubble { position: relative; flex: 0 1 25rem; min-width: 0; opacity: 0; transform: scale(.92); transform-origin: left center; transition: opacity .35s, transform .35s; pointer-events: none }
-.pill-bubble.show { opacity: 1; transform: none; pointer-events: auto }
-.pill-bubble p { margin: 0; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); font-size: 1rem; line-height: 1.55; box-shadow: var(--shadow) }
-.pill-bubble::before { content: ''; position: absolute; left: -9px; top: 2.2rem; width: 16px; height: 16px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); transform: rotate(45deg) }
-html[data-theme="matrix"] .pill-bubble p { border-radius: 6px }
-@media (max-width: 640px) {
-  .pill-stage { --s: 1; flex-direction: column-reverse; gap: .9rem; min-height: 0; padding-left: 0 }
-  .pill-bubble { flex: none; width: 100%; transform-origin: center bottom }
-  .pill-bubble::before { left: 50%; top: auto; bottom: -9px; margin-left: -8px; border-left: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line) }
-  .pill-bubble:not(.show) { display: none }
+/* cena do rodapé: palco com altura fixa (146 px de arte em 2x); balão e botões não mexem no fluxo da página */
+.pill { position: relative; margin: 3rem 0 0; container-type: inline-size }
+.pill + .foot { margin-top: 0 }
+.pill-stage { position: relative; height: 292px; overflow: hidden }
+.pill-stage canvas { position: absolute; left: 0; top: 0; height: 292px; color: var(--line); image-rendering: pixelated }
+.pill-hit { position: absolute; width: 56px; height: 104px; margin: -52px 0 0 -28px; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; animation: pill-glow 1.8s ease-in-out 3 }
+.pill-hit:hover { box-shadow: 0 0 0 5px rgba(255, 60, 60, .45), 0 0 28px 8px rgba(255, 40, 40, .5); animation: none }
+.pill-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+@keyframes pill-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 60, 60, 0) } 50% { box-shadow: 0 0 0 6px rgba(255, 60, 60, .28), 0 0 22px 4px rgba(255, 40, 40, .35) } }
+.pill-ctl { position: absolute; right: 0; top: 0; min-height: 32px; padding: .2rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-size: .8rem; cursor: pointer }
+.pill-ctl:hover { border-color: var(--accent) }
+.pill-bubble { position: absolute; z-index: 1; top: 62px; visibility: hidden; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s }
+.pill.done .pill-bubble { visibility: visible; opacity: 1; transform: none }
+.pill-bubble p { margin: 0; padding: .85rem 1.05rem; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--fg); font-size: .95rem; line-height: 1.5; box-shadow: var(--shadow) }
+.pill-bubble::before { content: ''; position: absolute; left: -7px; top: 1.9rem; width: 13px; height: 13px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); transform: rotate(45deg) }
+@container (max-width: 639.98px) {
+  .pill-bubble { position: relative; top: auto; margin-bottom: .9rem }
+  .pill-bubble::before { left: 50%; top: auto; bottom: -7px; transform: rotate(-45deg) }
 }
 @media (prefers-reduced-motion: reduce) { .pill-hit { animation: none } .pill-bubble { transition: none } }
