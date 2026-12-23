@@ -357,6 +357,14 @@ def draw(p):
         fist(cv, p['hand_f'], fa['a'] - np.pi / 2, flip=True)
     if not inside:
         near_arm()
+    # gola por trás do pescoço: preenche só o vão vazio entre ele e a gola, sem tocar no que já está desenhado
+    back = cv.poly([G['neck_n'] + (-3, -7), G['neck_f'] + (3, -7), G['neck_f'] + (3, 6), G['neck_n'] + (-3, 6)])
+    solid = cv.a > 0
+    under = np.maximum.accumulate(solid, 0)                                      # tem cabeça acima
+    between = np.maximum.accumulate(solid, 1) & np.maximum.accumulate(solid[:, ::-1], 1)[:, ::-1]     # e desenho dos dois lados
+    gap = back & ~solid & under & between
+    cv.rgb[gap] = COAT_SH
+    cv.a[gap] = 1
     out = np.zeros((H, W, 4), np.uint8)
     out[..., :3] = cv.rgb
     out[..., 3] = cv.a * 255
