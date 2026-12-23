@@ -16,6 +16,17 @@ describe('dismissBoot', () => {
     vi.advanceTimersByTime(400)
     expect(document.getElementById('boot')).toBeNull()
   })
+  it('espera o site iniciar: com o resumo em texto ainda no #root, o #boot continua', () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = '<div id="boot"></div><div id="root"><main data-static>resumo</main></div>'
+    Object.defineProperty(document, 'readyState', { value: 'complete', configurable: true })
+    dismissBoot()
+    vi.advanceTimersByTime(3000)
+    expect(document.getElementById('boot')?.classList.contains('done')).toBe(false)
+    document.getElementById('root')!.innerHTML = '<div class="shell"></div>' // o site iniciou
+    vi.advanceTimersByTime(500)
+    expect(document.getElementById('boot')).toBeNull()
+  })
   it('a trava de segurança remove o #boot mesmo sem o evento load', () => {
     vi.useFakeTimers()
     document.body.innerHTML = '<div id="boot"></div>'

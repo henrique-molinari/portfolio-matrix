@@ -1,4 +1,8 @@
-/** Esconde a tela de carregamento (#boot do index.html) quando a página termina de carregar. */
+/** O resumo em texto que o HTML traz para buscadores fica dentro de #root até o site iniciar (React troca o conteúdo). */
+const STATIC = '#root > main[data-static]'
+
+/** Esconde a tela de carregamento (#boot do index.html) quando a página terminou de carregar E o site realmente iniciou.
+ *  Se o site não iniciar, a mensagem de falha com botão de recarregar vem do vigia em public/theme-init.js. */
 export function dismissBoot(doc: Document = document, win: Window = window) {
   const boot = doc.getElementById('boot')
   if (!boot) return
@@ -9,9 +13,14 @@ export function dismissBoot(doc: Document = document, win: Window = window) {
     boot.classList.add('done')
     win.setTimeout(() => boot.remove(), 300)
   }
-  if (doc.readyState === 'complete') win.requestAnimationFrame(hide)
-  else {
-    win.addEventListener('load', () => win.requestAnimationFrame(hide), { once: true })
-    win.setTimeout(hide, 10000) // trava de segurança: nunca prende o visitante na tela de carregamento
+  const started = () => !doc.querySelector(STATIC)
+  let waited = 0
+  const tick = () => {
+    if (done) return
+    if (doc.readyState === 'complete' && started()) { win.requestAnimationFrame(hide); return }
+    waited += 100
+    if (waited >= 10000) { if (started()) hide(); return }
+    win.setTimeout(tick, 100)
   }
+  tick()
 }

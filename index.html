@@ -8,6 +8,9 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='black'/%3E%3Cpath d='M3 3h2v10H3zm8 0h2v10h-2zM5 7h6v2H5z' fill='%2300ff41'/%3E%3C/svg%3E" />
     <script src="%BASE_URL%theme-init.js"></script>
     <style>
+      /* Fundo na cor do tema desde o primeiro quadro (sem piscar branco) e resumo em texto para buscadores escondido de quem enxerga. */
+      html { background: #f6f7fb } html[data-theme="dark"] { background: #0b1020 } html[data-theme="matrix"] { background: #000 }
+      #root > main[data-static] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
       /* Tela de carregamento: só aparece se o site demorar (atraso de .45 s); some quando tudo carrega. */
       #boot { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #f6f7fb; color: #1d4ed8; opacity: 0; visibility: hidden;
         font: 700 clamp(1.8rem, 8vw, 2.6rem)/1 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; letter-spacing: -.01em;
@@ -17,6 +20,9 @@
       #boot.done { opacity: 0 !important; transition: opacity .25s; pointer-events: none }
       #boot b { font-weight: inherit; white-space: nowrap }
       #boot i { font-style: normal; opacity: 0 }
+      #boot .boot-error { display: grid; gap: .6rem; justify-items: center; max-width: 22rem; padding: 1.5rem; text-align: center; font-size: 1rem; line-height: 1.5; letter-spacing: 0 }
+      #boot .boot-error strong { font-size: 1.15rem }
+      #boot .boot-error button { margin-top: .4rem; padding: .7rem 1.4rem; border: 2px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer }
       #boot i:nth-child(1) { animation: boot-d1 1.8s linear infinite }
       #boot i:nth-child(2) { animation: boot-d2 1.8s linear infinite }
       #boot i:nth-child(3) { animation: boot-d3 1.8s linear infinite }

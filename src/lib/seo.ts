@@ -48,7 +48,7 @@ export function jsonLd(i: SeoInput): string {
 export function staticSummaryHtml(i: SeoInput): string {
   const items = i.projects.map((p) => `<li><a href="${esc(p.repoUrl)}">${esc(p.titulo)}</a>${p.resumo ? ` — ${esc(p.resumo)}` : ''}</li>`).join('')
   const links = i.sameAs.map((u) => `<li><a href="${esc(u)}">${esc(u)}</a></li>`).join('')
-  return `<main><h1>${esc(i.nome)}</h1><p>${esc(seoDescription(i))}</p>${i.sobre ? `<p>${esc(i.sobre)}</p>` : ''}`
+  return `<main data-static><h1>${esc(i.nome)}</h1><p>${esc(seoDescription(i))}</p>${i.sobre ? `<p>${esc(i.sobre)}</p>` : ''}`
     + `${items ? `<h2>Projetos</h2><ul>${items}</ul>` : ''}${links ? `<h2>Perfis</h2><ul>${links}</ul>` : ''}</main>`
 }
 
