@@ -40,13 +40,13 @@
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
 
-/* pílula azul: acordar. Duas pálpebras fecham, piscam uma vez e abrem (o visual troca com elas fechadas) */
+/* pílula azul: acordar. Duas pálpebras fecham e abrem uma vez (o visual troca com elas fechadas) */
 .wake { position: fixed; inset: 0; z-index: 100; overflow: hidden }
-.wake i { position: absolute; left: -25%; width: 150%; height: 76%; background: #000; box-shadow: 0 0 60px 30px #000; animation: wake-top 2.7s cubic-bezier(.45, 0, .3, 1) both }
+.wake i { position: absolute; left: -25%; width: 150%; height: 76%; background: #000; box-shadow: 0 0 60px 30px #000; animation: wake-top 2.4s cubic-bezier(.45, 0, .3, 1) both }
 .wake i:first-child { top: 0; border-radius: 0 0 50% 50% / 0 0 26% 26% }
 .wake i:last-child { bottom: 0; border-radius: 50% 50% 0 0 / 26% 26% 0 0; animation-name: wake-bottom }
-@keyframes wake-top { 0% { transform: translateY(-112%) } 36%, 56% { transform: none } 68% { transform: translateY(-58%) } 76% { transform: translateY(-6%) } 100% { transform: translateY(-112%) } }
-@keyframes wake-bottom { 0% { transform: translateY(112%) } 36%, 56% { transform: none } 68% { transform: translateY(58%) } 76% { transform: translateY(6%) } 100% { transform: translateY(112%) } }
+@keyframes wake-top { 0% { transform: translateY(-112%) } 40%, 56% { transform: none } 100% { transform: translateY(-112%) } }
+@keyframes wake-bottom { 0% { transform: translateY(112%) } 40%, 56% { transform: none } 100% { transform: translateY(112%) } }
 
 /* faixa de tecnologias (só no visual comercial) */
 .marquee { grid-column: 1 / -1; width: 100%; min-width: 0; max-width: 100%; display: flex; overflow: hidden; margin-top: 1.5rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent) }
@@ -100,7 +100,7 @@ html[data-theme="matrix"] .marquee { display: none }
   .appnav ul { flex-direction: column; gap: .15rem }
   .appnav li a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: .75rem 1rem; border-radius: 14px; font-size: 1.05rem }
   .appnav li a::after { content: ''; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); opacity: .5 }
-  .sheet-backdrop { position: fixed; inset: 0; z-index: -1; background: rgba(8,12,24,.45); animation: fade-in .2s }
+  .sheet-backdrop { position: fixed; inset: 0; z-index: -1; background: rgba(10,18,10,.45); animation: fade-in .2s }
   .project-nav a { padding: .5rem .8rem }
 }
 @media (max-width: 360px) { .brand-name { display: none } }
@@ -114,7 +114,7 @@ html[data-theme="matrix"] .marquee { display: none }
 /* logo da empresa (ou a inicial, quando não há arquivo) */
 .clogo { display: grid; place-items: center; flex: none; width: 52px; height: 52px; margin-bottom: .35rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden }
 .clogo img { width: 100%; height: 100%; padding: 7px; object-fit: contain }
-.clogo b { font-size: 1.35rem; font-weight: 800; color: #1d4ed8 }
+.clogo b { font-size: 1.35rem; font-weight: 800; color: #566a34 }
 html[data-theme="matrix"] .clogo { background: #000; border-color: var(--green-dim) }
 html[data-theme="matrix"] .clogo b { color: var(--green) }
 .dialog-company { display: flex; align-items: center; gap: .85rem; margin: 0 }

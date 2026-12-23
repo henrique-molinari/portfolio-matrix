@@ -3,24 +3,24 @@
    data-theme="matrix" (claro e escuro), o visual comercial. Layout e responsividade são compartilhados. */
 
 html:not([data-theme="matrix"]) {
-  --bg: #f5f7fc; --bg-2: #eaeffa; --fg: #0f172a; --muted: #4b5563; --panel: #ffffff;
-  --accent: #1d4ed8; --green: #1d4ed8; --accent-strong: #1e3a8a; --on-accent: #ffffff; --accent2: #6d28d9; --accent3: #0e7490;
-  --green-dim: #cbd5e1; --line: #e2e8f0; --tint: rgba(29,78,216,.08); --glow: rgba(29,78,216,.18); --glass: rgba(255,255,255,.7);
-  --grad: linear-gradient(135deg, #1d4ed8, #6d28d9); --grad-text: linear-gradient(110deg, #0f172a 5%, #1d4ed8 55%, #6d28d9 100%);
-  --orb1: rgba(59,130,246,.30); --orb2: rgba(139,92,246,.24); --orb3: rgba(6,182,212,.20); --dot: rgba(15,23,42,.11);
-  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.07); --shadow-hover: 0 2px 4px rgba(15,23,42,.06), 0 20px 44px rgba(29,78,216,.16);
+  --bg: #f4f8ee; --bg-2: #e6eeda; --fg: #14200f; --muted: #46543c; --panel: #ffffff;
+  --accent: #566a34; --green: #566a34; --accent-strong: #35431f; --on-accent: #ffffff; --accent2: #63783d; --accent3: #46664a;
+  --green-dim: #bccbaa; --line: #d8e4c8; --tint: rgba(99,120,61,.10); --glow: rgba(99,120,61,.22); --glass: rgba(255,255,255,.7);
+  --grad: linear-gradient(135deg, #63783d, #43542a); --grad-text: linear-gradient(110deg, #14200f 5%, #566a34 55%, #63783d 100%);
+  --orb1: rgba(127,166,83,.30); --orb2: rgba(207,224,188,.60); --orb3: rgba(153,205,133,.24); --dot: rgba(20,32,15,.12);
+  --shadow: 0 1px 2px rgba(20,32,15,.05), 0 10px 30px rgba(20,32,15,.08); --shadow-hover: 0 2px 4px rgba(20,32,15,.06), 0 20px 44px rgba(99,120,61,.20);
   --warn-fg: #7a4b00; --warn-bd: #d9a441; --ico-dark: #1f2937; --nav-bg: rgba(255,255,255,.93);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-family: var(--font); color-scheme: light;
 }
 html[data-theme="dark"] {
-  --bg: #080c1a; --bg-2: #0d1328; --fg: #e8ecf6; --muted: #a3aec7; --panel: #111830;
-  --accent: #8ab4ff; --green: #8ab4ff; --accent-strong: #c2d6ff; --on-accent: #0b1020; --accent2: #b79cff; --accent3: #5eead4;
-  --green-dim: #2c3757; --line: #222c4a; --tint: rgba(138,180,255,.10); --glow: rgba(138,180,255,.22); --glass: rgba(17,24,48,.62);
-  --grad: linear-gradient(135deg, #3b82f6, #8b5cf6); --grad-text: linear-gradient(110deg, #ffffff 5%, #8ab4ff 55%, #b79cff 100%);
-  --orb1: rgba(59,130,246,.32); --orb2: rgba(139,92,246,.26); --orb3: rgba(20,184,166,.16); --dot: rgba(148,163,184,.14);
+  --bg: #0f1a10; --bg-2: #132115; --fg: #eef4e8; --muted: #adbda0; --panel: #17261a;
+  --accent: #99cd85; --green: #99cd85; --accent-strong: #cfe0bc; --on-accent: #0f1a10; --accent2: #cfe0bc; --accent3: #7fa653;
+  --green-dim: #34482f; --line: #2a3d28; --tint: rgba(153,205,133,.10); --glow: rgba(153,205,133,.22); --glass: rgba(23,38,26,.62);
+  --grad: linear-gradient(135deg, #63783d, #48602e); --grad-text: linear-gradient(110deg, #ffffff 5%, #cfe0bc 40%, #99cd85 70%, #7fa653 100%);
+  --orb1: rgba(127,166,83,.28); --orb2: rgba(99,120,61,.34); --orb3: rgba(153,205,133,.14); --dot: rgba(207,224,188,.12);
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.3); --shadow-hover: 0 2px 4px rgba(0,0,0,.5), 0 20px 44px rgba(0,0,0,.5);
-  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(14,20,40,.92);
+  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(19,33,21,.92);
   color-scheme: dark;
 }
 /* o Matrix também usa as variáveis dos componentes novos */
@@ -60,7 +60,7 @@ html:not([data-theme="matrix"]) .portrait-frame { padding: 5px; border-radius: 4
 html:not([data-theme="matrix"]) .portrait img { width: clamp(220px, 34vw, 380px); border: 0; border-radius: 39px; box-shadow: none; background: var(--panel) }
 html:not([data-theme="matrix"]) .stats { gap: 1rem; margin: 1rem 0 0; padding: 0; border: 0 }
 html:not([data-theme="matrix"]) .stats > div { min-width: 9.5rem; padding: 1rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px) }
-html:not([data-theme="matrix"]) .stats dd { font-size: 2.4rem; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none }
+html:not([data-theme="matrix"]) .stats dd { font-size: 2.4rem; line-height: 1.1; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none }
 html:not([data-theme="matrix"]) .stats dt { color: var(--muted); text-shadow: none; letter-spacing: .08em }
 
 /* ---------- seções abertas, com número e título grande ---------- */
@@ -82,12 +82,12 @@ html:not([data-theme="matrix"]) .card:hover h3 a, html:not([data-theme="matrix"]
 html:not([data-theme="matrix"]) .card .body { gap: .55rem; padding: 1.1rem 1.25rem 1.3rem }
 html:not([data-theme="matrix"]) .card .more { margin-top: auto }
 /* arte do projeto: fundo escuro nos dois modos (os logos dos repositórios são claros) */
-html:not([data-theme="matrix"]) .art, html:not([data-theme="matrix"]) .part { border-color: var(--line); background: radial-gradient(circle at 50% 40%, rgba(138,180,255,.28), transparent 70%), linear-gradient(135deg, #0f172a, #1e1b4b) }
+html:not([data-theme="matrix"]) .art, html:not([data-theme="matrix"]) .part { border-color: var(--line); background: radial-gradient(circle at 50% 40%, rgba(153,205,133,.24), transparent 70%), linear-gradient(135deg, #0d170e, #24361f) }
 html:not([data-theme="matrix"]) .art { height: 150px; border-bottom: 0 }
 html:not([data-theme="matrix"]) .art img { height: 96px }
-html:not([data-theme="matrix"]) .emblem { fill: #8ab4ff; filter: none }
+html:not([data-theme="matrix"]) .emblem { fill: #99cd85; filter: none }
 html:not([data-theme="matrix"]) .art img, html:not([data-theme="matrix"]) .part img { filter: none }
-html:not([data-theme="matrix"]) .lang { right: .75rem; bottom: .6rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #e2e8f0; font-size: .75rem; backdrop-filter: blur(6px) }
+html:not([data-theme="matrix"]) .lang { right: .75rem; bottom: .6rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #eef4e8; font-size: .75rem; backdrop-filter: blur(6px) }
 html:not([data-theme="matrix"]) .tags li { background: var(--tint); border-color: var(--line) }
 html:not([data-theme="matrix"]) .tags li:hover { background: var(--tint) }
 html:not([data-theme="matrix"]) .status { color: var(--warn-fg); border-color: var(--warn-bd) }

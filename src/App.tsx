@@ -110,13 +110,13 @@ export default function App() {
     if (wipeOn.current) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [])
 
-  // Pílula azul (só no Matrix): os olhos fecham, o visual volta ao comum por baixo, piscam uma vez e abrem.
+  // Pílula azul (só no Matrix): os olhos fecham, o visual volta ao comum por baixo e eles abrem.
   const wakeUp = useCallback(() => {
     const flip = () => { setMatrix(false); saveMatrix(false); window.scrollTo(0, 0) }
     if (!fx) return flip()
     setWaking(true)
-    window.setTimeout(flip, 1200)
-    window.setTimeout(() => setWaking(false), 2700)
+    window.setTimeout(flip, 1150)
+    window.setTimeout(() => setWaking(false), 2400)
   }, [fx])
 
   // Pílula vermelha do rodapé: a chuva padrão desce por cima da página, o visual troca por baixo e ela fica de fundo.
