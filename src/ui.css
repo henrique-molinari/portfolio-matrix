@@ -40,6 +40,9 @@
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
 
+/* sem o quadrado azul que o navegador do celular pinta por cima do que é tocado (o foco por teclado continua visível) */
+html { -webkit-tap-highlight-color: transparent }
+
 /* claro/escuro: o visual novo é recortado num círculo que cresce a partir do botão (--bx, --by, --br) */
 html.bubbling::view-transition-old(root) { animation: none; mix-blend-mode: normal }
 html.bubbling::view-transition-new(root) { mix-blend-mode: normal; animation: bubble .7s cubic-bezier(.45, 0, .2, 1) both }

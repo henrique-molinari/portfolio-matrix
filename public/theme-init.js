@@ -6,7 +6,7 @@
     if (s !== 'light' && s !== 'dark') s = 'dark'; // padrão: escuro
     var t = localStorage.getItem('pm_matrix') === '1' ? 'matrix' : s;
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', { light: '#f4f8ee', dark: '#0f1a10', matrix: '#000000' }[t]);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', { light: '#f4f8ee', dark: '#08131a', matrix: '#000000' }[t]);
   } catch (e) { document.documentElement.dataset.theme = 'light'; }
 })();
 
