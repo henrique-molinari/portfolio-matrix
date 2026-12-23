@@ -7,9 +7,12 @@ const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu v
 interface Assets { script: Script; sheet: HTMLImageElement }
 
 async function load(): Promise<Assets> {
+  const r = await fetch(publicUrl('pill/cena.json'), { cache: 'no-cache' })
+  if (!r.ok) throw new Error(String(r.status))
+  const script = await r.json() as Script
   const sheet = new Image()
-  sheet.src = publicUrl('pill/cena.webp')
-  const [script] = await Promise.all([fetch(publicUrl('pill/cena.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Script> }), sheet.decode()])
+  sheet.src = `${publicUrl('pill/cena.webp')}?v=${script.v}`
+  await sheet.decode()
   return { script, sheet }
 }
 

@@ -8,6 +8,7 @@
 export const PX = 2
 
 export interface Script {
+  v: string                       // versão da planilha; vai no endereço dela para nenhum cache misturar versões
   fps: number; w: number; h: number; cx: number; ground: number; portalX: number
   walk: number                    // quadro em que ele já saiu do portal (a câmera começa a acompanhar)
   zoom: [number, number]          // aproximação final: o chão some

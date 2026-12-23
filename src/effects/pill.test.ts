@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BUBBLE, cameraAt, framesFor, layoutFor, PX, type Script } from './pill'
@@ -11,6 +12,9 @@ describe('cena da pílula', () => {
       expect(d).toBeGreaterThanOrEqual(0)
       expect(d).toBeLessThanOrEqual(2)
     }
+  })
+  it('o roteiro aponta para a versão certa da imagem', () => {
+    expect(s.v).toBe(createHash('md5').update(readFileSync('public/pill/cena.webp')).digest('hex').slice(0, 8))
   })
   it('é curta: menos de 5 segundos do portal à pílula', () => {
     expect(s.seq.length / s.fps).toBeLessThan(5)

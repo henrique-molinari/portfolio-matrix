@@ -47,6 +47,7 @@ if __name__ == '__main__':
     last = ps[-1][2]
     k = Z * last['zoom']
     pill = [round((-28 + 11.5 * .56) * k + last['pan'][0]), round((-107 - 3 * .56) * k + last['pan'][1] + GROUND)]
-    json.dump(dict(fps=FPS, w=W, h=H, cx=CX, ground=GROUND, portalX=PCX, walk=round(G * FPS), zoom=[round(C * FPS), round((C + .6) * FPS)], pill=pill, rects=rects, seq=seq),
+    v = hashlib.md5((dst / 'cena.webp').read_bytes()).hexdigest()[:8]   # muda o endereço da imagem a cada versão (cache)
+    json.dump(dict(v=v, fps=FPS, w=W, h=H, cx=CX, ground=GROUND, portalX=PCX, walk=round(G * FPS), zoom=[round(C * FPS), round((C + .6) * FPS)], pill=pill, rects=rects, seq=seq),
               open(dst / 'cena.json', 'w'), separators=(',', ':'))
     print('quadros unicos', len(rects), 'planilha', sheet.shape, 'webp KB', (dst / 'cena.webp').stat().st_size // 1024, 'json KB', (dst / 'cena.json').stat().st_size // 1024, 'pilula', pill)
