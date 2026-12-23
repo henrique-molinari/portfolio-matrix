@@ -52,7 +52,7 @@ export function buildTimeline(dist: number, scale = 1): Timeline {
     if (last && Math.abs(last.start + last.len - i * frameMs) < 1e-6) last.len += frameMs
     else runs.push({ start: i * frameMs, len: frameMs })
   })
-  const eff = runs.reduce((a, x) => a + Math.max(0, x.len - r), 0)
+  const eff = runs.reduce((a, x) => a + Math.max(0, x.len - Math.min(r, x.len / 2)), 0)
   const v = eff > 0 ? dist / eff : 0
   return { steps, frameMs, runs, v, dist, total: steps.length * frameMs, loops }
 }

@@ -59,8 +59,10 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
       f.style.opacity = '1'
       let elapsed = 0, last = performance.now()
       const tick = (now: number) => {
-        elapsed += Math.min(now - last, 64) // aba escondida não adianta o tempo; engasgo não vira salto
+        const dt = now - last
         last = now
+        if (document.hidden) { raf = requestAnimationFrame(tick); return } // aba escondida: pausa
+        elapsed += Math.min(dt, 64) // engasgo não vira salto
         paint(frameAt(tl, elapsed), dist - offsetAt(tl, elapsed))
         if (isDone(tl, elapsed)) { paint(PILL.frames - 1, 0); setPlayed(true); return }
         raf = requestAnimationFrame(tick)
