@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { frameAt, isLastFrame, PILL, spritePos, walkProgress } from './pill'
+import { buildTimeline, frameAt, isDone, offsetAt, PILL, spritePos, type Timeline } from './pill'
 import { publicUrl } from '../sections/shared'
 
 const SHEET = publicUrl('pill/sprite.webp')
@@ -24,13 +24,15 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   /** Quanto ele anda do portal (beira esquerda do palco) até o lugar final. */
   const startDist = useCallback(() => Math.max(0, (fig.current?.offsetLeft ?? 0) - 4), [])
 
-  const paint = useCallback((frame: number, dist: number) => {
+  /** Quadro (troca em ritmo de desenho) e posição (contínua, a cada rAF). `left` = quanto falta andar. */
+  const paint = useCallback((frame: number, left: number) => {
     const s = spr.current, f = fig.current
     if (!s || !f) return
     const { x, y } = spritePos(frame)
     s.style.backgroundPosition = `${x}% ${y}%`
-    f.style.transform = `translateX(${(-(1 - walkProgress(frame)) * dist).toFixed(1)}px)`
+    f.style.transform = `translate3d(${(-left).toFixed(2)}px,0,0)`
   }, [])
+  const scale = useCallback(() => (spr.current?.offsetWidth ?? PILL.cellW) / PILL.cellW, [])
 
   // 1) quando o rodapé se aproxima da tela, baixa a planilha; 2) quando aparece de verdade, toca uma vez.
   useEffect(() => {
@@ -53,14 +55,14 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
       if (cancelled || started.current) return
       started.current = true
       const dist = startDist()
+      const tl: Timeline = buildTimeline(dist, scale())
       f.style.opacity = '1'
       let elapsed = 0, last = performance.now()
       const tick = (now: number) => {
-        elapsed += Math.min(now - last, 100) // aba escondida não adianta o tempo
+        elapsed += Math.min(now - last, 64) // aba escondida não adianta o tempo; engasgo não vira salto
         last = now
-        const frame = frameAt(elapsed)
-        paint(frame, dist)
-        if (isLastFrame(frame)) { setPlayed(true); return }
+        paint(frameAt(tl, elapsed), dist - offsetAt(tl, elapsed))
+        if (isDone(tl, elapsed)) { paint(PILL.frames - 1, 0); setPlayed(true); return }
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
@@ -73,7 +75,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     img.onerror = whenSeen
     img.src = SHEET
     return () => { cancelled = true; cancelAnimationFrame(raf); io?.disconnect() }
-  }, [near, still, paint, startDist])
+  }, [near, still, paint, startDist, scale])
 
   return (
     <section className="pill" aria-label="Convite para o modo Matrix">
