@@ -14,7 +14,11 @@ a:hover { color: #fff }
 .skip { position: fixed; left: .5rem; top: -4rem; z-index: 100; background: #000; padding: .5rem 1rem; border: 1px solid var(--accent) }
 .skip:focus { top: .5rem }
 
-.rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; opacity: .38; pointer-events: none }
+.rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; opacity: .38; pointer-events: none; transition: opacity .5s }
+/* entrada pela pílula: na frente de tudo (e sem deixar clicar no que está embaixo) */
+.rain.front, .rain.out { z-index: 80; pointer-events: auto }
+.rain.front { opacity: 1 }
+.rain.out { opacity: 0 }
 .crt { position: fixed; inset: 0; z-index: 50; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px),
               radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%) }

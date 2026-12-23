@@ -6,8 +6,9 @@ const SPEED = 0.45
 const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
 
 /** E1: chuva digital. Canvas fixo; pausa com aba oculta; DPR<=2; 30 fps no mobile; quadro estático em reduced-motion. */
-export function MatrixRain({ still }: { still: boolean }) {
+export function MatrixRain({ still, layer = '' }: { still: boolean; layer?: '' | 'front' | 'out' }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const curtain = useRef(layer === 'front') // nasceu na frente da página: a primeira leva desce junta, do topo
   useEffect(() => {
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
@@ -25,10 +26,12 @@ export function MatrixRain({ still }: { still: boolean }) {
       const mobile = w < 768
       size = mobile ? 18 : 16 // colunas mais largas no mobile = menos colunas
       cols = Math.ceil(w / size)
-      drops = Array.from({ length: cols }, () => Math.random() * -h / size)
+      drops = Array.from({ length: cols }, () => Math.random() * (curtain.current ? -12 : -h / size))
       speeds = Array.from({ length: cols }, () => (mobile ? 0.35 : 0.3) + Math.random() * 0.7)
       heads = Array.from({ length: cols }, pick)
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h)
+      // como cortina o fundo começa transparente: o rastro escurece a página aos poucos
+      if (!curtain.current) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h) }
+      curtain.current = false
       ctx.font = `${size}px "JetBrains Mono", monospace`
       ctx.textBaseline = 'top'
     }
@@ -83,5 +86,5 @@ export function MatrixRain({ still }: { still: boolean }) {
       window.removeEventListener('resize', onResize)
     }
   }, [still])
-  return <canvas ref={ref} className="rain" aria-hidden="true" data-testid="rain" />
+  return <canvas ref={ref} className={layer ? `rain ${layer}` : 'rain'} aria-hidden="true" data-testid="rain" />
 }

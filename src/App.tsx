@@ -18,7 +18,8 @@ import { useSecretTap } from './sections/useSecretTap'
 // O painel admin só é baixado quando alguém o abre (fora do JS inicial).
 const AdminPage = lazy(() => import('./admin/AdminPage'))
 // A chuva digital só é baixada no modo Matrix (o visual comercial não paga esse custo).
-const MatrixRain = lazy(() => import('./effects/MatrixRain').then((m) => ({ default: m.MatrixRain })))
+const loadRain = () => import('./effects/MatrixRain')
+const MatrixRain = lazy(() => loadRain().then((m) => ({ default: m.MatrixRain })))
 const UNLOCK_KEY = 'pm_unlock'
 const readUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1' } catch { return false } }
 
@@ -26,6 +27,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
   const [veil, setVeil] = useState(0)
+  const [intro, setIntro] = useState<'' | 'front' | 'out'>('') // entrada pela pílula: a chuva desce por cima da página
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
@@ -109,17 +111,28 @@ export default function App() {
     if (wipeOn.current) { setWipe((n) => n + 1); window.setTimeout(jump, 300) } else jump()
   }, [])
 
-  // Também é o que a pílula vermelha do rodapé faz (ela só aparece fora do Matrix): mesma entrada, mesma chuva.
   const toggleMatrix = useCallback(() => {
     const next = !matrix
     const flip = () => { setMatrix(next); saveMatrix(next); window.scrollTo(0, 0) }
     if (fx) { setVeil((n) => n + 1); window.setTimeout(flip, 280) } else flip() // fade simples, sem glifos
   }, [matrix, fx])
 
+  // Pílula vermelha do rodapé: a chuva padrão desce por cima da página, o visual troca por baixo e ela fica de fundo.
+  const takePill = useCallback(() => {
+    const flip = () => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }
+    if (!fx) return flip()
+    loadRain().then(() => {
+      setIntro('front')
+      window.setTimeout(flip, 2200)
+      window.setTimeout(() => setIntro('out'), 2500)
+      window.setTimeout(() => setIntro(''), 3100)
+    }, flip)
+  }, [fx])
+
   return (
     <>
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
-      {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
+      {(isMatrix || intro) && <Suspense fallback={null}><MatrixRain still={reduced} layer={intro} /></Suspense>}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       {isMatrix && <RainWipe trigger={wipe} />}
       <Veil trigger={veil} />
@@ -132,7 +145,7 @@ export default function App() {
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
             : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
-        {view === 'home' && !isMatrix && <PillScene onTake={toggleMatrix} reduced={reduced} />}
+        {view === 'home' && !isMatrix && <PillScene onTake={takePill} reduced={reduced} />}
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
     </>
