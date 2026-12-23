@@ -17,7 +17,7 @@ interface Props {
   showTheme: boolean
 }
 
-/** Barra superior do visual comercial. No celular: marca, botão de tema e botão de menu que abre uma lista de seções. */
+/** Barra superior do visual comercial. No celular: botão de menu (abre a lista de seções) e nome à esquerda, botão de tema à direita. */
 export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, showTheme }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
@@ -47,6 +47,11 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
     <header className="appbar">
       {open && <div className="sheet-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
       <div className="appbar-in">
+        {view === 'home' && (
+          <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen((o) => !o)}>
+            {open ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        )}
         <a className="brand" href="#/" onClick={top}>
           <span className="brand-name">{name}</span>
         </a>
@@ -65,11 +70,6 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
         )}
         <div className="bar-actions">
           {showTheme && <ThemeToggle scheme={scheme} onToggle={onToggleScheme} />}
-          {view === 'home' && (
-            <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen((o) => !o)}>
-              {open ? <CloseIcon /> : <MenuIcon />}
-            </button>
-          )}
         </div>
       </div>
     </header>

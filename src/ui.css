@@ -99,6 +99,7 @@ html[data-theme="matrix"] .marquee { display: none }
   .appbar { padding: .5rem .6rem 0 }
   .appbar-in { border-radius: 20px; padding: .4rem .45rem .4rem .5rem }
   .menu-btn { display: grid }
+  .menu-btn + .brand .brand-name { padding-left: 0 }
   .bar-actions { margin-left: auto }
   .project-nav + .bar-actions { margin-left: 0 }
   .appbar-in > .appnav:not(.project-nav) { display: none; position: absolute; left: 0; right: 0; top: calc(100% + .5rem); margin: 0; padding: .5rem; border-radius: 22px;
