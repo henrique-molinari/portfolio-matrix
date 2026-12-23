@@ -14,13 +14,13 @@ html:not([data-theme="matrix"]) {
   font-family: var(--font); color-scheme: light;
 }
 html[data-theme="dark"] {
-  --bg: #08131a; --bg-2: #0b1a21; --fg: #e9f6f2; --muted: #9fbab5; --panel: #0f2128;
-  --accent: #5fe0b4; --green: #5fe0b4; --accent-strong: #a5f3d6; --on-accent: #05130f; --accent2: #7dd3e8; --accent3: #34d399;
-  --green-dim: #24444a; --line: #1d383f; --tint: rgba(95,224,180,.10); --glow: rgba(95,224,180,.22); --glass: rgba(15,33,40,.62);
-  --grad: linear-gradient(135deg, #0e7c63, #0f6378); --grad-text: linear-gradient(110deg, #ffffff 5%, #a5f3d6 45%, #5fe0b4 70%, #7dd3e8 100%);
-  --orb1: rgba(16,185,129,.22); --orb2: rgba(14,116,144,.30); --orb3: rgba(95,224,180,.12); --dot: rgba(159,186,181,.12);
+  --bg: #09120c; --bg-2: #0d1a11; --fg: #edf7ef; --muted: #a3bcaa; --panel: #112016;
+  --accent: #4ade80; --green: #4ade80; --accent-strong: #a7f3bd; --on-accent: #04150a; --accent2: #86efac; --accent3: #22c55e;
+  --green-dim: #24492f; --line: #1e3a27; --tint: rgba(74,222,128,.10); --glow: rgba(74,222,128,.22); --glass: rgba(17,32,22,.62);
+  --grad: linear-gradient(135deg, #15803d, #166534); --grad-text: linear-gradient(110deg, #ffffff 5%, #bbf7d0 40%, #4ade80 75%, #22c55e 100%);
+  --orb1: rgba(34,197,94,.24); --orb2: rgba(21,128,61,.30); --orb3: rgba(74,222,128,.12); --dot: rgba(163,188,170,.12);
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.3); --shadow-hover: 0 2px 4px rgba(0,0,0,.5), 0 20px 44px rgba(0,0,0,.5);
-  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(11,25,31,.92);
+  --warn-fg: #f5d08a; --warn-bd: #8a6a22; --ico-dark: #e8ecf6; --nav-bg: rgba(13,26,17,.92);
   color-scheme: dark;
 }
 /* o Matrix também usa as variáveis dos componentes novos */
@@ -87,8 +87,8 @@ html:not([data-theme="matrix"]) .art { height: 150px; border-bottom: 0 }
 html:not([data-theme="matrix"]) .art img { height: 96px }
 html:not([data-theme="matrix"]) .emblem { fill: #99cd85; filter: none }
 html:not([data-theme="matrix"]) .art img, html:not([data-theme="matrix"]) .part img { filter: none }
-html[data-theme="dark"] .art, html[data-theme="dark"] .part { background: radial-gradient(circle at 50% 40%, rgba(95,224,180,.20), transparent 70%), linear-gradient(135deg, #07141a, #12333a) }
-html[data-theme="dark"] .emblem { fill: #5fe0b4 }
+html[data-theme="dark"] .art, html[data-theme="dark"] .part { background: radial-gradient(circle at 50% 40%, rgba(74,222,128,.22), transparent 70%), linear-gradient(135deg, #07130b, #14401f) }
+html[data-theme="dark"] .emblem { fill: #4ade80 }
 html:not([data-theme="matrix"]) .lang { right: .75rem; bottom: .6rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #eef4e8; font-size: .75rem; backdrop-filter: blur(6px) }
 html:not([data-theme="matrix"]) .tags li { background: var(--tint); border-color: var(--line) }
 html:not([data-theme="matrix"]) .tags li:hover { background: var(--tint) }

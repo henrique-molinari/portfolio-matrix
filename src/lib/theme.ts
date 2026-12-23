@@ -15,7 +15,7 @@ export function initialScheme(stored: string | null): Scheme {
 export const lookOf = (scheme: Scheme, matrix: boolean): Look => (matrix ? 'matrix' : scheme)
 
 /** Cor da barra do navegador no celular. */
-export const THEME_COLOR: Record<Look, string> = { light: '#f4f8ee', dark: '#08131a', matrix: '#000000' }
+export const THEME_COLOR: Record<Look, string> = { light: '#f4f8ee', dark: '#09120c', matrix: '#000000' }
 
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* sem storage: vale só nesta visita */ } }
