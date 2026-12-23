@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { bubble } from './effects/bubble'
 import { RainWipe } from './effects/RainWipe'
@@ -28,7 +28,7 @@ export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
   const [waking, setWaking] = useState(false) // saída pela pílula azul
-  const [intro, setIntro] = useState<'' | 'front' | 'out'>('') // entrada pela pílula: a chuva desce por cima da página
+  const [intro, setIntro] = useState<'' | 'front' | 'reveal'>('') // entrada pela pílula: a chuva cobre a página e depois o site surge sobre ela
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
@@ -123,22 +123,24 @@ export default function App() {
     window.setTimeout(() => setWaking(false), 2400)
   }, [fx])
 
-  // Pílula vermelha do rodapé: a chuva padrão desce por cima da página, o visual troca por baixo e ela fica de fundo.
+  // Pílula vermelha do rodapé: a chuva padrão desce até cobrir a tela inteira; só então o visual troca, escondido, e o site
+  // vai aparecendo enquanto a chuva recua para o fundo.
   const takePill = useCallback(() => {
     const flip = () => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }
     if (!fx) return flip()
-    loadRain().then(() => {
-      setIntro('front')
-      window.setTimeout(flip, 2200)
-      window.setTimeout(() => setIntro('out'), 2500)
-      window.setTimeout(() => setIntro(''), 3100)
-    }, flip)
+    loadRain().then(() => setIntro('front'), flip)
   }, [fx])
+  const onCovered = useCallback(() => {
+    window.setTimeout(() => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }, 150)
+    window.setTimeout(() => setIntro('reveal'), 450)
+    window.setTimeout(() => setIntro(''), 2250)
+  }, [])
+  useLayoutEffect(() => { document.documentElement.classList.toggle('arriving', intro === 'reveal') }, [intro])
 
   return (
     <>
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
-      {(isMatrix || intro) && <Suspense fallback={null}><MatrixRain still={reduced} layer={intro} /></Suspense>}
+      {(isMatrix || intro) && <Suspense fallback={null}><MatrixRain still={reduced} layer={intro} onCovered={onCovered} /></Suspense>}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       {isMatrix && <RainWipe trigger={wipe} />}
       {waking && <div className="wake" aria-hidden="true"><i /><i /></div>}
