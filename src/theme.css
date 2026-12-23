@@ -56,10 +56,6 @@ html:not([data-theme="matrix"]) .portrait { position: relative; justify-self: ce
 html:not([data-theme="matrix"]) .portrait::before { inset: -14% -10%; border-radius: 50%; background: radial-gradient(circle, var(--orb1), var(--orb2) 45%, transparent 70%); filter: none; opacity: 1; z-index: -1 }
 html:not([data-theme="matrix"]) .portrait-frame { padding: 5px; border-radius: 44px; background: var(--grad); box-shadow: var(--shadow-hover) }
 html:not([data-theme="matrix"]) .portrait img { width: clamp(220px, 34vw, 380px); border: 0; border-radius: 39px; box-shadow: none; background: var(--panel) }
-html:not([data-theme="matrix"]) .stats { gap: 1rem; margin: 1rem 0 0; padding: 0; border: 0 }
-html:not([data-theme="matrix"]) .stats > div { min-width: 9.5rem; padding: 1rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px) }
-html:not([data-theme="matrix"]) .stats dd { font-size: 2.4rem; line-height: 1.1; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none }
-html:not([data-theme="matrix"]) .stats dt { color: var(--muted); text-shadow: none; letter-spacing: .08em }
 
 /* ---------- seções abertas, com número e título grande ---------- */
 html:not([data-theme="matrix"]) #conteudo > .panel { margin: 4.5rem 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; scroll-margin-top: 6rem }
@@ -115,9 +111,6 @@ html:not([data-theme="matrix"]) .cta .btn { padding: .75rem 1.35rem }
   html:not([data-theme="matrix"]) .hero .lead { max-width: 30ch }
   html:not([data-theme="matrix"]) .portrait { order: -1 }
   html:not([data-theme="matrix"]) .portrait img { width: clamp(180px, 56vw, 260px) }
-  html:not([data-theme="matrix"]) .stats { width: 100%; justify-content: center; gap: .75rem }
-  html:not([data-theme="matrix"]) .stats > div { flex: 1 1 8rem; min-width: 0; padding: .8rem 1rem; text-align: center }
-  html:not([data-theme="matrix"]) .stats dd { font-size: 1.9rem }
 }
 @media (max-width: 720px) {
   html:not([data-theme="matrix"]) { font-size: 15px }

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { content as c } from '../content'
-import { languagesByUse } from '../lib/projects'
 import { topicId, visibleSections } from '../lib/sections'
 import { shortText } from '../lib/text'
 import { useSecretTap } from './useSecretTap'
@@ -36,7 +35,6 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
   const { profile: p } = c
   useEffect(() => { if (p.fotoMatrix) new Image().src = publicUrl(p.fotoMatrix) }, [p.fotoMatrix]) // já deixa a outra foto no cache
   const tap = useSecretTap(onSecret) // 10 cliques rápidos em "portfólio" (modo Matrix) abrem o login do admin
-  const langs = (c.skills.find((g) => /linguagens/i.test(g.categoria))?.itens.length) ?? languagesByUse(c.projects).length
   return (
     <header className="hero">
       <div className="hero-text">
@@ -56,12 +54,6 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
             <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
           </div>
         </figure>
-      )}
-      {c.projects.length > 0 && (
-        <dl className="stats">
-          <div><dt>projetos em destaque</dt><dd>{c.projects.length}</dd></div>
-          {langs > 0 && <div><dt>linguagens</dt><dd>{langs}</dd></div>}
-        </dl>
       )}
       <TechMarquee />
     </header>

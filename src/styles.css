@@ -98,10 +98,6 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .hero .prompt { letter-spacing: .08em; text-transform: lowercase }
 .hero .cursor { animation: blink 1s steps(1) infinite }
 .cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 0 }
-.stats { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 2.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid rgba(0,143,42,.5) }
-.stats div { display: grid; gap: .1rem }
-.stats dt { font-size: .8rem; color: var(--muted); order: 2; text-transform: uppercase; letter-spacing: .1em }
-.stats dd { margin: 0; font-size: 2rem; font-weight: 700; color: var(--green); text-shadow: 0 0 14px var(--glow) }
 
 .panel { border: 1px solid rgba(0,143,42,.7); border-radius: 12px; padding: 1.6rem; margin: 2rem 0;
   background: linear-gradient(180deg, rgba(4,16,8,.93), rgba(1,7,3,.93)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -132,8 +128,7 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
   .hero, .panel { animation: none !important }
   .btn:hover, .card:hover, .card:focus-within, .tags li:hover { transform: none }
 }
-.hero .prompt, .hero .lead, .hero .muted, .stats dt { text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000 }
-.stats dd { background: none }
+.hero .prompt, .hero .lead, .hero .muted { text-shadow: 0 0 4px #000, 0 0 10px #000, 0 0 18px #000 }
 
 /* ===== Cartões clicáveis e página de projeto ===== */
 .card { position: relative }
@@ -208,9 +203,7 @@ body { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,255,65,.1
 .pager .btn { text-align: left }
 
 /* Hero: foto centralizada com o bloco de texto (as estatísticas ocupam a linha de baixo, em toda a largura) */
-.hero .stats { grid-column: 1 / -1; margin-top: .5rem }
 .portrait { align-self: center }
-@media (max-width: 720px) { .hero .stats { margin-top: 0 } }
 .hero .prompt { user-select: none; -webkit-user-select: none }
 
 /* ===== Celular e telas estreitas (só até 720px; o desktop não muda) ===== */
@@ -240,10 +233,6 @@ img, svg { max-width: 100% }
   .hero .muted { font-size: .85rem }
   .cta { justify-content: center; gap: .5rem; margin-top: 1rem }
   .cta .btn { min-height: 40px; justify-content: center; font-size: .85rem; padding: .5rem 1rem }
-  .hero .stats { width: 100%; justify-content: center; gap: .75rem 2rem; margin-top: 0; padding-top: .9rem }
-  .stats div { text-align: center }
-  .stats dd { font-size: 1.4rem }
-  .stats dt { font-size: .66rem }
 
   /* seções */
   .panel { margin: 1rem 0; padding: 1rem .9rem 1.1rem; border-radius: 12px; scroll-margin-top: 1rem }
