@@ -196,6 +196,7 @@ def simulate():
                     head_rot=float(.06 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .015 * sw),
                     zoom=float(zz), pan=(rx - root + PANX * zp, PANY * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
                     elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
+        pose['front'] = (float(ease(t, S + .02, S + .30)), float(zp))
         if 0 <= t - (C + .84) <= .45:
             pose['glint'] = (t - C - .84) / .45
         out.append((t, root, pose))

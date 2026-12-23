@@ -58,6 +58,9 @@ def draw_leg(cv, hip, foot, tau, near):
     cv.shape(cv.poly(f(sole)), SHOE, details=[(cv.poly(f(up)), SHOE_HI)])
 
 
+_A = np.linspace(0, 2 * np.pi, 40)
+
+
 def near_cuff(cv, c, wr):
     x, y = cv.xy(c)
     return np.hypot(GX[..., 0] - x, GY[..., 0] - y) < (wr * 2.4) * cv.k
@@ -114,23 +117,26 @@ class Panel:
         return d
 
 
-def collar(cv, neck, col, tip, lap, s, lit, tip0=None):
+def collar(cv, neck, col, tip, lap, s, lit, tip0=None, top_clip=None):
     """Gola levantada e lapela recortada. s: -1 lado de perto (esquerda), 1 lado de longe. `tip0`: ponta em repouso (a gola não estica quando a aba abre)."""
     o = lambda p, x, y: np.asarray(p, float) + (x * s, y)
     tip0 = tip if tip0 is None else tip0
     notch = o(tip0, -6.0, -4.6)
-    lapel = [o(neck, -1, 3), notch, o(tip, 1.4, -5.4), o(tip, .4, 0), lerp(o(tip, 0, 0), lap, .55) + (1.3 * s, 0), np.asarray(lap, float)]
-    cv.shape(cv.poly(lapel), LAPEL if lit else COAT, details=[
+    if top_clip is None:
+        lapel = [o(neck, -1, 3), notch, o(tip, 1.4, -5.4), o(tip, .4, 0), lerp(o(tip, 0, 0), lap, .55) + (1.3 * s, 0), np.asarray(lap, float)]
+        cv.shape(cv.poly(lapel), LAPEL if lit else COAT, details=[
         (cv.poly([o(neck, -1, 3), lerp(o(neck, -1, 3), notch, .55), lerp(notch, lap, .55), np.asarray(lap, float)]), COAT if lit else COAT_SH),
         (cv.line([o(tip, .1, -4.2), o(tip, -1.0, 0), lerp(o(tip, -1.6, 0), lap, .55), lerp(o(tip, -1.6, 0), lap, .9)], .5), EDGE if lit else COAT_GLOSS)])
     top = [o(neck, -.5, 4), o(neck, 0, -5.5), o(col, .5, -4.5), o(col, 4.0, 1.5), o(tip0, -.6, -7.0), notch]
-    cv.shape(cv.poly(top), LAPEL if lit else COAT, details=[
+    cv.shape(cv.poly(top), LAPEL if lit else COAT, clip=top_clip, details=[
         (cv.poly([o(neck, -1, 5), o(neck, -1, -6), o(neck, 2.6, -6), lerp(o(neck, 3.2, 0), notch, .8)]), COAT_SH),
         (cv.line([o(col, 2.8, 1.2), o(tip0, -1.6, -8.0)], .5), EDGE if lit else COAT_GLOSS)])
 
 
-def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip=None, r0=8.0, wrist_gap=5.5, elbow=None, re=7.0):
-    """Manga com punho. `hand` = centro da mão. Devolve o ângulo do antebraço."""
+def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip=None, r0=8.0, wrist_gap=5.5, elbow=None, re=7.0, sew=None, front=None):
+    """Manga com punho. `hand` = centro da mão. Devolve o ângulo do antebraço.
+    `sew` = (máscara do casaco, ponto da gola, até onde a manga se funde): a manga nasce do ombro do casaco, sem contorno próprio ali.
+    `front` = (peso, cotovelo, raio do cotovelo, centro da boca, rx, ry): braço apontado para a câmera, com a boca da manga de frente."""
     sh, hand = np.asarray(sh, float), np.asarray(hand, float)
     el = ik(sh, hand, l[0], l[1] + wrist_gap, side)
     if elbow is not None:
@@ -140,18 +146,31 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
     wr_p = hand - u * wrist_gap
     pts = [sh, lerp(sh, el, .5), el, lerp(el, wr_p, .5), wr_p]
     rad = [r0, max(7.6, re * .95), re, (re + wr) / 2 + .4, wr + .5]
+    fw = front[0] if front else 0.0
+    if fw > 0:
+        _, fe, fr, fc, frx, fry = front
+        el = lerp(el, fe, fw)
+        pts = [sh, lerp(sh, el, .5), el, lerp(pts[3], lerp(fe, fc, .5), fw), lerp(wr_p, fc, fw)]
+        rad = [r0, *(float(lerp(a, b, fw)) for a, b in zip(rad[1:], ((r0 + fr) / 2, fr, (fr + fry) / 2 + 1, fry + 1.2)))]
     m = cv.limb(pts, rad)
+    if fw > 0:
+        oval = lambda k, dy=0.0: cv.poly(lerp(wr_p, fc, fw) + np.stack([np.cos(_A) * lerp(wr, frx, fw) * k, np.sin(_A) * lerp(wr, fry, fw) * k + dy], -1))
+        m = m | oval(1.0, 1.2)
+    if sew:     # o ombro desce da gola numa linha só
+        m = m | cv.limb([sh, lerp(sh, sew[1], .55), sew[1]], [r0, r0 * .62, 2.2])
     n = np.array([-u[1], u[0]])
     cut = ((GX[..., 0] + .0 - cv.xy(wr_p + u * 1.2)[0]) * u[0] + (GY[..., 0] - cv.xy(wr_p + u * 1.2)[1]) * u[1]) < 0
     near_wrist = np.hypot(GX[..., 0] - cv.xy(wr_p)[0], GY[..., 0] - cv.xy(wr_p)[1]) < (wr + 3) * cv.k
-    m = m & (cut | ~near_wrist)
+    if fw < .35:
+        m = m & (cut | ~near_wrist)
     big = wr / 5.6
+    a1 = (el - sh) / (np.hypot(*(el - sh)) + 1e-9)
     lit = np.array([-.62, -.78])          # de onde vem a luz
     up = n if n @ lit > 0 else -n
     core = cv.limb([q + lit * r * .42 for q, r in zip(pts, rad)], [r * .86 for r in rad])      # o que sobra fora é a sombra
-    light = cv.limb([q + lit * r * .40 for q, r in zip(pts[:4], rad)], [r * f for r, f in zip(rad, (.46, .42, .34, .20))])
+    lp = [lerp(sh, el, .22 if sew else 0)] + pts[1:4]
+    light = cv.limb([q + lit * r * .40 for q, r in zip(lp, rad)], [r * f for r, f in zip(rad, (.22 if sew else .46, .42, .34, .20))])
     gloss = cv.limb([q + lit * r * .55 for q, r in zip(pts[1:4], rad[1:])], [r * f for r, f in zip(rad[1:], (.07, .15, .05))])
-    a1 = (el - sh) / (np.hypot(*(el - sh)) + 1e-9)
     inner = -(a1 - u) if np.hypot(*(a1 - u)) > .25 else -up      # lado de dentro da dobra
     inner = -inner / (np.hypot(*inner) + 1e-9)
     creases, soft = [], float(np.clip((10 - re) / 2, 0, 1))      # na manga ampliada do fim o braço já não está dobrado
@@ -167,8 +186,33 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
     stitch = cv.line([c1 + n * 12 * big, c1 - n * 12 * big], .5)
     dark, mid = (COAT_DEEP, COAT_SH) if base == COAT else (COAT_DEEP, COAT_DEEP)
     det = [(~core, mid), (light, hi), (gloss, COAT_GLOSS if base == COAT else hi)] + [(q, dark) for q in creases] + [(band, base), (band & ~core, mid), (band & light, hi), (stitch, hi), (cuff, INK)]
+    if fw >= .35:   # de frente: sem a faixa do punho; dobras saem da axila
+        det = [(~core, mid), (light, hi)]
+        for q, w in (((.30, 1.02), .9), ((.62, .92), .8), ((-.25, 1.08), .7)):
+            o = fc + np.array([q[0] * frx, q[1] * fry])
+            det.append((cv.poly([o + (-w, 0), o + (w, 0), lerp(o, el + (fr * .55, fr * .75), .62)]), dark))
     cv.shape(m, base, clip=clip, details=det)
+    if sew:
+        coat, _, reach = sew
+        px, py = (GX[..., 0] - cv.xy(sh)[0]) / cv.k, (GY[..., 0] - cv.xy(sh)[1]) / cv.k
+        L = np.hypot(*(el - sh)) + 1e-9
+        t = (px * a1[0] + py * a1[1]) / L                       # posição ao longo do braço: 0 ombro, 1 cotovelo
+        ex, ey = px - (el - sh)[0], py - (el - sh)[1]
+        fore = (ex * u[0] + ey * u[1] > re * .5) & (np.abs(ex * n[0] + ey * n[1]) < re * 1.25) & (fw < .35)      # antebraço: continua contornado
+        ring = m & ~binary_erosion(m, DISK, border_value=1) & binary_erosion(coat, DISK) & ~fore
+        if clip is not None:
+            ring &= clip
+        cv.rgb[ring & (t < reach)] = COAT                       # tecido contínuo
+        cv.rgb[ring & (t >= reach) & (t < reach + .45)] = COAT_DEEP     # dobra da axila
+        nn = np.array([-a1[1], a1[0]])
+        arc = np.linspace(-1, 1, 9)
+        seam = cv.line([sh + a1 * (r0 * .30 + 2.0 * (1 - q * q)) + nn * r0 * .95 * q for q in arc], .7)
+        cv.paint(seam & m & binary_erosion(m, DISK), COAT_SH, clip)     # costura da cava
     # boca da manga: elipse escura de onde a mão sai
+    if fw >= .35:
+        for k, dy, col in ((1.0, 0, INK), (.955, 0, LAPEL), (.90, -.2, EDGE), (.87, -.3, LAPEL), (.80, -.7, INK), (.76, -.9, LINING)):
+            cv.paint(oval(k, dy) & m, col, clip)
+        return np.arctan2(u[1], u[0]), el, wr_p
     ang = np.linspace(0, 2 * np.pi, 20)
     mouth = cv.poly(wr_p + u * .4 + n * (wr - .4) * np.cos(ang)[:, None] + u * wr * .30 * np.sin(ang)[:, None])
     cv.paint(mouth & m, LINING, clip)
@@ -260,7 +304,7 @@ def draw(p):
 
     # frente do casaco, lado de perto
     near_poly = [G['neck_n'], G['col_n'], G['out_n'], G['arm_n'], (G['arm_n'] + G['hem_no']) / 2 + (-1, 0), G['hem_no'], (G['hem_no'] * .45 + G['hem_ni'] * .55) + (0, 3), G['hem_ni'], (G['wai_n'] + G['hem_ni']) / 2 + (1, 0), G['wai_n'], G['lap_n'], (G['neck_n'] + G['lap_n']) / 2 + (0, -1)]
-    m = cv.poly(near_poly)
+    m = coat_n = cv.poly(near_poly)
     cv.shape(m, COAT, details=near_cloth.details(True))
     cast = cv.poly([G['neck_n'], G['tip_n'] + (-3, -4), G['tip_n'] + (-1.5, 2.5), G['lap_n'] + (-1.5, 3), G['lap_n']])
     cv.paint(cast & binary_erosion(m, DISK), COAT_DEEP)
@@ -273,7 +317,12 @@ def draw(p):
         hn = np.asarray(p['hand_n'], float)
         wr = 5.6 if not big else max(5.6, 5.6 * (big / .24) ** .95)
         gap = (p.get('gap') or 5.5) if not big else max(6.0, 45 * big)
-        a, el, wp = draw_arm(cv, s_n, hn, p.get('side_n', 1), wr=wr, wrist_gap=gap, r0=8.4, re=7.0 + max(0, big - .26) * 13, elbow=p.get('elbow_n'), clip=ic)
+        fw, ap = p.get('front', (0.0, 0.0))      # peso da pose de frente; quanto a câmera já se aproximou
+        front = (fw, body(lerp((-32, -73), (-28, -73), ap)), float(lerp(8.0, 13.0, ap)), hn + np.array([-9.0, 42.0]) * big, 35.0 * big, 27.0 * big) if fw > 0 else None
+        a, el, wp = draw_arm(cv, s_n, hn, p.get('side_n', 1), wr=wr, wrist_gap=gap, r0=8.4, re=7.0 + max(0, big - .26) * 13, elbow=p.get('elbow_n'), clip=ic,
+                             sew=(coat_n, G['col_n'] + (1.5, 2.2), lerp(.55, .95, tau)), front=front)
+        free = np.ones((H, W), bool) if hm is None else ~binary_dilation(hm, DISK)
+        collar(cv, G['neck_n'], G['col_n'], G['tip_n'], G['lap_n'], -1, True, top_clip=free)      # a gola fica por cima do ombro
         if big:
             place(cv, HAND, (49.4, 102), hn, big * 1.14, p.get('pill_rot', 0.0), SKIN_INK, clip=ic)
         elif gun:
@@ -282,7 +331,7 @@ def draw(p):
             place(cv, FIST, (57.5, 128), hn, 1.0, a - np.pi / 2, SKIN_INK, clip=ic)
 
     inside = p.get('inside', 0)
-    ic = None
+    ic = hm = None
     if inside:  # mão dentro do casaco: o que passa da aba fica escondido atrás dela
         ic = cv.poly([(-60, -170), (G['out_f'][0] - 2, -170), G['out_f'] + (-2, 0), G['arm_f'] + (-2, 0), G['hem_fo'] + (-2, 0), (-60, G['hem_fo'][1])])
     if inside:
