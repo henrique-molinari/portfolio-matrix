@@ -150,6 +150,11 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 .pill-stage canvas { position: absolute; left: 0; bottom: 0; color: var(--line); image-rendering: pixelated }
 .pill-hit { position: absolute; width: 44px; height: 72px; margin: 0 0 -36px -22px; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: pill-glow 1.8s ease-in-out 3 }
 .pill-hit:hover { box-shadow: 0 0 0 5px rgba(255, 60, 60, .45), 0 0 28px 8px rgba(255, 40, 40, .5); animation: none }
+/* lado Matrix: brilho azul na pílula e um contorno verde para o casaco preto não sumir no fundo */
+.pill.blue .pill-hit { animation-name: pill-glow-blue }
+.pill.blue .pill-hit:hover { box-shadow: 0 0 0 5px rgba(60, 140, 255, .45), 0 0 28px 8px rgba(40, 120, 255, .5) }
+@keyframes pill-glow-blue { 50% { box-shadow: 0 0 0 5px rgba(60, 140, 255, .35), 0 0 26px 8px rgba(40, 120, 255, .45) } }
+.pill.blue canvas { filter: drop-shadow(0 0 3px rgba(0, 255, 65, .55)) }
 .pill-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
 @keyframes pill-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 60, 60, 0) } 50% { box-shadow: 0 0 26px 6px rgba(255, 50, 50, .5) } }
 .pill-ctl { position: absolute; right: 0; top: 0; min-height: 32px; padding: .2rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-size: .8rem; cursor: pointer }

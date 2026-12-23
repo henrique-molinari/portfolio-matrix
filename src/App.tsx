@@ -145,7 +145,7 @@ export default function App() {
           {view === 'admin' ? <Suspense fallback={<p className="muted">carregando…</p>}><AdminPage onExit={onExitAdmin} /></Suspense>
             : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} onToggleMatrix={toggleMatrix} /><Sections /></>}
         </main>
-        {view === 'home' && !isMatrix && <PillScene onTake={takePill} reduced={reduced} />}
+        {view === 'home' && <PillScene key={look} pill={isMatrix ? 'blue' : 'red'} onTake={isMatrix ? toggleMatrix : takePill} reduced={reduced} />}
         <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
       </div>
     </>

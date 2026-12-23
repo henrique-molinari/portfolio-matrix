@@ -15,6 +15,7 @@ describe('cena da pílula', () => {
   })
   it('o roteiro aponta para a versão certa da imagem', () => {
     expect(s.v).toBe(createHash('md5').update(readFileSync('public/pill/cena.webp')).digest('hex').slice(0, 8))
+    expect(s.vb).toBe(createHash('md5').update(readFileSync('public/pill/cena-azul.webp')).digest('hex').slice(0, 8))
   })
   it('cada px da arte ocupa um número inteiro de pixels do aparelho, sem passar do tamanho do palco', () => {
     for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3]) {

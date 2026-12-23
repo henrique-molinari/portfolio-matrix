@@ -3,16 +3,21 @@ import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, type Layout, type Scr
 import { publicUrl } from '../sections/shared'
 import { TerminalBubble } from './TerminalBubble'
 
-const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.'
+/** A mesma cena dos dois lados: vermelha (site comum, leva ao Matrix) e azul (no Matrix, leva de volta). */
+const PILLS = {
+  red: { sheet: 'pill/cena.webp', name: 'vermelha', goal: 'entrar no modo Matrix', label: 'Convite para o modo Matrix', speech: 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.' },
+  blue: { sheet: 'pill/cena-azul.webp', name: 'azul', goal: 'voltar ao site comum', label: 'Convite para voltar ao site comum', speech: 'Se tomar a pílula azul, fim da história. Vai acordar em sua cama e acreditar no que você quiser.' },
+} as const
+type Pill = keyof typeof PILLS
 
 interface Assets { script: Script; sheet: HTMLImageElement }
 
-async function load(): Promise<Assets> {
+async function load(pill: Pill): Promise<Assets> {
   const r = await fetch(publicUrl('pill/cena.json'), { cache: 'no-cache' })
   if (!r.ok) throw new Error(String(r.status))
   const script = await r.json() as Script
   const sheet = new Image()
-  sheet.src = `${publicUrl('pill/cena.webp')}?v=${script.v}`
+  sheet.src = `${publicUrl(PILLS[pill].sheet)}?v=${pill === 'blue' ? script.vb : script.v}`
   await sheet.decode()
   return { script, sheet }
 }
@@ -33,11 +38,12 @@ function drawGround(c: CanvasRenderingContext2D, w: number, y: number, cam: numb
 
 /**
  * Cena do rodapé: sai de um portal já andando, guarda a arma, tira a pílula vermelha do casaco e a oferece no meio do palco.
- * No fim aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix).
+ * No fim aparece o balão; clicar na pílula chama `onTake` (entrar no modo Matrix ou sair dele, conforme a cor).
  * O espaço do palco e do balão é reservado desde o início: nada na página se move. Pausa com a aba escondida ou fora da
  * tela; tem "pular" e "rever"; com "reduzir movimento" mostra direto o último quadro.
  */
-export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: boolean }) {
+export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake: () => void; reduced: boolean }) {
+  const { name, goal, label, speech } = PILLS[color]
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [assets, setAssets] = useState<Assets | null>(null)
@@ -53,13 +59,13 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     const el = stage.current
     if (!el) return
     let alive = true
-    const get = () => { load().then((a) => { if (alive) setAssets(a) }, () => { if (alive) setFailed(true) }) }
+    const get = () => { load(color).then((a) => { if (alive) setAssets(a) }, () => { if (alive) setFailed(true) }) }
     if (typeof IntersectionObserver === 'undefined') { get(); return () => { alive = false } }
     const near = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { near.disconnect(); get() } }, { rootMargin: '900px 0px' })
     const seen = new IntersectionObserver((e) => { visible.current = e[e.length - 1].intersectionRatio >= .45 }, { threshold: [0, .45, .6] })
     near.observe(el); seen.observe(el)
     return () => { alive = false; near.disconnect(); seen.disconnect() }
-  }, [])
+  }, [color])
 
   // composição para a largura do palco
   useLayoutEffect(() => {
@@ -118,13 +124,13 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   const replay = () => { frame.current = 0; setEnded(false) }
 
   if (failed) return null
-  const pill = assets && layout ? { left: (layout.end + assets.script.pill[0]) * layout.px, bottom: (assets.script.h - assets.script.pill[1]) * layout.px } : undefined
+  const hit = assets && layout ? { left: (layout.end + assets.script.pill[0]) * layout.px, bottom: (assets.script.h - assets.script.pill[1]) * layout.px } : undefined
   return (
-    <section className={`pill${done ? ' done' : ''}`} aria-label="Convite para o modo Matrix">
-      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * layout.px, width: BUBBLE } : undefined}><TerminalBubble text={SPEECH} on={done} still={reduced} /></div>
+    <section className={`pill ${color}${done ? ' done' : ''}`} aria-label={label}>
+      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * layout.px, width: BUBBLE } : undefined}><TerminalBubble text={speech} on={done} still={reduced} /></div>
       <div className="pill-stage" ref={stage}>
-        <canvas ref={canvas} width={1} height={146} role="img" aria-label="Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha" style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
-        {done && <button type="button" className="pill-hit" style={pill} onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}
+        <canvas ref={canvas} width={1} height={146} role="img" aria-label={`Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula ${name}`} style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
+        {done && <button type="button" className="pill-hit" style={hit} onClick={onTake} aria-label={`Pegar a pílula ${name} e ${goal}`} />}
         {!reduced && assets && <button type="button" className="pill-ctl" onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
       </div>
     </section>

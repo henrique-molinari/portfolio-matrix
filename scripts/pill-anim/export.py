@@ -3,6 +3,18 @@ import hashlib
 from anim import *
 
 WIDTH = 2048
+# tons da pílula vermelha -> azul (só a pílula usa essas cores: a segunda planilha sai por troca exata)
+BLUE = {'4d0d11': '0b1f4d', '5e1015': '0e2a5e', '8f161c': '163c8f', 'ab1c22': '1c4bab', 'e03131': '2f73e0', 'e8393a': '3b82e8', 'f4605a': '5aa0f4', 'ffd9d2': 'd2e6ff', 'fff0ea': 'eaf4ff'}
+
+
+def blue_pill(a):
+    out, n = a.copy(), 0
+    for red, blue in BLUE.items():
+        m = (a[..., :3] == srgb(red)).all(-1) & (a[..., 3] > 0)
+        out[..., :3][m] = srgb(blue)
+        n += int(m.sum())
+    assert n, 'nenhum pixel da pílula encontrado'
+    return out
 
 
 def trim(a):
@@ -46,10 +58,12 @@ if __name__ == '__main__':
     for f in dst.glob('cena*.webp'):
         f.unlink()
     Image.fromarray(sheet).save(dst / 'cena.webp', lossless=True, quality=100, method=6)
+    Image.fromarray(blue_pill(sheet)).save(dst / 'cena-azul.webp', lossless=True, quality=100, method=6)
     last = ps[-1][2]
     k = Z * last['zoom']
     pill = [round((-28 + 10.2 * 1.14 * .56) * k + last['pan'][0]), round((-107 + 1 * .56) * k + last['pan'][1] + GROUND)]
     v = hashlib.md5((dst / 'cena.webp').read_bytes()).hexdigest()[:8]   # muda o endereço da imagem a cada versão (cache)
-    json.dump(dict(v=v, fps=FPS, w=W, h=H, cx=CX, ground=GROUND, portalX=PCX, walk=round(G * FPS), zoom=[round(C * FPS), round((C + .6) * FPS)], pill=pill, rects=rects, seq=seq),
+    vb = hashlib.md5((dst / 'cena-azul.webp').read_bytes()).hexdigest()[:8]
+    json.dump(dict(v=v, vb=vb, fps=FPS, w=W, h=H, cx=CX, ground=GROUND, portalX=PCX, walk=round(G * FPS), zoom=[round(C * FPS), round((C + .6) * FPS)], pill=pill, rects=rects, seq=seq),
               open(dst / 'cena.json', 'w'), separators=(',', ':'))
     print('quadros unicos', len(rects), 'planilha', sheet.shape, 'webp KB', (dst / 'cena.webp').stat().st_size // 1024, 'json KB', (dst / 'cena.json').stat().st_size // 1024, 'pilula', pill)
