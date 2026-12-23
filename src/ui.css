@@ -156,10 +156,17 @@ html[data-theme="matrix"] .skill-tiles li.tech { border-radius: 4px; background:
 .pill-ctl:hover { border-color: var(--accent) }
 .pill-bubble { position: absolute; z-index: 1; top: 62px; visibility: hidden; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s }
 .pill.done .pill-bubble { visibility: visible; opacity: 1; transform: none }
-.pill-bubble p { margin: 0; padding: .85rem 1.05rem; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--fg); font-size: .95rem; line-height: 1.5; box-shadow: var(--shadow) }
-.pill-bubble::before { content: ''; position: absolute; left: -7px; top: 1.9rem; width: 13px; height: 13px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); transform: rotate(45deg) }
+/* o balão é um terminal no padrão Matrix, igual no claro e no escuro (é o convite para entrar lá) */
+.term { border: 1px solid #00b82e; border-radius: 8px; background: #010a03; color: #8dffab; font-family: "JetBrains Mono", ui-monospace, monospace; box-shadow: 0 0 18px rgba(0, 255, 65, .22), var(--shadow) }
+.term-bar { padding: .2rem .8rem; border-bottom: 1px solid #0b4a1c; color: #4fd674; font-size: .7rem; letter-spacing: .08em }
+.term p { margin: 0; padding: .7rem .8rem .8rem; font-size: .84rem; line-height: 1.55; text-shadow: 0 0 6px rgba(0, 255, 65, .45) }
+.term b { color: #00ff41 }
+.term i { display: inline-block; width: .55em; height: 1.05em; margin-right: -.55em; vertical-align: text-bottom; background: #00ff41; animation: term-blink 1s steps(1) infinite }
+.term-rest { visibility: hidden }
+@keyframes term-blink { 50% { opacity: 0 } }
+.pill-bubble::before { content: ''; position: absolute; left: -7px; top: 2.6rem; width: 13px; height: 13px; border-left: 1px solid #00b82e; border-bottom: 1px solid #00b82e; background: #010a03; transform: rotate(45deg) }
 @container (max-width: 639.98px) {
   .pill-bubble { position: relative; top: auto; margin-bottom: .9rem }
   .pill-bubble::before { left: 50%; top: auto; bottom: -7px; transform: rotate(-45deg) }
 }
-@media (prefers-reduced-motion: reduce) { .pill-hit { animation: none } .pill-bubble { transition: none } }
+@media (prefers-reduced-motion: reduce) { .pill-hit { animation: none } .pill-bubble { transition: none } .term i { animation: none } }

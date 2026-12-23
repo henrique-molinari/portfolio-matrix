@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, type Layout, type Script } from './pill'
 import { publicUrl } from '../sections/shared'
+import { TerminalBubble } from './TerminalBubble'
 
 const SPEECH = 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.'
 
@@ -120,7 +121,7 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   const pill = assets && layout ? { left: (layout.end + assets.script.pill[0]) * layout.px, bottom: (assets.script.h - assets.script.pill[1]) * layout.px } : undefined
   return (
     <section className={`pill${done ? ' done' : ''}`} aria-label="Convite para o modo Matrix">
-      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * layout.px, width: BUBBLE } : undefined}><p>{SPEECH}</p></div>
+      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * layout.px, width: BUBBLE } : undefined}><TerminalBubble text={SPEECH} on={done} still={reduced} /></div>
       <div className="pill-stage" ref={stage}>
         <canvas ref={canvas} width={1} height={146} role="img" aria-label="Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha" style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
         {done && <button type="button" className="pill-hit" style={pill} onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}

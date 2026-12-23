@@ -31,7 +31,11 @@ export interface Layout {
 
 const EDGE = 44        // folga para o portal caber inteiro
 const REACH = 62      // do centro do personagem até a borda direita no quadro final
-export const BUBBLE = 320 // largura do balão ao lado (px de CSS)
+export const BUBBLE = 320
+/** Intervalo entre os caracteres digitados no terminal do balão. */
+export const TYPE_MS = 24
+/** Quantos caracteres já foram digitados depois de `ms`. */
+export const typedAt = (ms: number, total: number) => Math.max(0, Math.min(total, Math.floor(ms / TYPE_MS))) // largura do balão ao lado (px de CSS)
 export const NARROW = 640 // abaixo disso o balão fica em cima
 
 const travel = (s: Script) => s.seq[s.seq.length - 1][1]

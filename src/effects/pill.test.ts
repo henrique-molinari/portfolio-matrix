@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, PX, type Script } from './pill'
+import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, PX, TYPE_MS, typedAt, type Script } from './pill'
 
 const s = JSON.parse(readFileSync('public/pill/cena.json', 'utf8')) as Script
 
@@ -57,5 +57,13 @@ describe('cena da pílula', () => {
     expect(framesFor(8.33, 60)).toBe(.5)
     expect(framesFor(33.3, 60)).toBe(2)
     expect(framesFor(5000, 60)).toBeLessThanOrEqual(3) // engasgo não vira salto
+  })
+})
+
+describe('typedAt', () => {
+  it('digita um caractere por intervalo e para no fim da frase', () => {
+    expect(typedAt(0, 10)).toBe(0)
+    expect(typedAt(TYPE_MS * 3 + 1, 10)).toBe(3)
+    expect(typedAt(TYPE_MS * 99, 10)).toBe(10)
   })
 })
