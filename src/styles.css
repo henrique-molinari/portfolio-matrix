@@ -15,12 +15,14 @@ a:hover { color: #fff }
 .skip:focus { top: .5rem }
 
 .rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; opacity: .38; pointer-events: none; transition: opacity .5s }
-/* entrada pela pílula: na frente de tudo (e sem deixar clicar no que está embaixo) */
-.rain.front { z-index: 80; pointer-events: auto; opacity: 1 }
-/* tela toda coberta: a chuva vai para trás e recua, e o site surge sobre ela */
-.rain.reveal { transition-duration: 1.7s }
-.arriving :is(.appbar, .shell, .crt) { animation: arrive 1.7s ease-in-out both }
-@keyframes arrive { from { opacity: 0 } }
+/* entrada pela pílula: a cortina passa na frente de tudo; o site antigo (imagem parada) é recortado conforme ela desce */
+.curtain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90 }
+html.raining .curtain { view-transition-name: curtain }
+html.raining::view-transition-old(root), html.raining::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+html.raining::view-transition-old(root) { z-index: 1; clip-path: var(--curtain, none) }
+html.raining::view-transition-group(*) { animation: none }
+html.raining::view-transition-old(curtain) { display: none }
+html.raining::view-transition-new(curtain) { animation: none }
 .crt { position: fixed; inset: 0; z-index: 50; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px),
               radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%) }

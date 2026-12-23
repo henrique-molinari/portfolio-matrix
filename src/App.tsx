@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { bubble } from './effects/bubble'
 import { RainWipe } from './effects/RainWipe'
+import { Curtain } from './effects/Curtain'
 import { PillScene } from './effects/PillScene'
 import { useReducedMotion } from './effects/useReducedMotion'
 import { Hero, Sections, SECTIONS } from './sections/Sections'
@@ -28,7 +29,8 @@ export default function App() {
   const reduced = useReducedMotion()
   const [wipe, setWipe] = useState(0)
   const [waking, setWaking] = useState(false) // saída pela pílula azul
-  const [intro, setIntro] = useState<'' | 'front' | 'reveal'>('') // entrada pela pílula: a chuva cobre a página e depois o site surge sobre ela
+  const [raining, setRaining] = useState(false) // entrada pela pílula: a cortina de chuva está descendo
+  const show = useRef<{ done?: () => void; flipped?: boolean }>({})
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash) ?? { page: 'home' })
   const [unlocked, setUnlocked] = useState(readUnlocked)
   const fx = !reduced // animações ligadas
@@ -123,24 +125,39 @@ export default function App() {
     window.setTimeout(() => setWaking(false), 2400)
   }, [fx])
 
-  // Pílula vermelha do rodapé: a chuva padrão desce até cobrir a tela inteira; só então o visual troca, escondido, e o site
-  // vai aparecendo enquanto a chuva recua para o fundo.
-  const takePill = useCallback(() => {
-    const flip = () => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }
-    if (!fx) return flip()
-    loadRain().then(() => setIntro('front'), flip)
-  }, [fx])
-  const onCovered = useCallback(() => {
-    window.setTimeout(() => { setMatrix(true); saveMatrix(true); window.scrollTo(0, 0) }, 150)
-    window.setTimeout(() => setIntro('reveal'), 450)
-    window.setTimeout(() => setIntro(''), 2250)
+  // Pílula vermelha do rodapé: uma cortina de chuva desce a tela e o Matrix já vai entrando atrás dela.
+  // Com transição de visualização o site antigo vira uma imagem, recortada pela cortina; sem ela, a troca é no meio da descida.
+  const enterMatrix = useCallback(() => {
+    if (show.current.flipped) return
+    show.current.flipped = true
+    flushSync(() => setMatrix(true))
+    applyLook('matrix'); saveMatrix(true); window.scrollTo(0, 0)
   }, [])
-  useLayoutEffect(() => { document.documentElement.classList.toggle('arriving', intro === 'reveal') }, [intro])
+  const takePill = useCallback(() => {
+    if (!fx) return enterMatrix()
+    loadRain().then(() => { show.current = {}; setRaining(true) }, enterMatrix)
+  }, [fx, enterMatrix])
+  const onCurtainReady = useCallback(() => {
+    if (!document.startViewTransition) return
+    const root = document.documentElement
+    root.classList.add('raining')
+    const done = new Promise<void>((resolve) => { show.current.done = resolve })
+    const t = document.startViewTransition(enterMatrix)
+    // a transição dura o que a cortina durar: uma animação vazia segura a imagem antiga até ela acabar
+    t.ready.then(() => {
+      const hold = root.animate({ opacity: [1, 1] }, { duration: 60000, pseudoElement: '::view-transition' })
+      void done.then(() => hold.finish())
+    }, () => {})
+    void t.finished.finally(() => root.classList.remove('raining'))
+  }, [enterMatrix])
+  const onCurtainHalf = useCallback(() => { if (!document.startViewTransition) enterMatrix() }, [enterMatrix])
+  const onCurtainDone = useCallback(() => { enterMatrix(); show.current.done?.(); setRaining(false) }, [enterMatrix])
 
   return (
     <>
       <a className="skip" href="#conteudo">pular para o conteúdo</a>
-      {(isMatrix || intro) && <Suspense fallback={null}><MatrixRain still={reduced} layer={intro} onCovered={onCovered} /></Suspense>}
+      {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
+      {raining && <Curtain onReady={onCurtainReady} onHalf={onCurtainHalf} onDone={onCurtainDone} />}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
       {isMatrix && <RainWipe trigger={wipe} />}
       {waking && <div className="wake" aria-hidden="true"><i /><i /></div>}
