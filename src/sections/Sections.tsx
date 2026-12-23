@@ -5,6 +5,7 @@ import { topicId, visibleSections } from '../lib/sections'
 import { shortText } from '../lib/text'
 import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
+import { Carousel } from './Carousel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
 import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon, PinIcon, WhatsappIcon } from './Icons'
@@ -135,9 +136,9 @@ export function Sections() {
       {ids.has('projetos') && (
         <Panel id="projetos" title="projetos">
           <p className="swipe-hint" aria-hidden="true">deslize para o lado →</p>
-          <ul className="cards">
+          <Carousel label="Projetos">
             {c.projects.map((r) => <ProjectCard key={r.name} r={r} />)}
-          </ul>
+          </Carousel>
         </Panel>
       )}
       {ids.has('feitos') && <Achievements />}
