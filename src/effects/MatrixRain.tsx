@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { pick } from './glyphs'
+import { pick, rainMetrics } from './glyphs'
 
 /** Velocidade da queda: 1 = ritmo original (linhas por quadro a 60 fps). */
 const SPEED = 0.45
-/** Distância entre colunas, em alturas de linha: maior = menos colunas. */
-const GAP = 1.4
 
 /** E1: chuva digital. Canvas fixo; pausa com aba oculta; DPR<=2; 30 fps no mobile; quadro estático em reduced-motion. */
 export function MatrixRain({ still }: { still: boolean }) {
@@ -24,11 +22,10 @@ export function MatrixRain({ still }: { still: boolean }) {
       canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const mobile = w < 768
-      size = mobile ? 18 : 16 // glifo maior no mobile
-      gap = Math.round(size * GAP)
+      ;({ size, col: gap } = rainMetrics(w))
       cols = Math.ceil(w / gap)
       drops = Array.from({ length: cols }, () => Math.random() * -h / size)
-      speeds = Array.from({ length: cols }, () => (mobile ? 0.35 : 0.3) + Math.random() * 0.7)
+      speeds = Array.from({ length: cols }, () => ((mobile ? 0.35 : 0.3) + Math.random() * 0.7) * (mobile ? 18 / size : 1)) // linhas menores: mesma velocidade em px
       heads = Array.from({ length: cols }, pick)
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h)
       ctx.font = `${size}px "JetBrains Mono", monospace`

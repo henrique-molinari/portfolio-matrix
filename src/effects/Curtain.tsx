@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FALL, bandFor, headAt, oldClip } from './rainfront'
-import { pick } from './glyphs'
+import { pick, rainMetrics } from './glyphs'
 
 /**
  * Entrada no Matrix: uma faixa de chuva desce a tela uma vez. O que está atrás dela já é o site novo e o que está à
@@ -15,7 +15,7 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) { calls.current.onHalf(); calls.current.onDone(); return }
     const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1)
-    const size = w < 768 ? 18 : 16, col = Math.round(size * 1.4), cols = Math.ceil(w / col), rows = h / size, band = bandFor(rows)
+    const { size, col } = rainMetrics(w), cols = Math.ceil(w / col), rows = h / size, band = bandFor(rows)
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.font = `${size}px "JetBrains Mono", monospace`
