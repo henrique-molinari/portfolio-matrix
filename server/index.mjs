@@ -99,7 +99,7 @@ export function createApp({ dataDir, staticDir, adminUser, adminHash, secret, fa
       if (Object.keys(patch).length === 0) return json(res, 400, { error: `nada para salvar (válidos: ${DOC_KEYS.join(', ')})` })
       return json(res, 200, { ok: true, docs: store.update(patch) })
     }
-    if (path === '/api/admin/stats' && method === 'GET') return json(res, 200, visits.stats())
+    if (path === '/api/admin/stats' && method === 'GET') return json(res, 200, visits.stats(Object.fromEntries(new URL(req.url, 'http://x').searchParams)))
     if (path === '/api/admin/visits' && method === 'DELETE') { visits.clear(); return json(res, 200, { ok: true }) }
     return json(res, 404, { error: 'não encontrado' })
   }

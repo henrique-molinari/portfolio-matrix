@@ -3,7 +3,7 @@
 .admin-head h1 { margin: 0 }
 .row-actions { display: flex; flex-wrap: wrap; gap: .5rem }
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem }
-.acard, .login { border: 1px solid var(--green-dim); border-radius: 12px; background: rgba(0,12,4,.72); padding: 1.25rem; display: grid; gap: 1rem; backdrop-filter: blur(3px) }
+.acard, .login { min-width: 0; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--green-dim); border-radius: 12px; background: rgba(0,12,4,.72); padding: 1.25rem; display: grid; gap: 1rem; backdrop-filter: blur(3px) }
 .login { max-width: 26rem; margin: 2rem auto }
 .acard h3 { margin: 0; color: #e8fff0 }
 .stack { display: grid; gap: 1rem }
@@ -22,8 +22,37 @@
 .kpis dt { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem }
 .kpis dd { margin: 0; font-size: 2rem; color: var(--green); font-weight: 700 }
 .kpis small { color: var(--muted) }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; border-bottom: 1px solid var(--green-dim) }
-.bars i { flex: 1; background: var(--green); opacity: .8; border-radius: 2px 2px 0 0; min-width: 2px }
+.filters { display: grid; gap: .75rem }
+.seg, .when, .chips { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center }
+.when strong { color: #e8fff0; min-width: 11rem; text-align: center }
+.when label { display: inline-flex; gap: .4rem; align-items: center; color: var(--muted) }
+.when input { font: inherit; color: #e8fff0; background: #000; border: 1px solid var(--green-dim); border-radius: 8px; padding: .35rem .6rem; color-scheme: dark; max-width: 100% }
+.chart { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; min-width: 0 }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; color: var(--muted); font-size: .8rem }
+.legend i, .tip i { display: inline-block; width: .65rem; height: .65rem; border-radius: 2px; margin-right: .35rem }
+.plot { position: relative; height: 200px; margin: .5rem 0 0 2.2rem }
+.gridlines span { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(0,143,42,.28) }
+.gridlines b { position: absolute; right: calc(100% + .4rem); top: -.6em; font-size: .7rem; font-weight: 400; color: var(--muted) }
+.cols { position: absolute; inset: 0; display: flex }
+.cols button { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 1px; background: none; border: 0; cursor: pointer }
+.cols button.on { background: rgba(0,255,65,.09) }
+.cols i { flex: 1 1 0; max-width: 18px; border-radius: 4px 4px 0 0 }
+.tip { position: absolute; top: 0; display: grid; gap: .15rem; white-space: nowrap; pointer-events: none; z-index: 2; background: #020a05; border: 1px solid var(--green-dim); border-radius: 8px; padding: .5rem .7rem; font-size: .8rem; color: #e8fff0 }
+.axis { display: flex; margin-left: 2.2rem; font-size: .68rem; color: var(--muted) }
+.axis span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap }
+.chart summary { cursor: pointer; color: var(--muted); font-size: .8rem }
+.ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem }
+.rank { min-width: 0 }
+.rank h4 { margin: 0 0 .5rem; color: #e8fff0 }
+.rank ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem }
+.rank button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .5rem; text-align: left; background: none; border: 0; border-radius: 6px; padding: .25rem .35rem; color: #e8fff0; font: inherit; font-size: .82rem; cursor: pointer }
+.rank button:hover { background: rgba(0,255,65,.09) }
+.rank .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rank small { color: var(--muted) }
+.rank .track { grid-column: 1 / -1; height: 6px }
+.rank .track i { display: block; height: 100%; min-width: 2px; background: #12a53a; border-radius: 0 4px 4px 0 }
+button.link { background: none; border: 0; padding: 0; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer }
+.tablewrap.tall { max-height: 24rem; overflow: auto }
 .tablewrap { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; font-size: .85rem }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid rgba(0,143,42,.35); white-space: nowrap }
