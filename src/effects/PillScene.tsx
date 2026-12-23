@@ -9,6 +9,8 @@ const PILLS = {
   blue: { sheet: 'pill/cena-azul.webp', name: 'azul', goal: 'voltar ao site comum', label: 'Convite para voltar ao site comum', speech: 'Se tomar a pílula azul, fim da história. Vai acordar em sua cama e acreditar no que você quiser.' },
 } as const
 type Pill = keyof typeof PILLS
+const STAGE = 292    // altura do palco (.pill-stage em ui.css)
+const HEAD_GAP = 12  // do balão (cuja ponta desce 7px) ao cabelo, no celular
 
 interface Assets { script: Script; sheet: HTMLImageElement }
 
@@ -125,9 +127,15 @@ export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake
 
   if (failed) return null
   const hit = assets && layout ? { left: (layout.end + assets.script.pill[0]) * layout.px, bottom: (assets.script.h - assets.script.pill[1]) * layout.px } : undefined
+  // no palco largo o balão fica ao lado; no estreito ele desce sobre o vazio do palco, até perto da cabeça do último quadro
+  let bubble: React.CSSProperties | undefined
+  if (assets && layout) {
+    const s = assets.script, top = s.rects[s.seq[s.seq.length - 1][0]][5]
+    bubble = layout.narrow ? { marginBottom: HEAD_GAP - (STAGE - (s.h - top) * layout.px) } : { left: (layout.end + 60) * layout.px, width: BUBBLE }
+  }
   return (
     <section className={`pill ${color}${done ? ' done' : ''}`} aria-label={label}>
-      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * layout.px, width: BUBBLE } : undefined}><TerminalBubble text={speech} on={done} still={reduced} /></div>
+      <div className="pill-bubble" aria-live="polite" style={bubble}><TerminalBubble text={speech} on={done} still={reduced} /></div>
       <div className="pill-stage" ref={stage}>
         <canvas ref={canvas} width={1} height={146} role="img" aria-label={`Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula ${name}`} style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
         {done && <button type="button" className="pill-hit" style={hit} onClick={onTake} aria-label={`Pegar a pílula ${name} e ${goal}`} />}
