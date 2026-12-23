@@ -5,7 +5,6 @@ import { MenuIcon, CloseIcon } from './Icons'
 import { ThemeToggle } from './ThemeToggle'
 import { cap } from '../lib/text'
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 
 interface Props {
   name: string
@@ -49,7 +48,6 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
       {open && <div className="sheet-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
       <div className="appbar-in">
         <a className="brand" href="#/" onClick={top}>
-          <span className="mono" aria-hidden="true">{initials(name)}</span>
           <span className="brand-name">{name}</span>
         </a>
         {view === 'home' ? (

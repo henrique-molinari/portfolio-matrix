@@ -11,6 +11,9 @@ export const LinkedinIcon = () => (
 export const WhatsappIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={siWhatsapp.path} /></svg>
 )
+export const PinIcon = () => (
+  <svg {...base} width="16" height="16"><path d="M20 10c0 5.4-8 11.5-8 11.5S4 15.4 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="2.8" /></svg>
+)
 export const MailIcon = () => (
   <svg {...base}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
 )

@@ -29,7 +29,6 @@ html[data-theme="matrix"] {
   --shadow: 0 10px 40px rgba(0,0,0,.55); --shadow-hover: 0 12px 34px rgba(0,255,65,.18);
   --nav-bg: rgba(1,8,4,.92); --grad: linear-gradient(135deg, #00ff41, #008f2a); --panel: rgba(2,10,5,.92);
 }
-html[data-theme="matrix"] .mono { color: #000 }
 
 html:not([data-theme="matrix"]) body { background: var(--bg); color: var(--fg) }
 html:not([data-theme="matrix"]) a:hover { color: var(--accent-strong) }
@@ -49,7 +48,6 @@ html:not([data-theme="matrix"]) .hero { min-height: min(78vh, 46rem); padding: 3
 html:not([data-theme="matrix"]) .hero-text { display: flex; flex-direction: column; align-items: flex-start }
 html:not([data-theme="matrix"]) .hero .muted { order: -1; display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.1rem; padding: .4rem .95rem .4rem .8rem; border: 1px solid var(--line); border-radius: 999px;
   background: var(--glass); color: var(--fg); font-size: .88rem; font-weight: 600; text-shadow: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
-html:not([data-theme="matrix"]) .hero .muted::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--tint) }
 html:not([data-theme="matrix"]) .hero h1 { margin: 0; font-size: clamp(2.8rem, 8.5vw, 5.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.035em;
   background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: none; text-shadow: none }
 html:not([data-theme="matrix"]) .hero .lead { margin: 1.1rem 0 0; max-width: 34ch; font-size: clamp(1.1rem, 2.4vw, 1.4rem); line-height: 1.5; color: var(--muted); text-shadow: none }

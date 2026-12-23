@@ -7,7 +7,7 @@ import { useSecretTap } from './useSecretTap'
 import { Panel } from './Panel'
 import { ProjectCard } from './ProjectCard'
 import { TechTag } from './TechTag'
-import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon, WhatsappIcon } from './Icons'
+import { ArrowRightIcon, GithubIcon, LinkedinIcon, MailIcon, PinIcon, WhatsappIcon } from './Icons'
 import { Button } from './Button'
 import { DetailCard } from './Detail'
 import { CompanyLogo, period } from './CompanyLogo'
@@ -42,7 +42,7 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
         <p className="prompt" onClick={tap}>&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
         <h1>{p.nome}</h1>
         {p.headline && <p className="lead">{p.headline}</p>}
-        {p.localizacao && <p className="muted">{p.localizacao}</p>}
+        {p.localizacao && <p className="muted place"><PinIcon />{p.localizacao}</p>}
         <p className="cta">
           {c.projects.length > 0 && <Button variant="solid" href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
           {p.links.github && <Button href={p.links.github} external icon={<GithubIcon />}>GitHub</Button>}
