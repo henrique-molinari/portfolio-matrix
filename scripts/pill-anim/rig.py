@@ -1,6 +1,7 @@
 """Boneco articulado: recebe uma pose (dicionário de números) e desenha o quadro."""
 import numpy as np
 from raster import *
+from art import head, pill_hand, gun_hand, fist
 
 
 def lerp(a, b, t):
@@ -199,7 +200,7 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
         t = (px * a1[0] + py * a1[1]) / L                       # posição ao longo do braço: 0 ombro, 1 cotovelo
         ex, ey = px - (el - sh)[0], py - (el - sh)[1]
         fore = (ex * u[0] + ey * u[1] > re * .5) & (np.abs(ex * n[0] + ey * n[1]) < re * 1.25) & (fw < .35)      # antebraço: continua contornado
-        ring = m & ~binary_erosion(m, DISK, border_value=1) & binary_erosion(coat, DISK) & ~fore
+        ring = m & ~erode(m) & erode(coat) & ~fore
         if clip is not None:
             ring &= clip
         cv.rgb[ring & (t < reach)] = COAT                       # tecido contínuo
@@ -207,7 +208,7 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
         nn = np.array([-a1[1], a1[0]])
         arc = np.linspace(-1, 1, 9)
         seam = cv.line([sh + a1 * (r0 * .30 + 2.0 * (1 - q * q)) + nn * r0 * .95 * q for q in arc], .7)
-        cv.paint(seam & m & binary_erosion(m, DISK), COAT_SH, clip)     # costura da cava
+        cv.paint(seam & m & erode(m), COAT_SH, clip)     # costura da cava
     # boca da manga: elipse escura de onde a mão sai
     if fw >= .35:
         for k, dy, col in ((1.0, 0, INK), (.955, 0, LAPEL), (.90, -.2, EDGE), (.87, -.3, LAPEL), (.80, -.7, INK), (.76, -.9, LINING)):
@@ -287,7 +288,7 @@ def draw(p):
         if skirt_only:
             return
         cast = cv.poly([G['neck_f'], G['tip_f'] + (3, -4), G['tip_f'] + (1.5, 2.5), G['lap_f'] + (1.5, 3), G['lap_f']])
-        cv.paint(cast & m & binary_erosion(m, DISK), COAT_DEEP, clip)
+        cv.paint(cast & m & erode(m), COAT_DEEP, clip)
         collar(cv, G['neck_f'], G['col_f'], G['tip_f'], G['lap_f'], 1, False, tip0)
 
     walkish = p.get('stride', 0.0) > .02 and tau < .5
@@ -307,7 +308,7 @@ def draw(p):
     m = coat_n = cv.poly(near_poly)
     cv.shape(m, COAT, details=near_cloth.details(True))
     cast = cv.poly([G['neck_n'], G['tip_n'] + (-3, -4), G['tip_n'] + (-1.5, 2.5), G['lap_n'] + (-1.5, 3), G['lap_n']])
-    cv.paint(cast & binary_erosion(m, DISK), COAT_DEEP)
+    cv.paint(cast & erode(m), COAT_DEEP)
     collar(cv, G['neck_n'], G['col_n'], G['tip_n'], G['lap_n'], -1, True)
 
     big = p.get('pill', 0.0)      # escala da mão com a pílula (0 = sem pílula)
@@ -324,11 +325,11 @@ def draw(p):
         free = np.ones((H, W), bool) if hm is None else ~binary_dilation(hm, DISK)
         collar(cv, G['neck_n'], G['col_n'], G['tip_n'], G['lap_n'], -1, True, top_clip=free)      # a gola fica por cima do ombro
         if big:
-            place(cv, HAND, (49.4, 102), hn, big * 1.14, p.get('pill_rot', 0.0), SKIN_INK, clip=ic)
+            pill_hand(cv, hn, big * 1.14, p.get('pill_rot', 0.0), clip=ic)
         elif gun:
-            place(cv, GUN, (124, 105), hn, 1.0, p.get('gun_rot', 0.0), INK, clip=ic)
+            gun_hand(cv, hn, p.get('gun_rot', 0.0), clip=ic)
         else:
-            place(cv, FIST, (57.5, 128), hn, 1.0, a - np.pi / 2, SKIN_INK, clip=ic)
+            fist(cv, hn, a - np.pi / 2, clip=ic)
 
     inside = p.get('inside', 0)
     ic = hm = None
@@ -341,17 +342,15 @@ def draw(p):
     ho = np.asarray(p.get('head', (0, 0)), float) + (lean, bob)
     nk = lerp(1, 0, tau)
     cv.shape(cv.poly([(ho[0] + nk - 9, -112 + bob), (ho[0] + nk + 9, -112 + bob), (nk + lean + 9, -101 + bob), (nk + lean + 1, -98 + bob), (nk + lean - 8, -101 + bob)]), SKIN_SH, ink=SKIN_INK)
-    hm = head(cv, ho, tau, p.get('head_rot', 0.0))
+    hm, lens, box = head(cv, ho, tau, p.get('head_rot', 0.0))
     gl = p.get('glint', -1)
     if gl >= 0:  # brilho correndo pela lente
-        dark = hm & (cv.rgb.max(-1) < 75)
-        L = lerp(WQ, WF, tau)
-        c = cv.xy(L[5:10] + ho)
-        x0, x1, y0, y1 = c[:, 0].min(), c[:, 0].max(), c[:, 1].min(), c[:, 1].max()
+        c = cv.xy(box)
+        x0, x1, y0 = c[0, 0], c[1, 0], c[0, 1]
         band = np.abs((GX[..., 0] - x0) + (GY[..., 0] - y0) * .8 - gl * (x1 - x0 + 14 * U) + 4 * U) < 1.6 * U * p.get('zoom', 1)
-        cv.rgb[dark & band & (GY[..., 0] > y0) & (GY[..., 0] < y1) & (GX[..., 0] > x0 + 2) & (GX[..., 0] < x1 - 1)] = (225, 240, 250)
+        cv.rgb[lens & band] = (225, 240, 250)
     if far_front:
-        place(cv, FIST, (57.5, 128), p['hand_f'], 1.0, fa['a'] - np.pi / 2, SKIN_INK, flip=True)
+        fist(cv, p['hand_f'], fa['a'] - np.pi / 2, flip=True)
     if not inside:
         near_arm()
     out = np.zeros((H, W, 4), np.uint8)

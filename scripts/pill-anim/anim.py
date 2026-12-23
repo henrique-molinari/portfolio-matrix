@@ -193,7 +193,7 @@ def simulate():
                     far_front=int(G - .02 < t < G + 1.18), gun=int(t < PILL_OUT), gap=float(lerp(5.5, 9, ease(t, G + .4, PILL_OUT - .02))) if t < PILL_OUT else None, gun_rot=gun_rot(t) + .04 * np.sin(4 * np.pi * g) * sp,
                     inside=int(G + .42 < t < G + 1.14), pill=big, pill_rot=float(track((0, .25), (S - .1, .12), (S + .24, .5), (S + .58, 0), (99, 0))(t)),
                     head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1))),
-                    head_rot=float(.06 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .015 * sw),
+                    head_rot=float(.02 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .008 * sw),
                     zoom=float(zz), pan=(rx - root + PANX * zp, PANY * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
                     elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
         pose['front'] = (float(ease(t, S + .02, S + .30)), float(zp))
@@ -325,11 +325,11 @@ if __name__ == '__main__':
             f = scene(q[0], q[1], im, dx=40 * U, bg=(120, 130, 150, 255), w=900 * U)
             x0 = max(0, 40 * U + PCX + q[1] - 68 * U)
             s.paste(f.crop((x0, 0, x0 + cw, SH)), (i % cols * cw, i // cols * SH))
-        s.convert('RGB').save(out)
+        s.resize((s.width // 2, s.height // 2), Image.BOX).convert('RGB').save(out)
     if sys.argv[1] == 'video':
         import subprocess
         ps, ims = build()
-        k = 2
+        k = 1
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW*k}x{SH*k}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', str(out)], stdin=subprocess.PIPE)
         for (t, root, _), im in zip(ps, ims):
             ff.stdin.write(scene(t, root, im, dx=9 * U).resize((SW * k, SH * k), 0).convert('RGB').tobytes())
