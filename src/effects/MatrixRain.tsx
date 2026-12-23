@@ -4,6 +4,8 @@ import { fallSpeed } from './curtain'
 const GLYPHS = Array.from({ length: 0x60 }, (_, i) => String.fromCharCode(0x30a0 + i)).join('') + '0123456789:=*+<>|'
 /** Velocidade da queda: 1 = ritmo original (linhas por quadro a 60 fps). */
 const SPEED = 0.45
+/** Distância entre colunas, em larguras de linha: maior = menos colunas. */
+const GAP = 1.4
 const pick = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
 
 const normalSpeed = () => (window.innerWidth < 768 ? 0.35 : 0.3) + Math.random() * 0.7
@@ -22,7 +24,7 @@ export function MatrixRain({ still, layer = '', onCovered }: { still: boolean; l
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
     let raf = 0, timer = 0, last = 0
-    let cols = 0, size = 16
+    let cols = 0, size = 16, gap = 22
     let drops: number[] = [], speeds: number[] = [], heads: string[] = [], landed: boolean[] = []
     let w = 0, h = 0
 
@@ -32,8 +34,9 @@ export function MatrixRain({ still, layer = '', onCovered }: { still: boolean; l
       canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const mobile = w < 768
-      size = mobile ? 18 : 16 // colunas mais largas no mobile = menos colunas
-      cols = Math.ceil(w / size)
+      size = mobile ? 18 : 16 // glifo maior no mobile
+      gap = Math.round(size * GAP)
+      cols = Math.ceil(w / gap)
       drops = Array.from({ length: cols }, () => Math.random() * (curtain.current ? -4 : -h / size))
       speeds = drops.map((d) => curtain.current ? fallSpeed(h / size, d, Math.random()) / SPEED : normalSpeed())
       landed = drops.map(() => !curtain.current)
@@ -47,11 +50,11 @@ export function MatrixRain({ still, layer = '', onCovered }: { still: boolean; l
     const step = (dt: number) => {
       ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, (curtain.current ? 0.045 : 0.08) * SPEED * dt).toFixed(3)})`
       if (!curtain.current) ctx.fillRect(0, 0, w, h)
-      else for (let i = 0; i < cols; i++) ctx.fillRect(i * size, 0, size, landed[i] ? h : Math.max(0, Math.floor(drops[i]) * size)) // o rastro só apaga atrás da coluna
+      else for (let i = 0; i < cols; i++) ctx.fillRect(i * gap, 0, gap, landed[i] ? h : Math.max(0, Math.floor(drops[i]) * size)) // o rastro só apaga atrás da coluna
       for (let i = 0; i < cols; i++) {
-        const x = i * size, row = Math.floor(drops[i]), y = row * size
+        const x = i * gap, row = Math.floor(drops[i]), y = row * size
         drops[i] += speeds[i] * SPEED * dt
-        if (!landed[i] && drops[i] >= 0) { ctx.fillStyle = '#000'; ctx.fillRect(x, Math.max(0, y), size, (Math.floor(drops[i]) + 1) * size - Math.max(0, y)) }
+        if (!landed[i] && drops[i] >= 0) { ctx.fillStyle = '#000'; ctx.fillRect(x, Math.max(0, y), gap, (Math.floor(drops[i]) + 1) * size - Math.max(0, y)) }
         if (y >= 0 && Math.floor(drops[i]) !== row) { // só desenha ao entrar numa nova linha
           // cabeça anterior vira verde, nova cabeça é branco-esverdeada
           ctx.fillStyle = '#00ff41'; ctx.fillText(heads[i], x, y - size)
@@ -61,7 +64,7 @@ export function MatrixRain({ still, layer = '', onCovered }: { still: boolean; l
         if (drops[i] * size > h) {
           if (!landed[i]) { // chegou ao fim: fecha a sobra e já emenda a próxima leva, para a tela não esvaziar
             landed[i] = true; speeds[i] = normalSpeed()
-            ctx.fillStyle = '#000'; ctx.fillRect(x, y + size, size, h)
+            ctx.fillStyle = '#000'; ctx.fillRect(x, y + size, gap, h)
             drops[i] = Math.random() * -10
           } else if (Math.random() > 0.975) drops[i] = Math.random() * -20
         }
@@ -79,7 +82,7 @@ export function MatrixRain({ still, layer = '', onCovered }: { still: boolean; l
         for (let i = 0; i < cols; i++) {
           if (Math.random() < 0.55) continue
           ctx.fillStyle = Math.random() < 0.06 ? '#d8ffe4' : '#00b82e'
-          ctx.fillText(pick(), i * size, Math.floor(Math.random() * (h / size)) * size)
+          ctx.fillText(pick(), i * gap, Math.floor(Math.random() * (h / size)) * size)
         }
       }
     }
