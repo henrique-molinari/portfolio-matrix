@@ -1,31 +1,28 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { BUBBLE, cameraAt, framesFor, layoutFor, PX, sheetsAt, type Script } from './pill'
+import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, PX, type Script } from './pill'
 
 const s = JSON.parse(readFileSync('public/pill/cena.json', 'utf8')) as Script
 
 describe('cena da pílula', () => {
-  it('o personagem nunca salta nem recua: no máximo 8 px da arte (4 na tela) por quadro', () => {
+  it('o personagem nunca salta nem recua: no máximo 2 px da arte por quadro', () => {
     for (let i = 1; i < s.seq.length; i++) {
       const d = s.seq[i][1] - s.seq[i - 1][1]
       expect(d).toBeGreaterThanOrEqual(0)
-      expect(d).toBeLessThanOrEqual(8)
+      expect(d).toBeLessThanOrEqual(2)
     }
   })
-  it('o roteiro aponta para a versão certa das imagens', () => {
-    const md5 = createHash('md5')
-    for (let i = 0; i < s.sheets; i++) md5.update(readFileSync(`public/pill/cena-${i}.webp`))
-    expect(s.v).toBe(md5.digest('hex').slice(0, 8))
+  it('o roteiro aponta para a versão certa da imagem', () => {
+    expect(s.v).toBe(createHash('md5').update(readFileSync('public/pill/cena.webp')).digest('hex').slice(0, 8))
   })
-  it('as planilhas são usadas em ordem: basta ter a atual e a próxima abertas', () => {
-    let last = 0
-    for (let k = 0; k < s.seq.length; k++) for (const i of sheetsAt(s, k)) {
-      expect(i).toBeGreaterThanOrEqual(last - 1)
-      expect(i).toBeLessThanOrEqual(last + 1)
-      last = Math.max(last, i)
+  it('cada px da arte ocupa um número inteiro de pixels do aparelho, sem passar do tamanho do palco', () => {
+    for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3]) {
+      const n = pixelFor(dpr) * dpr
+      expect(n).toBeCloseTo(Math.round(n), 6)
+      expect(pixelFor(dpr)).toBeLessThanOrEqual(PX + .02)
+      expect(pixelFor(dpr)).toBeGreaterThanOrEqual(PX * .75)
     }
-    expect(last).toBe(s.sheets - 1)
   })
   it('é curta: menos de 5 segundos do portal à pílula', () => {
     expect(s.seq.length / s.fps).toBeLessThan(5)
@@ -34,9 +31,9 @@ describe('cena da pílula', () => {
     for (let w = 320; w <= 1600; w += 20) {
       const l = layoutFor(s, w), last = s.seq[s.seq.length - 1][1]
       expect(l.origin + last - cameraAt(s, l, last)).toBe(l.end)
-      expect(l.end).toBeGreaterThan(220)
-      expect((l.end + 220) * PX).toBeLessThanOrEqual(w + 2)
-      if (!l.narrow) expect((l.end + 240) * PX + BUBBLE).toBeLessThanOrEqual(w)
+      expect(l.end).toBeGreaterThan(55)
+      expect((l.end + 55) * PX).toBeLessThanOrEqual(w + 2)
+      if (!l.narrow) expect((l.end + 60) * PX + BUBBLE).toBeLessThanOrEqual(w)
     }
   })
   it('no computador ele para no meio do palco, sem mexer a câmera', () => {

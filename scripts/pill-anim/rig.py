@@ -211,8 +211,11 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
         cv.paint(seam & m & erode(m), COAT_SH, clip)     # costura da cava
     # boca da manga: elipse escura de onde a mão sai
     if fw >= .35:
-        for k, dy, col in ((1.0, 0, INK), (.955, 0, LAPEL), (.90, -.2, EDGE), (.87, -.3, LAPEL), (.80, -.7, INK), (.76, -.9, LINING)):
+        for k, dy, col in ((1.0, 0, INK), (.94, 0, LAPEL), (.80, -.7, INK), (.75, -.9, LINING)):
             cv.paint(oval(k, dy) & m, col, clip)
+        if frx > 14:        # pesponto da boca, só de perto
+            c = lerp(wr_p, fc, fw)
+            cv.paint(cv.line(np.stack([c[0] + np.cos(_A) * frx * .885, c[1] + np.sin(_A) * fry * .885 - .3], -1), .5) & oval(.93) & ~oval(.82, -.7), EDGE, clip)
         return np.arctan2(u[1], u[0]), el, wr_p
     ang = np.linspace(0, 2 * np.pi, 20)
     mouth = cv.poly(wr_p + u * .4 + n * (wr - .4) * np.cos(ang)[:, None] + u * wr * .30 * np.sin(ang)[:, None])

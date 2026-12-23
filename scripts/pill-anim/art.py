@@ -25,6 +25,8 @@ def soft(q, r=.30):
 def head(cv, at, tau, ang=0.0):
     """Cabeça: `at` = deslocamento da base do pescoço; tau 0 = 3/4, 1 = de frente. Devolve (máscara, lentes)."""
     neck = np.array([0., -101.])
+    at = cv.snap(neck + np.asarray(at, float)) - neck
+    ang = 0.0 if abs(ang) < .04 else ang
 
     def P(q, f):
         a = np.array(q, float) - (86, 180)
@@ -93,8 +95,14 @@ def head(cv, at, tau, ang=0.0):
     cv.paint(blob([(91.2, 58), (91.4, 61.3), (93.6, 62.4), (96.6, 61.8), (96.4, 60.4), (93.4, 60.8)], [(85.5, 79), (85, 82.8), (88, 85), (95.5, 84.6), (97.2, 82), (91, 83.4)]), FACE_SH)
     cv.paint(blob([(84.2, 66.6), (85.8, 64.3), (88.8, 62.8), (92.6, 63.4), (95.6, 62.8), (97.5, 64.1), (98.3, 66.6), (96, 66.1), (92.6, 65.5), (88.4, 66)],
                   [(79, 91), (81.4, 87.2), (86, 84.5), (91, 85.7), (96, 84.5), (100.6, 87.2), (103, 91), (98.5, 90), (91, 89), (83.5, 90)]), BEARD)
-    cv.paint(lock([(90, 69.7), (92, 70), (94.5, 69.6)], [(87.5, 96.6), (91, 97), (94.5, 96.6)], .75), LIP)
-    cv.paint(lock([(88.8, 68.2), (92.4, 68.5), (95.8, 67.9)], [(86, 94), (91, 94.5), (96.2, 93.7)], .55), FACE_INK)
+    near = cv.k > Z * 1.25      # de longe, poucos pixels: a boca é só uma linha curta
+    if near:
+        cv.paint(lock([(90, 69.7), (92, 70), (94.5, 69.6)], [(87.5, 96.6), (91, 97), (94.5, 96.6)], .75), LIP)
+    if near:
+        cv.paint(lock([(88.8, 68.2), (92.4, 68.5), (95.8, 67.9)], [(86, 94), (91, 94.5), (96.2, 93.7)], .55), FACE_INK)
+    else:
+        c = np.round(cv.xy(P([(92.8, 69.2)], [(91, 95.6)])[0])).astype(int)
+        cv.rgb[c[1], c[0] - 2:c[0] + 2] = srgb('9a5740')
     # sobrancelhas e óculos
     for q, f in (([(79.2, 49.6), (85, 48.9), (91, 50.2), (91, 51.4), (80, 51)], [(71, 62.9), (79, 62.5), (87.4, 65), (87, 66.4), (77, 64.3)]),
                  ([(95.6, 50.2), (99.5, 48.9), (103.4, 49.4), (102.6, 51), (95.6, 51.4)], [(95.4, 65), (103.8, 62.5), (111.8, 62.9), (105.8, 64.3), (95.8, 66.4)])):
@@ -123,6 +131,7 @@ class Local:
     def __init__(self, cv, anchor, at, scale=1.0, ang=0.0, flip=False, clip=None):
         self.cv, self.clip = cv, clip
         self.k = scale
+        at, ang = cv.snap(at), round(ang / .12) * .12       # posição e giro em passos: sem tremor
         self.f = lambda q: turn((np.array(q, float) - anchor) * scale * (-1 if flip else 1, 1), ang) + np.asarray(at, float)
 
     def blob(self, q, n=6):
@@ -147,10 +156,14 @@ class Local:
 def pill_hand(cv, at, scale, ang, clip=None):
     """Mão que oferece a pílula (desenhada sobre o quadro 62)."""
     d = Local(cv, (49.4, 102), at, scale, ang, clip=clip)
-    if scale > .3:
-        w = .9
-    else:
-        w = 1.5
+    if scale < .33:     # mão pequena: silhueta, dedos separados só por sombra, pílula sem emenda
+        d.shape(d.blob([(8, 121), (12, 108), (22, 94), (33, 88), (36, 78), (42, 69), (52, 67), (61, 73), (62, 84), (58, 112), (66, 116), (73, 113), (78, 119), (74, 130), (60, 141), (46, 151), (30, 149), (16, 137)]), FACE,
+                details=[(d.blob([(14, 132), (32, 134), (52, 128), (76, 126), (70, 142), (46, 156), (24, 150)]), FACE_SH), (d.line([(25, 101), (36, 110), (42, 124)], 2), FACE_SH), (d.line([(14, 114), (26, 121), (33, 133)], 2), FACE_SH)])
+        d.paint(d.limb([(59.6, 91), (59.6, 114)], [11, 11]), srgb('8f161c'))
+        d.paint(d.limb([(57.6, 91), (57.6, 112)], [7.5, 7.5]), srgb('e8393a'))
+        d.paint(d.limb([(55, 89), (55, 92)], [2, 2]), srgb('fff0ea'))
+        return
+    w = .9
     palm = d.blob([(14, 106), (24, 92), (37, 88), (52, 92), (60, 108), (66, 122), (70, 130), (60, 137.5), (54, 146), (45, 151.5), (33, 151), (22, 144), (13, 133), (9, 122)])
     d.shape(palm, FACE_SH, details=[(d.blob([(46, 128), (58, 122), (66, 128), (58, 136), (52, 144), (42, 147), (38, 140)]), srgb('dda07a')), (d.line([(41, 137), (47, 133), (52, 126)], w), FACE_INK), (d.line([(30, 146), (40, 147.5), (50, 143)], w * .8), srgb('a8623f'))])
     thumb = d.blob([(54, 134), (58, 124), (65, 116.5), (72, 113.5), (77.5, 117), (77.8, 124), (72, 129.8), (63, 134), (57, 138)])

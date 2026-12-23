@@ -9,7 +9,7 @@ from rig import *
 
 FPS = 60
 T = 0.78                # duração de um ciclo de caminhada (dois passos)
-L = 80.0                # avanço por ciclo (px de arte)
+L = 78.0                # avanço por ciclo (px de arte): 1,25 px nativo por quadro, passo regular
 V = L / T
 SWING, HALF = .32, .39  # tempo do pé no ar; intervalo entre passos
 
@@ -166,6 +166,7 @@ def simulate():
         # sobe e desce: mais baixo logo após o pouso, mais alto na passagem
         bob = sp * (1.0 + 1.5 * np.cos(4 * np.pi * (g - .05))) + (1 - sp) * (.3 + .3 * np.sin(2 * np.pi * t / 2.4))
         bob += 1.6 * np.sin(np.pi * np.clip((t - B1 - .35) / .45, 0, 1))
+        bob = round(bob * Z) / Z
         lean = 2.2 * sp - 1.8 * np.sin(np.pi * np.clip((t - B1 - .2) / .5, 0, 1))
         sw = np.cos(2 * np.pi * (g + .02)) * sp    # >0: braço de perto à frente
         tw = 2.0 * sw * (1 - tau)
@@ -184,17 +185,17 @@ def simulate():
         yawn = lerp(.55, -.55, ease(t, S + .02, S + .38)); yawf = lerp(1, .55, tau)
         zz = zoom(t)
         zp = (zz - 1) / (ZOOM - 1)
-        rx = x * Z
-        root = int(round(rx))
+        root = int(round(x * Z))
+        gx = root / Z       # o corpo anda de px em px; os pés ficam presos no mundo
         side_n = 1.0
-        pose = dict(foot_n=(fN[0] - x, fN[1], fN[2], float(yawn)), foot_f=(fF[0] - x, fF[1], fF[2], float(yawf)), hand_n=hn, hand_f=hf, side_n=float(side_n),
+        pose = dict(foot_n=(fN[0] - gx, fN[1], fN[2], float(yawn)), foot_f=(fF[0] - gx, fF[1], fF[2], float(yawf)), hand_n=hn, hand_f=hf, side_n=float(side_n),
                     side_f=float(lerp(lerp(-1, 1, min(1, sp + wg_f(t))), -1, tau)), bob=bob, lean=lean, twist=tw, tau=float(tau), stride=sp,
                     hem=np.stack([hx, -.10 * np.abs(hx) + np.array([0, .1, .1, 0]) * hx], -1), open=float(opened(t)), flap=hand_f(t) + off,
                     far_front=int(G - .02 < t < G + 1.18), gun=int(t < PILL_OUT), gap=float(lerp(5.5, 9, ease(t, G + .4, PILL_OUT - .02))) if t < PILL_OUT else None, gun_rot=gun_rot(t) + .04 * np.sin(4 * np.pi * g) * sp,
                     inside=int(G + .42 < t < G + 1.14), pill=big, pill_rot=float(track((0, .25), (S - .1, .12), (S + .24, .5), (S + .58, 0), (99, 0))(t)),
                     head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1))),
                     head_rot=float(.02 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .008 * sw),
-                    zoom=float(zz), pan=(rx - root + PANX * zp, PANY * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
+                    zoom=float(zz), pan=(float(np.round(PANX * zp)), float(np.round(PANY * zp))), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
                     elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
         pose['front'] = (float(ease(t, S + .02, S + .30)), float(zp))
         if 0 <= t - (C + .84) <= .45:
@@ -266,6 +267,8 @@ def finish(im, t, root, pose):
         for q in range(1, 20 * U):      # vazio com espaço livre à esquerda: é por ali que a luz chega
             clear &= np.roll(out, q, 1)
         left = a & (d >= 3) & np.any([np.roll(clear, q, 1) for q in range(1, U + 1)], 0)
+        lab, n = label(left, np.ones((3, 3)))
+        left &= np.bincount(lab.ravel())[lab] > 3        # sem pontinhos soltos nas bordas quase horizontais
         lit = np.clip(k * (1 - (d - 3) / 62), 0, 1)
         im[left & (lit > .62)] = (*GLOW[1], 255)
         im[left & (lit > .28) & (lit <= .62)] = (*GLOW[2], 255)
@@ -325,11 +328,11 @@ if __name__ == '__main__':
             f = scene(q[0], q[1], im, dx=40 * U, bg=(120, 130, 150, 255), w=900 * U)
             x0 = max(0, 40 * U + PCX + q[1] - 68 * U)
             s.paste(f.crop((x0, 0, x0 + cw, SH)), (i % cols * cw, i // cols * SH))
-        s.resize((s.width // 2, s.height // 2), Image.BOX).convert('RGB').save(out)
+        s.resize((s.width * 2, s.height * 2), 0).convert('RGB').save(out)
     if sys.argv[1] == 'video':
         import subprocess
         ps, ims = build()
-        k = 1
+        k = 4
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW*k}x{SH*k}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', str(out)], stdin=subprocess.PIPE)
         for (t, root, _), im in zip(ps, ims):
             ff.stdin.write(scene(t, root, im, dx=9 * U).resize((SW * k, SH * k), 0).convert('RGB').tobytes())

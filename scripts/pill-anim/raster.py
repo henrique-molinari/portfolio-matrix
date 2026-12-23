@@ -7,9 +7,9 @@ from scipy.ndimage import binary_dilation, binary_erosion, label
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SS = 2          # superamostragem das formas
-U = 4           # px nativos por unidade de desenho (contornos, folgas): 4 = dois por px de tela
-Z = 0.75 * U    # 1 px da arte original em px nativos (a grade é exibida em 0,5x)
+SS = 4          # superamostragem das formas
+U = 1           # px nativos por unidade de desenho: 1 = pixel art, contorno de 1 px (4 dá traço de desenho animado)
+Z = 0.75 * U    # 1 px da arte original em px nativos (cada px nativo vira ~2 px de tela)
 W, H = 160 * U, 146 * U  # célula nativa
 GROUND = 138 * U         # linha do chão na célula
 CX = 74 * U              # x do personagem na célula
@@ -37,7 +37,7 @@ def smooth(pts, n=8, closed=True):
     return cs(np.linspace(0, d[-1], n * len(pts)))
 
 
-DISK = np.hypot(*np.mgrid[-U:U + 1, -U:U + 1]) <= U * .8     # espessura do contorno
+DISK = np.hypot(*np.mgrid[-U:U + 1, -U:U + 1]) <= max(1, U * .8)     # espessura do contorno
 
 
 def erode(m):
@@ -62,6 +62,11 @@ class Canvas:
         p = np.asarray(p, float)
         return np.stack([p[..., 0] * self.k + CX + self.pan[0], p[..., 1] * self.k + GROUND + self.pan[1]], -1)
 
+    def snap(self, p):
+        """Leva o ponto (mundo) para o px inteiro mais próximo: a peça mantém o mesmo desenho enquanto anda."""
+        c = self.xy(p)
+        return np.asarray(p, float) + (np.round(c) - c) / self.k
+
     # máscaras -------------------------------------------------------------
     def _bin(self, im):
         return np.asarray(im.resize((W, H), Image.BOX)) > 127
@@ -78,7 +83,7 @@ class Canvas:
         im = Image.new('L', (W * SS, H * SS), 0)
         d = ImageDraw.Draw(im)
         q = self.xy(pts) * SS
-        r = np.asarray(radii) * self.k * SS
+        r = np.maximum(np.asarray(radii) * self.k, .56) * SS      # nunca mais fino que 1 px: linha não falha
         for i, (c, rr) in enumerate(zip(q, r)):
             d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=255)
             if i:
@@ -90,7 +95,7 @@ class Canvas:
 
     def line(self, pts, w=1.0):
         im = Image.new('L', (W * SS, H * SS), 0)
-        ImageDraw.Draw(im).line([tuple(q) for q in self.xy(pts) * SS], fill=255, width=max(1, int(w * U * SS)), joint='curve')
+        ImageDraw.Draw(im).line([tuple(q) for q in self.xy(pts) * SS], fill=255, width=max(SS, int(w * U * SS)), joint='curve')
         return np.asarray(im.resize((W, H), Image.BOX)) > 95
 
     # pintura --------------------------------------------------------------
