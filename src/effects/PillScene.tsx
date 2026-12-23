@@ -11,6 +11,7 @@ const PILLS = {
 type Pill = keyof typeof PILLS
 const STAGE = 292    // altura do palco (.pill-stage em ui.css)
 const HEAD_GAP = 12  // do balão (cuja ponta desce 7px) ao cabelo, no celular
+const CTL_GAP = 10   // do balão ao botão pular/rever, no celular
 
 interface Assets { script: Script; sheet: HTMLImageElement }
 
@@ -128,10 +129,12 @@ export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake
   if (failed) return null
   const hit = assets && layout ? { left: (layout.end + assets.script.pill[0]) * layout.px, bottom: (assets.script.h - assets.script.pill[1]) * layout.px } : undefined
   // no palco largo o balão fica ao lado; no estreito ele desce sobre o vazio do palco, até perto da cabeça do último quadro
-  let bubble: React.CSSProperties | undefined
+  let bubble: React.CSSProperties | undefined, ctl: React.CSSProperties | undefined
   if (assets && layout) {
     const s = assets.script, top = s.rects[s.seq[s.seq.length - 1][0]][5]
-    bubble = layout.narrow ? { marginBottom: HEAD_GAP - (STAGE - (s.h - top) * layout.px) } : { left: (layout.end + 60) * layout.px, width: BUBBLE }
+    const down = STAGE - (s.h - top) * layout.px - HEAD_GAP      // quanto o balão invade o palco (varia com a densidade da tela)
+    bubble = layout.narrow ? { marginBottom: -down } : { left: (layout.end + 60) * layout.px, width: BUBBLE }
+    if (layout.narrow) ctl = { top: down + CTL_GAP }             // o botão fica sempre abaixo do balão
   }
   return (
     <section className={`pill ${color}${done ? ' done' : ''}`} aria-label={label}>
@@ -139,7 +142,7 @@ export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake
       <div className="pill-stage" ref={stage}>
         <canvas ref={canvas} width={1} height={146} role="img" aria-label={`Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula ${name}`} style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
         {done && <button type="button" className="pill-hit" style={hit} onClick={onTake} aria-label={`Pegar a pílula ${name} e ${goal}`} />}
-        {!reduced && assets && <button type="button" className="pill-ctl" onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
+        {!reduced && assets && <button type="button" className="pill-ctl" style={ctl} onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
       </div>
     </section>
   )

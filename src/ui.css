@@ -184,7 +184,6 @@ html main#conteudo:has(+ .pill) > .panel:last-child { margin-bottom: 0 }
 .pill-bubble::before { content: ''; position: absolute; left: -7px; top: 2.6rem; width: 13px; height: 13px; border-left: 1px solid #00b82e; border-bottom: 1px solid #00b82e; background: #010a03; transform: rotate(45deg) }
 @container (max-width: 639.98px) {
   .pill-bubble { position: relative; top: auto; margin-bottom: .9rem }
-  .pill-ctl { top: 1.5rem }
   .pill-bubble::before { left: 50%; top: auto; bottom: -7px; transform: rotate(-45deg) }
 }
 @media (prefers-reduced-motion: reduce) { .pill-hit { animation: none } .pill-bubble { transition: none } .term i { animation: none } }
