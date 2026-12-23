@@ -1,12 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { bandFor, headAt, oldClip } from './rainfront'
+import { DURATION, SWELL, bandFor, frontAt, oldClip, swell, veil } from './rainfront'
 
 describe('cortina', () => {
-  it('no fim da descida a faixa inteira saiu da tela, no celular e no computador', () => {
-    for (const rows of [40, 68, 135]) expect(headAt(rows, -3, 2, 2) - bandFor(rows)).toBeCloseTo(rows)
+  it('começa fora da tela e termina com a faixa toda para baixo, no celular e no computador', () => {
+    for (const rows of [50, 83, 135]) {
+      expect(frontAt(rows, 0) + SWELL).toBeLessThanOrEqual(0)
+      expect(frontAt(rows, DURATION) - SWELL - bandFor(rows)).toBeCloseTo(rows)
+    }
   })
-  it('o site antigo começa inteiro e some conforme a ponta desce', () => {
-    expect(oldClip([0, 0], 20, 10, 100)).toBe('polygon(0px 0px,20px 0px,20px 0px,40px 0px,40px 100px,0px 100px)')
-    expect(oldClip([bandFor(10) / 2 + 3, 99], 20, 10, 100)).toBe('polygon(0px 30px,20px 30px,20px 100px,40px 100px,40px 100px,0px 100px)')
+  it('a frente só desce e a ondulação não passa do limite', () => {
+    for (let t = .1; t <= DURATION; t += .1) expect(frontAt(50, t)).toBeGreaterThan(frontAt(50, t - .1))
+    for (let x = 0; x < 2000; x += 7) expect(Math.abs(swell(x, 1.7))).toBeLessThanOrEqual(SWELL)
+  })
+  it('o véu está fechado onde o site antigo é recortado e some nas duas pontas', () => {
+    expect(veil(bandFor(50) / 2, bandFor(50))).toBe(1)
+    expect(veil(-20, 30)).toBe(0)
+    expect(veil(30, 30)).toBe(0)
+  })
+  it('o recorte fica dentro da tela', () => {
+    expect(oldClip([[0, -5], [20, 130]], 20, 100)).toBe('polygon(0px 0px,20px 100px,20px 100px,0px 100px)')
   })
 })

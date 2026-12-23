@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { FALL, bandFor, headAt, oldClip } from './rainfront'
+import { DURATION, LEAD, bandFor, frontAt, oldClip, swell, veil } from './rainfront'
 import { pick, rainMetrics } from './glyphs'
+
+const EDGE = 4 // largura (px) de cada fatia do véu e passo do recorte
 
 /**
  * Entrada no Matrix: uma faixa de chuva desce a tela uma vez. O que está atrás dela já é o site novo e o que está à
@@ -13,38 +15,55 @@ export function Curtain({ onReady, onHalf, onDone }: { onReady: () => void; onHa
   useEffect(() => {
     const canvas = ref.current, root = document.documentElement
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) { calls.current.onHalf(); calls.current.onDone(); return }
+    const shade = document.createElement('canvas'), shadeCtx = shade.getContext('2d')
+    if (!canvas || !ctx || !shadeCtx) { calls.current.onHalf(); calls.current.onDone(); return }
     const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1)
     const { size, col } = rainMetrics(w), cols = Math.ceil(w / col), rows = h / size, band = bandFor(rows)
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.font = `${size}px "JetBrains Mono", monospace`
     ctx.textBaseline = 'top'
-    const fall = Array.from({ length: cols }, () => ({ start: -Math.random() * 6, dur: FALL.min + Math.random() * (FALL.max - FALL.min), text: Array.from({ length: band }, pick) }))
+
+    const phase = Math.random() * 6, waves = Array.from({ length: Math.ceil(w / EDGE) + 1 }, (_, i) => swell(i * EDGE, phase))
+    // o véu é desenhado uma vez (gradiente vertical que segue a onda); a cada quadro só muda de lugar
+    const low = Math.min(...waves), tall = (band + LEAD + Math.max(...waves) - low) * size
+    shade.width = w; shade.height = Math.ceil(tall)
+    waves.forEach((wave, i) => {
+      const front = (wave - low + band) * size, grad = shadeCtx.createLinearGradient(0, front - band * size, 0, front + LEAD * size)
+      for (let s = 0; s <= 16; s++) grad.addColorStop(s / 16, `rgba(0,0,0,${veil(band - (s / 16) * (band + LEAD), band).toFixed(3)})`)
+      shadeCtx.fillStyle = grad
+      shadeCtx.fillRect(i * EDGE, 0, EDGE, shade.height)
+    })
+
+    // o recorte usa um ponto a cada 4 fatias: a curva é a mesma e o polígono fica leve
+    const ridge = waves.flatMap((wave, i): [number, number][] => (i % 4 === 0 || i === waves.length - 1 ? [[i * EDGE, wave]] : []))
+    const drops = Array.from({ length: cols }, () => ({ lag: Math.random() * 7, text: Array.from({ length: Math.ceil(rows) + 1 }, pick) }))
 
     let raf = 0, t0 = 0, half = false
     const frame = (now: number) => {
       t0 ||= now
-      const t = (now - t0) / 1000
-      const heads = fall.map((f) => headAt(rows, f.start, f.dur, t))
+      const t = (now - t0) / 1000, front = frontAt(rows, t)
       ctx.clearRect(0, 0, w, h)
-      heads.forEach((head, i) => {
-        const x = i * col, top = Math.floor(head)
-        for (let k = 0; k < band; k++) {
-          const y = (top - k) * size
-          if (y <= -size || y >= h) continue
-          ctx.globalAlpha = Math.min(1, (band - k) / (band * .4)) // a parte de trás se desfaz e deixa o site aparecer
-          ctx.fillStyle = '#000'; ctx.fillRect(x, y, col, size)
-          if (Math.random() < .03) fall[i].text[k] = pick()
-          ctx.fillStyle = k === 0 ? '#d8ffe4' : '#00ff41'
-          ctx.globalAlpha *= 1 - k / band
-          ctx.fillText(fall[i].text[k], x, y)
+      ctx.globalAlpha = 1
+      ctx.drawImage(shade, 0, (front - band + low) * size, w, shade.height)
+      drops.forEach((drop, i) => {
+        const x = i * col, p = t / DURATION
+        // cada coluna fica um pouco atrás da onda e alcança a frente até o fim
+        const head = front + waves[Math.min(waves.length - 1, Math.round((x + col / 2) / EDGE))] - drop.lag * (1 - p)
+        const last = Math.min(drop.text.length - 1, Math.ceil(head)), first = Math.max(0, Math.floor(head - band * .9))
+        for (let row = first; row <= last; row++) {
+          const d = head - row // contínuo: o brilho acende e apaga aos poucos, sem saltar de linha
+          const alpha = d < 0 ? Math.max(0, 1 + d) : Math.pow(Math.max(0, 1 - d / (band * .9)), 1.6)
+          if (alpha < .02) continue
+          if (Math.random() < .012) drop.text[row] = pick()
+          ctx.globalAlpha = alpha
+          ctx.fillStyle = d < 1 ? '#d8ffe4' : d < 3 ? '#7dffa0' : '#00ff41'
+          ctx.fillText(drop.text[row], x, row * size)
         }
       })
-      ctx.globalAlpha = 1
-      root.style.setProperty('--curtain', oldClip(heads, col, size, h))
-      if (!half && t > FALL.min / 2) { half = true; calls.current.onHalf() }
-      if (heads.every((head) => head >= rows + band)) calls.current.onDone()
+      root.style.setProperty('--curtain', oldClip(ridge.map(([x, wave]) => [x, (front + wave - band / 2) * size]), w, h))
+      if (!half && t > DURATION / 2) { half = true; calls.current.onHalf() }
+      if (t >= DURATION) calls.current.onDone()
       else raf = requestAnimationFrame(frame)
     }
     root.style.setProperty('--curtain', 'none')
