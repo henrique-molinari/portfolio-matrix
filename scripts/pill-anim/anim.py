@@ -122,8 +122,10 @@ hand_f = track((G - .14, (27, -54)), (G + .16, (21, -83)), (G + .22, (21, -84)),
 wg_f = lambda t: ease(t, G - .16, G + .10) * (1 - ease(t, G + 1.10, G + 1.52))      # peso do gesto sobre o balanço da caminhada
 opened = lambda t: ease(t, G + .19, G + .47) * (1 - ease(t, G + .62, G + .88))
 elbow_n = track((S + .06, (-34, -82)), (S + .28, (-36, -79)), (S + .48, (-34, -71)), (C, (-33, -70)), (C + .5, (-35, -66)), (END + 2, (-35, -66)))
-zoom = lambda t: np.exp(np.log(1.72) * ease(t, C - .10, C + .74))
+zoom = lambda t: np.exp(np.log(ZOOM) * ease(t, C - .10, C + .74))
 pill_s = track((0, .20), (G + 1, .20), (S, .22), (S + .4, .25), (C - .06, .25), (C + .32, .39), (C + .68, .575), (C + .88, .56), (END + 2, .56))
+
+ZOOM, PANX, PANY = 1.58, 6 * U, 55 * U      # enquadramento final: cabe a mão de baixo inteira
 
 GLOW = np.array([(214, 255, 170), (120, 240, 90), (62, 190, 60), (30, 120, 48)])
 
@@ -181,7 +183,7 @@ def simulate():
         fN, fF = foot('n', t), foot('f', t)
         yawn = lerp(.55, -.55, ease(t, S + .02, S + .38)); yawf = lerp(1, .55, tau)
         zz = zoom(t)
-        zp = (zz - 1) / .72
+        zp = (zz - 1) / (ZOOM - 1)
         rx = x * Z
         root = int(round(rx))
         side_n = 1.0
@@ -192,7 +194,7 @@ def simulate():
                     inside=int(G + .42 < t < G + 1.14), pill=big, pill_rot=float(track((0, .25), (S - .1, .12), (S + .24, .5), (S + .58, 0), (99, 0))(t)),
                     head=(1.0 * sp + .6 * np.sin(4 * np.pi * (g - .16)) * sp, .5 * np.sin(4 * np.pi * (g - .1)) * sp + 1.2 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1))),
                     head_rot=float(.06 * np.sin(np.pi * np.clip((t - G - .2) / 1.0, 0, 1)) + .015 * sw),
-                    zoom=float(zz), pan=(rx - root + 6 * zp, 72 * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
+                    zoom=float(zz), pan=(rx - root + PANX * zp, PANY * zp), elbow_n=(elbow_n(t) + off, float(ease(t, S + .08, S + .28))),
                     elbow_f=((33 + lean * .8, -76 + bob), float(ease(t, G - .1, G + .25) * (1 - ease(t, G + .95, G + 1.45)))))
         if 0 <= t - (C + .84) <= .45:
             pose['glint'] = (t - C - .84) / .45
@@ -201,9 +203,9 @@ def simulate():
 
 
 # ---------------------------------------------------------------- pós: portal, sombra, luz
-PW, PH = 76, 146
-PCX, PCY = 38, 75       # centro do portal na célula dele; a célula tem o mesmo chão
-PRX, PRY = 25.0, 60.0
+PW, PH = 76 * U, 146 * U
+PCX, PCY = 38 * U, 75 * U       # centro do portal na célula dele; a célula tem o mesmo chão
+PRX, PRY = 25.0 * U, 60.0 * U
 
 
 def portal(t):
@@ -226,7 +228,7 @@ def portal(t):
     for i, c in enumerate(pal):
         im[inside & (lvl == i)] = (*c, 255)
     im[inside & (q > .93)] = (*pal[3], 255)
-    im[(q > 1) & (q <= 1 + 1.6 / (PRX * max(kx, .05)))] = (*pal[1], 255)
+    im[(q > 1) & (q <= 1 + 1.6 * U / (PRX * max(kx, .05)))] = (*pal[1], 255)
     # respingos girando em volta
     for n in range(9):
         a = n * 2 * np.pi / 9 + 1.4 * t + .5 * np.sin(3 * t + n * 2)
@@ -237,7 +239,7 @@ def portal(t):
         m = (np.abs(r - d) < .045 + .02 * np.sin(n * 5)) & (da < (.13 + .07 * np.sin(n * 3 + 2 * t)) * min(1, (abs(np.cos(a)) - .42) * 5))
         im[m & (r > 1.08)] = (*pal[3 if n % 2 else 2], 255)
     # luz no chão
-    gl = (((x + .5 - PCX) / (30 * k)) ** 2 + ((y + .5 - (GROUND + .5)) / 3.4) ** 2 < 1) & (im[..., 3] == 0)
+    gl = (((x + .5 - PCX) / (30 * U * k)) ** 2 + ((y + .5 - (GROUND + .5)) / (3.4 * U)) ** 2 < 1) & (im[..., 3] == 0)
     im[gl] = (90, 230, 90, 70)
     return im
 
@@ -245,22 +247,24 @@ def portal(t):
 def finish(im, t, root, pose):
     """Recorte na boca do portal, luz verde e sombra no chão."""
     a = im[..., 3] > 0
-    wx = np.arange(W)[None, :] - CX + root + .5
+    wx = (np.arange(W)[None, :] - CX + root + .5) / U
     yy = (np.arange(H)[:, None] + .5 - PCY) / PRY
     k = portal_r(t)
-    if t < P_CLOSE[1] and root < 60:
+    if t < P_CLOSE[1] and root < 60 * U:
         mouth = -3 + 7 * np.sqrt(np.clip(1 - yy ** 2, 0, 1))        # a superfície do portal
         d = wx - mouth
         a = a & (d > 0)
         lab, n = label(a)
         if n > 1:  # nada de pontinhos soltos na boca do portal
-            a = a & (np.bincount(lab.ravel())[lab] > 14)
+            a = a & (np.bincount(lab.ravel())[lab] > 14 * U * U)
         im[(d > 0) & (d < 1.5) & a] = (*GLOW[0], 255)
         im[(d >= 1.5) & (d < 3) & a] = (*GLOW[1], 255)
         # luz de contorno: só a borda voltada para o portal
-        left = a & (d >= 3)
-        for q in range(1, 22):
-            left &= ~np.roll(a, q, 1)
+        out = ~a
+        clear = out.copy()
+        for q in range(1, 20 * U):      # vazio com espaço livre à esquerda: é por ali que a luz chega
+            clear &= np.roll(out, q, 1)
+        left = a & (d >= 3) & np.any([np.roll(clear, q, 1) for q in range(1, U + 1)], 0)
         lit = np.clip(k * (1 - (d - 3) / 62), 0, 1)
         im[left & (lit > .62)] = (*GLOW[1], 255)
         im[left & (lit > .28) & (lit <= .62)] = (*GLOW[2], 255)
@@ -271,10 +275,10 @@ def finish(im, t, root, pose):
     f1, f2 = pose['foot_n'], pose['foot_f']
     x0, x1 = min(f1[0], f2[0]) - 9, max(f1[0], f2[0]) + 17
     zz = pose['zoom']
-    c, rr = ((x0 + x1) / 2) * Z * zz + CX + pose['pan'][0], (x1 - x0) / 2 * Z * zz + 3
+    c, rr = ((x0 + x1) / 2) * Z * zz + CX + pose['pan'][0], (x1 - x0) / 2 * Z * zz + 3 * U
     gy = GROUND + pose['pan'][1]
-    sh = ((np.arange(W)[None, :] + .5 - c) / rr) ** 2 + ((np.arange(H)[:, None] + .5 - gy) / 3.2) ** 2 < 1
-    if t < P_CLOSE[1] and root < 60:
+    sh = ((np.arange(W)[None, :] + .5 - c) / rr) ** 2 + ((np.arange(H)[:, None] + .5 - gy) / (3.2 * U)) ** 2 < 1
+    if t < P_CLOSE[1] and root < 60 * U:
         sh = sh & (wx > 2)
     im[sh & ~a] = (0, 0, 0, 84)
     return im
@@ -295,13 +299,13 @@ def _one(a):
     return finish(draw(pose), t, root, pose)
 
 
-SW, SH = 400, H
+SW, SH = 400 * U, H
 
 
-def scene(t, root, im, dx=40, bg=(13, 18, 32, 255), w=SW):
+def scene(t, root, im, dx=40 * U, bg=(13, 18, 32, 255), w=SW):
     """Quadro completo (portal + chão + personagem) para o vídeo e para conferência."""
     s = Image.new('RGBA', (w, SH), bg)
-    s.paste((40, 52, 80, 255), (0, GROUND, w, GROUND + 1))
+    s.paste((40, 52, 80, 255), (0, GROUND, w, GROUND + U))
     s.alpha_composite(Image.fromarray(portal(t)), (dx + 0, 0)) if portal_r(t) > .02 else None
     x = dx + PCX + root - CX
     s.alpha_composite(Image.fromarray(im), (max(0, x), 0), (max(0, -x), 0))
@@ -314,19 +318,19 @@ if __name__ == '__main__':
     if sys.argv[1] == 'sheet':  # folha de contato: início fim passo
         a, b, st = map(int, sys.argv[3:6])
         ps, ims = build(list(range(a, b, st)))
-        cols, cw = 7, 136
+        cols, cw = 7, 136 * U
         s = Image.new('RGBA', (cols * cw, -(-len(ims) // cols) * SH), (120, 130, 150, 255))
         for i, (q, im) in enumerate(zip(ps, ims)):
-            f = scene(q[0], q[1], im, dx=40, bg=(120, 130, 150, 255), w=900)
-            x0 = max(0, 40 + PCX + q[1] - 68)
+            f = scene(q[0], q[1], im, dx=40 * U, bg=(120, 130, 150, 255), w=900 * U)
+            x0 = max(0, 40 * U + PCX + q[1] - 68 * U)
             s.paste(f.crop((x0, 0, x0 + cw, SH)), (i % cols * cw, i // cols * SH))
-        s.resize((s.width * 2, s.height * 2), 0).convert('RGB').save(out)
+        s.convert('RGB').save(out)
     if sys.argv[1] == 'video':
         import subprocess
         ps, ims = build()
-        k = 3
+        k = 2
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW*k}x{SH*k}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', str(out)], stdin=subprocess.PIPE)
         for (t, root, _), im in zip(ps, ims):
-            ff.stdin.write(scene(t, root, im, dx=9).resize((SW * k, SH * k), 0).convert('RGB').tobytes())
+            ff.stdin.write(scene(t, root, im, dx=9 * U).resize((SW * k, SH * k), 0).convert('RGB').tobytes())
         ff.stdin.close(); ff.wait()
         print('px nativos percorridos', ps[-1][1] - ps[0][1], 'quadros', len(ps))

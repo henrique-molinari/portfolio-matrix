@@ -82,6 +82,15 @@ def draw_arm(cv, sh, hand, side, base=COAT, hi=COAT_HI, wr=5.6, l=(L1, L2), clip
     return np.arctan2(u[1], u[0]), el, wr_p
 
 
+def mitt(cv, at, ang, side=1.0):
+    """Mão de trás, relaxada: palma, polegar e a divisão dos dedos. `side`: lado do polegar (1 = à frente, -1 = junto ao corpo, já de frente)."""
+    f = lambda q: rot(np.array(q, float) * (side if abs(side) > .05 else .05, 1), ang) + np.asarray(at, float)
+    palm = cv.poly(f(smooth([(-3.8, -5), (3.6, -5), (4.8, 0), (4.3, 5), (2.4, 8.6), (-1.4, 8.8), (-4.0, 5.5), (-4.8, 0)])))
+    shade = cv.poly(f([(-6, -6), (-2.6, -6), (-2.4, 2), (-1.2, 10), (-6, 10)]))
+    cv.shape(palm, SKIN, ink=SKIN_INK, details=[(shade, SKIN_SH), (cv.line(f([(.9, 4.6), (.7, 8.8)]), .7), SKIN_INK), (cv.line(f([(-1.6, 5.0), (-1.7, 8.6)]), .7), SKIN_INK)])
+    cv.shape(cv.poly(f(smooth([(2.2, -4), (5.0, -1.5), (6.0, 2.2), (4.6, 4.2), (3.0, 1.6)]))), SKIN, ink=SKIN_INK)
+
+
 def draw(p):
     """p: pose. Devolve RGBA (H, W, 4)."""
     cv = Canvas(p.get('zoom', 1.0), p.get('pan', (0, 0)))
@@ -122,7 +131,7 @@ def draw(p):
         hi = tuple(int(v) for v in lerp(COAT, COAT_HI, tau).round())
         fa['a'], _, _ = draw_arm(cv, s_f, p['hand_f'], p.get('side_f', -1), base, hi, r0=6.8, elbow=p.get('elbow_f'))
         if not far_front:
-            place(cv, PALM, (110.5, 128), p['hand_f'], 1.0, fa['a'] - np.pi / 2, SKIN_INK)
+            mitt(cv, p['hand_f'], fa['a'] - np.pi / 2, 1 - 2 * tau)
 
     far_arm()
     # forro atrás das pernas
@@ -171,7 +180,7 @@ def draw(p):
         gap = (p.get('gap') or 5.5) if not big else max(6.0, 45 * big)
         a, el, wp = draw_arm(cv, s_n, hn, p.get('side_n', 1), wr=wr, wrist_gap=gap, r0=8.4, re=7.0 + max(0, big - .26) * 13, elbow=p.get('elbow_n'), clip=ic)
         if big:
-            place(cv, HAND, (42, 108), hn, big, p.get('pill_rot', 0.0), SKIN_INK, clip=ic)
+            place(cv, HAND, (49.4, 102), hn, big * 1.14, p.get('pill_rot', 0.0), SKIN_INK, clip=ic)
         elif gun:
             place(cv, GUN, (124, 105), hn, 1.0, p.get('gun_rot', 0.0), INK, clip=ic)
         else:
@@ -195,7 +204,7 @@ def draw(p):
         L = lerp(WQ, WF, tau)
         c = cv.xy(L[5:10] + ho)
         x0, x1, y0, y1 = c[:, 0].min(), c[:, 0].max(), c[:, 1].min(), c[:, 1].max()
-        band = np.abs((GX[..., 0] - x0) + (GY[..., 0] - y0) * .8 - gl * (x1 - x0 + 14) + 4) < 1.6 * p.get('zoom', 1)
+        band = np.abs((GX[..., 0] - x0) + (GY[..., 0] - y0) * .8 - gl * (x1 - x0 + 14 * U) + 4 * U) < 1.6 * U * p.get('zoom', 1)
         cv.rgb[dark & band & (GY[..., 0] > y0) & (GY[..., 0] < y1) & (GX[..., 0] > x0 + 2) & (GX[..., 0] < x1 - 1)] = (225, 240, 250)
     if far_front:
         place(cv, FIST, (57.5, 128), p['hand_f'], 1.0, fa['a'] - np.pi / 2, SKIN_INK, flip=True)

@@ -2,7 +2,7 @@
 import hashlib
 from anim import *
 
-WIDTH = 2048
+WIDTH = 4096
 
 
 def trim(a):
@@ -22,7 +22,7 @@ if __name__ == '__main__':
         if t is None:
             return -1
         x, y, c = t
-        k = hashlib.md5(c.tobytes() + bytes([x, y])).hexdigest()
+        k = hashlib.md5(c.tobytes() + b'%d,%d' % (x, y)).hexdigest()
         if k not in seen:
             seen[k] = len(rects)
             rects.append([0, 0, c.shape[1], c.shape[0], x, y]); data.append(c)
@@ -46,7 +46,7 @@ if __name__ == '__main__':
     Image.fromarray(sheet).save(dst / 'cena.webp', lossless=True, quality=100, method=6)
     last = ps[-1][2]
     k = Z * last['zoom']
-    pill = [round((-28 + 11.5 * .56) * k + last['pan'][0]), round((-107 - 3 * .56) * k + last['pan'][1] + GROUND)]
+    pill = [round((-28 + 10.1 * 1.14 * .56) * k + last['pan'][0]), round((-107 + 1 * .56) * k + last['pan'][1] + GROUND)]
     v = hashlib.md5((dst / 'cena.webp').read_bytes()).hexdigest()[:8]   # muda o endereço da imagem a cada versão (cache)
     json.dump(dict(v=v, fps=FPS, w=W, h=H, cx=CX, ground=GROUND, portalX=PCX, walk=round(G * FPS), zoom=[round(C * FPS), round((C + .6) * FPS)], pill=pill, rects=rects, seq=seq),
               open(dst / 'cena.json', 'w'), separators=(',', ':'))

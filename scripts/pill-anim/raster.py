@@ -2,16 +2,17 @@
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import RBFInterpolator, CubicSpline
-from scipy.ndimage import distance_transform_edt, binary_dilation, binary_erosion, binary_fill_holes, label
+from scipy.ndimage import distance_transform_edt, binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter, label
 import parts
 
 ROOT = parts.ROOT
 
 SS = 4          # superamostragem das formas
-Z = 0.75        # 1 px da arte original = 0.75 px nativo (a grade é exibida em 2x)
-W, H = 160, 146 # célula nativa
-GROUND = 138    # linha do chão na célula
-CX = 74         # x do personagem na célula
+U = 2           # px nativos por unidade de desenho (contornos, folgas): 2 = alta definição
+Z = 0.75 * U    # 1 px da arte original em px nativos (a grade é exibida em 1x)
+W, H = 160 * U, 146 * U  # célula nativa
+GROUND = 138 * U         # linha do chão na célula
+CX = 74 * U              # x do personagem na célula
 
 
 def srgb(h):
@@ -33,6 +34,9 @@ def smooth(pts, n=8, closed=True):
     d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T) ** .5 + 1e-6)]
     cs = CubicSpline(d, p, bc_type='periodic' if closed else 'natural')
     return cs(np.linspace(0, d[-1], n * len(pts)))
+
+
+DISK = np.hypot(*np.mgrid[-U:U + 1, -U:U + 1]) <= U + .3     # espessura do contorno
 
 
 class Canvas:
@@ -74,7 +78,7 @@ class Canvas:
 
     def line(self, pts, w=1.0):
         im = Image.new('L', (W * SS, H * SS), 0)
-        ImageDraw.Draw(im).line([tuple(q) for q in self.xy(pts) * SS], fill=255, width=max(1, int(w * SS)), joint='curve')
+        ImageDraw.Draw(im).line([tuple(q) for q in self.xy(pts) * SS], fill=255, width=max(1, int(w * U * SS)), joint='curve')
         return np.asarray(im.resize((W, H), Image.BOX)) > 95
 
     # pintura --------------------------------------------------------------
@@ -90,14 +94,21 @@ class Canvas:
         for dm, dc in details:
             self.paint(dm & m, dc)
         if ink is not None:
-            self.paint(m & ~binary_erosion(mask, border_value=1), ink)
+            self.paint(m & ~binary_erosion(mask, DISK, border_value=1), ink)
         return m
+
+
+UP = 6          # ampliação interna das peças
+
+
+def resize(a, n):
+    return np.repeat(np.repeat(a, n, 0), n, 1)
 
 
 # peças recortadas ----------------------------------------------------------
 class Piece:
-    """Recorte da arte já reduzido à paleta; é amostrado pela cor mais comum de cada pixel (sem borrar)."""
-    def __init__(self, rgba, k=18, seed=3):
+    """Recorte da arte reduzido à paleta e redesenhado em 6x com contornos lisos (cada cor é uma região); amostrado pela cor mais comum."""
+    def __init__(self, rgba, k=18, seed=3, soft=.72):
         a = rgba[..., 3] > 0
         px = rgba[a][:, :3].astype(float)
         rng = np.random.default_rng(seed)
@@ -109,10 +120,19 @@ class Piece:
         self.idx = np.full(a.shape, k)
         self.idx[a] = i
         self.k = k
+        # cada cor vira uma região suave; vence a mais forte: aumenta sem borrar e sem degraus
+        best = np.full((a.shape[0] * UP, a.shape[1] * UP), -1.)
+        big = np.full(best.shape, k)
+        for j in range(k):
+            f = gaussian_filter(resize((self.idx == j).astype(float), UP), UP * soft)
+            m = f > best
+            best[m], big[m] = f[m], j
+        big[gaussian_filter(resize(a.astype(float), UP), UP * 1.15) < .5] = k     # silhueta ainda mais lisa que o miolo
+        self.idx = big
 
     def sample(self, sx, sy, grow=0):
         """sx, sy: coordenadas na peça com forma (H, W, SS*SS)."""
-        ix, iy = np.floor(sx).astype(int), np.floor(sy).astype(int)
+        ix, iy = np.floor(sx * UP).astype(int), np.floor(sy * UP).astype(int)
         ok = (ix >= 0) & (iy >= 0) & (ix < self.idx.shape[1]) & (iy < self.idx.shape[0])
         v = np.where(ok, self.idx[np.clip(iy, 0, self.idx.shape[0] - 1), np.clip(ix, 0, self.idx.shape[1] - 1)], self.k)
         cnt = np.zeros(v.shape[:2] + (self.k + 1,), np.int16)
@@ -140,7 +160,8 @@ def place(cv, piece, anchor, at, scale=1.0, rot=0.0, ink=None, clip=None, flip=F
     if clip is not None:
         m = m & clip
     if ink is not None:
-        cv.paint(binary_dilation(m) & ~m if clip is None else binary_dilation(m) & ~m & clip, ink)
+        ring = binary_dilation(m, DISK) & ~m
+        cv.paint(ring if clip is None else ring & clip, ink)
     cv.rgb[m] = col[m]
     cv.a |= m
     return m
@@ -160,21 +181,12 @@ def _skin(a, red=False):
 
 
 def _head_front():
-    a = parts.cut(63, parts.HEAD_F)
-    c2 = 183  # eixo do rosto x2: o lado coberto pela mão é refeito com o espelho do outro lado
-    full = a.copy()
-    for y in range(58, 125):
-        for x in range(40, 73):
-            mx = c2 - x
-            if 0 <= mx < 168:
-                full[y, x] = a[y, mx]
+    full = parts.cut(61, parts.HEAD_F)
     r, g, b = (full[..., i].astype(int) for i in range(3))
     yy, xx = np.mgrid[:189, :168]
-    white = (yy > 42) & (yy < 56) & (xx > 98) & (xx < 112) & (r > 120) & (r - b < 45)
+    white = (yy > 42) & (yy < 56) & (xx > 97) & (xx < 109) & (r > 120) & (r - b < 60)     # reflexo solto na franja
     full[white, :3] = (44, 32, 26)
     return full
-
-
 
 
 def _clean_hair(a, y_max):
@@ -185,8 +197,8 @@ def _clean_hair(a, y_max):
     return a
 
 
-HEAD_Q = Piece(_clean_hair(parts.cut(31, parts.HEAD_Q), 50), 22)
-HEAD_F = Piece(_clean_hair(_head_front(), 62), 24)
+HEAD_Q = Piece(_clean_hair(parts.cut(31, parts.HEAD_Q), 50), 18)
+HEAD_F = Piece(_clean_hair(_head_front(), 62), 18)
 FIST = Piece(_skin(parts.cut(31, parts.HAND_NEAR)), 6)
 PALM = Piece(_skin(parts.cut(31, parts.HAND_FAR)), 5)
 _g = parts.cut(4, parts.GUN)
@@ -196,17 +208,35 @@ _r, _gg, _b = (_g[..., i].astype(int) for i in range(3))
 _metal = (_g[..., 3] > 0) & (_gg - _r < 14) & ~((_yy0 := np.mgrid[:189, :168][0]) > 102)
 _g[_metal, :3] = (_g[_metal, :3].mean(-1, keepdims=True) * np.array([.97, 1, 1.05])).clip(0, 255).astype(np.uint8)
 GUN = Piece(_g, 20)
-_h = _skin(parts.cut(63, [p for p in parts.HAND_BIG]))
-_yy, _xx = np.mgrid[:189, :168]
-_h[(_xx > 59) & (_yy < 76)] = np.where((_h[(_xx > 59) & (_yy < 76)][:, :1].astype(int) - _h[(_xx > 59) & (_yy < 76)][:, 1:2] > 110), _h[(_xx > 59) & (_yy < 76)], 0)
-HAND = Piece(_h, 18)
+_h = _skin(parts.cut(62, parts.HAND_BIG))
+HAND = Piece(_h, 12)
+
+
+def _pill(p, cx=59.6, cy=102.6, rx=9.6, ry=19.6):
+    """Redesenha a pílula por cima da mão: cápsula com contorno, sombra, brilho e emenda."""
+    y, x = (np.mgrid[:p.idx.shape[0], :p.idx.shape[1]] + .5) / UP
+    cap = lambda x0, y0, r, h: np.hypot(x - x0, np.maximum(np.abs(y - y0) - h, 0)) - r       # distância até a cápsula
+    body = cap(cx, cy, rx, ry - rx)
+    tones = [srgb(c) for c in ('5a1014', 'a81c22', 'dc2f30', 'f0504a', 'ffd9d0')]
+    p.pal = np.vstack([p.pal[:p.k], tones, [[0, 0, 0]]]).astype(np.uint8)
+    p.idx[p.idx == p.k] = p.k + 5
+    b = body < -1.5
+    seam = np.abs(y - cy - .10 * (rx ** 2 - (x - cx) ** 2) / rx) < .55
+    for m, t in ((body < 0, 0), (b, 1), (b & (cap(cx - 1.7, cy - .8, rx - 2.0, ry - rx) < 0), 2), (b & (cap(cx - 3.4, cy - 1.4, 3.4, ry - rx - 1) < 0), 3),
+                 (b & (cap(cx - 4.2, cy - 10.2, 1.25, 3.6) < 0), 4), (b & (cap(cx - 4.2, cy + 5.6, 1.0, 1.6) < 0), 4), (b & seam, 0)):
+        p.idx[m] = p.k + t
+    p.k += 5
+
+
+_pill(HAND)
 
 # marcos do rosto para girar a cabeça de 3/4 para a frente (x, y no quadro de origem)
 _LQ = np.array([(82, 26), (63.6, 41), (105.6, 39), (94, 44), (76, 43), (72, 52), (85, 59.5), (93, 53), (100, 59), (105.6, 52), (96, 60), (85, 66.6), (92, 62.6), (99, 65), (92.4, 69), (92, 76), (76, 69), (102, 68), (67, 52), (68, 62)], float)
 _LF = np.array([(89, 21), (55, 50), (126, 50), (99, 54), (72.5, 44), (62.5, 69), (75, 82.5), (91, 70.6), (107.5, 82), (120, 69), (91, 86), (78, 99), (91, 92), (104, 99), (91, 103), (92.5, 116), (67, 106), (115, 106), (58, 70), (61, 89)], float)
-FS = .56  # escala da cabeça de frente
+_LF = (_LF - (90.5, 22)) * (.88, .852) + (91.2, 26)     # marcos medidos no quadro 63, levados para o 61
+FS = .647  # escala da cabeça de frente
 WQ = _LQ - (86, 180)
-WF = (_LF - (91.5, 116)) * FS + (0, -103)
+WF = (_LF - (91.5, 106)) * FS + (0, -103)
 NECK = np.array([0., -101.])
 
 
@@ -219,7 +249,7 @@ def head(cv, at, tau, rot=0.0):
     if tau <= .001:
         col, m = HEAD_Q.sample(lx + 86, ly + 180)
     elif tau >= .999:
-        col, m = HEAD_F.sample(lx / FS + 91.5, (ly + 103) / FS + 116)
+        col, m = HEAD_F.sample(lx / FS + 91.5, (ly + 103) / FS + 106)
     else:
         L = WQ * (1 - tau) + WF * tau
         box = (np.abs(lx) < 45) & (ly > -170) & (ly < -92)
@@ -248,6 +278,6 @@ def head(cv, at, tau, rot=0.0):
     if n > 1:
         m = lab == np.bincount(lab[lab > 0]).argmax()
     cv.rgb[m] = col[m]; cv.a |= m
-    rim = binary_dilation(m) & ~m & ~cv.a
+    rim = binary_dilation(m, DISK) & ~m & ~cv.a
     cv.paint(rim, INK)
     return m

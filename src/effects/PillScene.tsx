@@ -21,11 +21,11 @@ function drawGround(c: CanvasRenderingContext2D, w: number, y: number, cam: numb
   if (strength <= 0) return
   c.fillStyle = color
   for (let x = 0; x < w; x++) {
-    const edge = Math.min(1, Math.min(x, w - 1 - x) / 36), wx = x + cam
-    c.globalAlpha = Math.ceil(edge * 5) / 5 * strength
-    c.fillRect(x, y, 1, 1)
+    const edge = Math.min(1, Math.min(x, w - 1 - x) / 72), wx = x + cam
+    c.globalAlpha = Math.ceil(edge * 10) / 10 * strength
+    c.fillRect(x, y, 1, 2)
     const h = (Math.imul(wx + 911, 2654435761) >>> 0) % 97
-    if (h < 7) c.fillRect(x, y + 2 + (h % 4), h < 3 ? 2 : 1, 1)
+    if (h < 4) c.fillRect(x, y + 5 + (h % 4) * 2, h < 2 ? 4 : 2, 2)
   }
   c.globalAlpha = 1
 }
@@ -76,9 +76,12 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
     const cv = canvas.current, c = cv?.getContext('2d')
     if (!cv || !c || !assets || !layout) return
     const { script: s, sheet } = assets
-    if (cv.width !== layout.w || cv.height !== s.h) { cv.width = layout.w; cv.height = s.h }
+    // tela com densidade quebrada (2,6 no celular): desenha no múltiplo inteiro acima e o navegador reduz; os pixels ficam iguais e nítidos
+    const d = Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio || 1)))
+    if (cv.width !== layout.w * d || cv.height !== s.h * d) { cv.width = layout.w * d; cv.height = s.h * d }
+    c.setTransform(d, 0, 0, d, 0, 0)
     c.imageSmoothingEnabled = false
-    c.clearRect(0, 0, cv.width, cv.height)
+    c.clearRect(0, 0, layout.w, s.h)
     const k = Math.floor(i), x = s.seq[k][1], cam = cameraAt(s, layout, x)
     const put = (n: number, left: number) => { if (n >= 0) { const r = s.rects[n]; c.drawImage(sheet, r[0], r[1], r[2], r[3], left + r[4], r[5], r[2], r[3]) } }
     drawGround(c, layout.w, s.ground, cam, getComputedStyle(cv).color, 1 - Math.max(0, Math.min(1, (k - s.zoom[0]) / (s.zoom[1] - s.zoom[0]))))
@@ -120,9 +123,9 @@ export function PillScene({ onTake, reduced }: { onTake: () => void; reduced: bo
   const pill = assets && layout ? { left: (layout.end + assets.script.pill[0]) * PX, top: assets.script.pill[1] * PX } : undefined
   return (
     <section className={`pill${done ? ' done' : ''}`} aria-label="Convite para o modo Matrix">
-      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 60) * PX, width: BUBBLE } : undefined}><p>{SPEECH}</p></div>
+      <div className="pill-bubble" aria-live="polite" style={layout && !layout.narrow ? { left: (layout.end + 120) * PX, width: BUBBLE } : undefined}><p>{SPEECH}</p></div>
       <div className="pill-stage" ref={stage}>
-        <canvas ref={canvas} width={1} height={146} role="img" aria-label="Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha" style={layout ? { width: layout.w * PX } : undefined} />
+        <canvas ref={canvas} width={1} height={292} role="img" aria-label="Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha" style={layout ? { width: layout.w * PX } : undefined} />
         {done && <button type="button" className="pill-hit" style={pill} onClick={onTake} aria-label="Pegar a pílula vermelha e entrar no modo Matrix" />}
         {!reduced && assets && <button type="button" className="pill-ctl" onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
       </div>

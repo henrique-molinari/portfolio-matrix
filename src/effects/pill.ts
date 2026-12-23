@@ -5,7 +5,7 @@
  * Aqui só se decide a composição para a largura disponível: onde fica o portal e quanto a câmera anda.
  * Unidade: px nativo da arte; na tela cada um ocupa PX px de CSS.
  */
-export const PX = 2
+export const PX = 1
 
 export interface Script {
   v: string                       // versão da planilha; vai no endereço dela para nenhum cache misturar versões
@@ -25,8 +25,8 @@ export interface Layout {
   end: number     // posição final do personagem na tela
 }
 
-const EDGE = 44        // folga para o portal caber inteiro
-const REACH = 62       // do centro do personagem até a borda direita no quadro final
+const EDGE = 88        // folga para o portal caber inteiro
+const REACH = 124      // do centro do personagem até a borda direita no quadro final
 export const BUBBLE = 320 // largura do balão ao lado (px de CSS)
 export const NARROW = 640 // abaixo disso o balão fica em cima
 
@@ -36,7 +36,7 @@ const travel = (s: Script) => s.seq[s.seq.length - 1][1]
 export function layoutFor(s: Script, cssW: number): Layout {
   const w = Math.max(1, Math.ceil(cssW / PX)), narrow = cssW < NARROW
   const mid = Math.round(w / 2)
-  const end = narrow ? mid + 3 : Math.min(mid, Math.floor(cssW / PX - REACH - (BUBBLE + 28) / PX))
+  const end = narrow ? mid + 14 : Math.min(mid, Math.floor(cssW / PX - REACH - (BUBBLE + 28) / PX))
   const origin = Math.max(EDGE, end - travel(s))
   return { narrow, w, origin, pan: origin + travel(s) - end, end }
 }

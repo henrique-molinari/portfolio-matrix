@@ -6,11 +6,11 @@ import { BUBBLE, cameraAt, framesFor, layoutFor, PX, type Script } from './pill'
 const s = JSON.parse(readFileSync('public/pill/cena.json', 'utf8')) as Script
 
 describe('cena da pílula', () => {
-  it('o personagem nunca salta nem recua: no máximo 2 px nativos por quadro', () => {
+  it('o personagem nunca salta nem recua: no máximo 4 px por quadro', () => {
     for (let i = 1; i < s.seq.length; i++) {
       const d = s.seq[i][1] - s.seq[i - 1][1]
       expect(d).toBeGreaterThanOrEqual(0)
-      expect(d).toBeLessThanOrEqual(2)
+      expect(d).toBeLessThanOrEqual(4)
     }
   })
   it('o roteiro aponta para a versão certa da imagem', () => {
@@ -23,9 +23,9 @@ describe('cena da pílula', () => {
     for (let w = 320; w <= 1600; w += 20) {
       const l = layoutFor(s, w), last = s.seq[s.seq.length - 1][1]
       expect(l.origin + last - cameraAt(s, l, last)).toBe(l.end)
-      expect(l.end).toBeGreaterThan(55)
-      expect((l.end + 55) * PX).toBeLessThanOrEqual(w + 2)
-      if (!l.narrow) expect((l.end + 60) * PX + BUBBLE).toBeLessThanOrEqual(w)
+      expect(l.end).toBeGreaterThan(110)
+      expect((l.end + 110) * PX).toBeLessThanOrEqual(w + 2)
+      if (!l.narrow) expect((l.end + 120) * PX + BUBBLE).toBeLessThanOrEqual(w)
     }
   })
   it('no computador ele para no meio do palco, sem mexer a câmera', () => {
