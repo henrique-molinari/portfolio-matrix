@@ -57,7 +57,6 @@ a:hover { color: #fff }
 .wipe span { position: absolute; top: 0; bottom: 0; background: #000; color: var(--green); font-size: 16px; line-height: 1.2; white-space: pre; text-align: center; overflow: hidden;
   transform: translateY(-105%); animation: sweep 560ms cubic-bezier(.4,0,.6,1) forwards; will-change: transform }
 /* entrada no Matrix pela pílula: chuva mais longa e densa */
-.wipe.long span { font-size: 18px; color: #00ff41; animation-duration: 1500ms }
 @keyframes sweep { 0% { transform: translateY(-105%) } 45% { transform: translateY(0) } 100% { transform: translateY(105%) } }
 
 @keyframes blink { 50% { opacity: 0 } }
