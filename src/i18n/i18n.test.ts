@@ -45,7 +45,7 @@ describe('idioma', () => {
     for (const lang of ['pt', 'en'] as const) {
       setLang(lang)
       const group = content.skills[content.skills.length - 1]
-      expect(group.itens).toHaveLength(6)
+      expect(group.itens).toHaveLength(8)
       expect(group.itens.filter((i) => !findTech(i))).toEqual([])
     }
   })

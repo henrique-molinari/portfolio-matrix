@@ -3,5 +3,5 @@
   { "categoria": "Frameworks e engines", "itens": ["React", "Flutter", "ASP.NET Core", "Spring Boot", "Express.js", "NestJS", "Unity", "Godot"] },
   { "categoria": "Dados e nuvem", "itens": ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Supabase", "Firebase", "AWS", "Microsoft Azure"] },
   { "categoria": "Automação e ferramentas", "itens": ["IoT", "Power BI", "KNIME", "Apache Hop", "Pandas", "Git", "GitHub", "Terminal"] },
-  { "categoria": "Competências pessoais", "itens": ["Liderança", "Trabalho em equipe", "Comunicação", "Adaptabilidade", "Criatividade", "Autodidata"] }
+  { "categoria": "Competências pessoais", "itens": ["Liderança", "Trabalho em equipe", "Comunicação clara", "Adaptabilidade", "Criatividade", "Autodidata", "Inteligência emocional", "Metodologia ágil"] }
 ]

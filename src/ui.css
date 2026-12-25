@@ -203,9 +203,8 @@ html:not([data-theme="matrix"]) .place svg { margin-right: 0; color: var(--accen
 
 /* grupo que sobra sozinho na última linha (competências pessoais): ocupa a largura toda */
 .skill-group:last-child:nth-child(odd) { grid-column: 1 / -1 }
-@media (min-width: 861px) { .skill-group:last-child:nth-child(odd) .skill-tiles li.tech { flex-basis: calc((100% - 5 * var(--gap)) / 6) } }
-/* no celular, três por linha: os nomes são mais longos que os das tecnologias */
-@media (max-width: 860px) { .skill-group:last-child:nth-child(odd) .skill-tiles li.tech { flex-basis: calc((100% - 2 * var(--gap)) / 3) } }
+/* no celular, duas por linha: os nomes são mais longos que os das tecnologias */
+@media (max-width: 860px) { .skill-group:last-child:nth-child(odd) .skill-tiles li.tech { flex-basis: calc((100% - var(--gap)) / 2) } }
 
 /* interruptor de idioma PT/EN */
 .lang-switch { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; width: 76px; height: 34px; padding: 3px; cursor: pointer;
