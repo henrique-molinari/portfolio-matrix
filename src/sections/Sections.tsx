@@ -15,10 +15,10 @@ import { EXPERIENCES, TALKS, TOPICS } from './detailList'
 import { ACHIEVEMENTS } from './achievementList'
 import { achievementHref, detailHref } from '../lib/route'
 import { ext, publicUrl } from './shared'
+import { t } from '../i18n'
 
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 const paragraphs = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
-export const SECTIONS = visibleSections(c)
 
 /** Faixa decorativa com as tecnologias (o conteúdo completo está em "habilidades"). */
 function TechMarquee() {
@@ -38,12 +38,12 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
   return (
     <header className="hero">
       <div className="hero-text">
-        <p className="prompt" onClick={tap}>&gt; portfólio<span className="cursor" aria-hidden="true">_</span></p>
+        <p className="prompt" onClick={tap}>&gt; {t('portfólio')}<span className="cursor" aria-hidden="true">_</span></p>
         <h1>{p.nome}</h1>
         {p.headline && <p className="lead">{p.headline}</p>}
         {p.localizacao && <p className="muted place"><PinIcon />{p.localizacao}</p>}
         <p className="cta">
-          {c.projects.length > 0 && <Button variant="solid" href="#projetos" iconAfter={<ArrowRightIcon />}>ver projetos</Button>}
+          {c.projects.length > 0 && <Button variant="solid" href="#projetos" iconAfter={<ArrowRightIcon />}>{t('ver projetos')}</Button>}
           {p.links.github && <Button href={p.links.github} external icon={<GithubIcon />}>GitHub</Button>}
           {p.links.linkedin && <Button href={p.links.linkedin} external icon={<LinkedinIcon />}>LinkedIn</Button>}
         </p>
@@ -51,7 +51,7 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
       {p.foto && (
         <figure className="portrait">
           <div className="portrait-frame">
-            <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt={`Foto de ${p.nome}`} width="240" height="240" fetchPriority="high" />
+            <img src={publicUrl(matrix && p.fotoMatrix ? p.fotoMatrix : p.foto)} alt={`${t('Foto de')} ${p.nome}`} width="240" height="240" fetchPriority="high" />
           </div>
         </figure>
       )}
@@ -63,10 +63,10 @@ export function Hero({ onSecret, matrix }: { onSecret: () => void; matrix: boole
 function About() {
   const [first, ...rest] = paragraphs(c.profile.sobre)
   return (
-    <Panel id="sobre" title="sobre">
+    <Panel id="sobre" title={t('sobre')}>
       <div className="about">
         <p className="about-lead">{first}</p>
-        {rest.length > 0 && <p><Button href={detailHref('sobre')} iconAfter={<ArrowRightIcon />}>ler a história completa</Button></p>}
+        {rest.length > 0 && <p><Button href={detailHref('sobre')} iconAfter={<ArrowRightIcon />}>{t('ler a história completa')}</Button></p>}
       </div>
     </Panel>
   )
@@ -74,7 +74,7 @@ function About() {
 
 function Achievements() {
   return (
-    <Panel id="feitos" title="feitos durante a graduação">
+    <Panel id="feitos" title={t('feitos durante a graduação')}>
       <ul className="dgrid">
         {ACHIEVEMENTS.map((x) => (
           <DetailCard key={x.id} kicker={x.data} title={x.titulo} summary={shortText(x.descricao ?? '', 150)} techs={x.tecnologias} href={achievementHref(x.id)} />
@@ -86,7 +86,7 @@ function Achievements() {
 
 function Experience() {
   return (
-    <Panel id="experiencia" title="experiência">
+    <Panel id="experiencia" title={t('experiência')}>
       <ul className="dgrid">
         {EXPERIENCES.map((e) => (
           <DetailCard key={e.id} logo={<CompanyLogo nome={e.empresa} logo={e.logo} />} kicker={period(e) || undefined} title={e.cargo} sub={e.empresa} summary={e.resumo || shortText(e.descricao ?? '', 110)} href={detailHref('experiencia', e.id)} />
@@ -99,7 +99,7 @@ function Experience() {
 function Talks() {
   const when = (x: { evento?: string; data?: string }) => [x.evento, x.data].filter(Boolean).join(' · ')
   return (
-    <Panel id="apresentacoes" title="apresentações">
+    <Panel id="apresentacoes" title={t('apresentações')}>
       <ul className="dgrid">
         {TALKS.map((x) => <DetailCard key={x.id} kicker={when(x) || undefined} title={x.titulo} summary={shortText(x.descricao ?? '', 140)} href={detailHref('apresentacao', x.id)} />)}
       </ul>
@@ -120,15 +120,15 @@ function Topics() {
 }
 
 export function Sections() {
-  const ids = new Set(SECTIONS.map((s) => s.id))
+  const ids = new Set(visibleSections(c).map((s) => s.id))
   const { profile: p } = c
   return (
     <>
       {ids.has('sobre') && <About />}
       {ids.has('projetos') && (
-        <Panel id="projetos" title="projetos">
-          <p className="swipe-hint" aria-hidden="true">deslize para o lado →</p>
-          <Carousel label="Projetos">
+        <Panel id="projetos" title={t('projetos')}>
+          <p className="swipe-hint" aria-hidden="true">{t('deslize para o lado →')}</p>
+          <Carousel label={t('Projetos')}>
             {c.projects.map((r) => <ProjectCard key={r.name} r={r} />)}
           </Carousel>
         </Panel>
@@ -137,11 +137,11 @@ export function Sections() {
       {ids.has('experiencia') && <Experience />}
       {ids.has('apresentacoes') && <Talks />}
       {ids.has('habilidades') && (
-        <Panel id="habilidades" title="habilidades">
+        <Panel id="habilidades" title={t('habilidades')}>
           <div className="skill-groups">
             {c.skills.map((g, n) => (
-              <section className="skill-group" key={g.categoria || n} aria-label={g.categoria || 'Habilidades'}>
-                <header><h3>{g.categoria || 'Habilidades'}</h3></header>
+              <section className="skill-group" key={g.categoria || n} aria-label={g.categoria || t('Habilidades')}>
+                <header><h3>{g.categoria || t('Habilidades')}</h3></header>
                 <ul className="skill-tiles">{g.itens.map((i) => <TechTag key={i} nome={i} />)}</ul>
               </section>
             ))}
@@ -150,11 +150,11 @@ export function Sections() {
       )}
       <Topics />
       {ids.has('contato') && (
-        <Panel id="contato" title="contato">
-          <p className="muted">Vamos conversar? Estes são os canais públicos.</p>
+        <Panel id="contato" title={t('contato')}>
+          <p className="muted">{t('Vamos conversar? Estes são os canais públicos.')}</p>
           <ul className="contacts">
-            {p.links.whatsapp && <li><a className="contact" href={p.links.whatsapp} {...ext}><span className="ico"><WhatsappIcon /></span><span><strong>WhatsApp</strong><small>Enviar mensagem</small></span></a></li>}
-            {p.links.email && <li><a className="contact" href={`mailto:${p.links.email}`}><span className="ico"><MailIcon /></span><span><strong>E-mail</strong><small>{p.links.email}</small></span></a></li>}
+            {p.links.whatsapp && <li><a className="contact" href={p.links.whatsapp} {...ext}><span className="ico"><WhatsappIcon /></span><span><strong>WhatsApp</strong><small>{t('Enviar mensagem')}</small></span></a></li>}
+            {p.links.email && <li><a className="contact" href={`mailto:${p.links.email}`}><span className="ico"><MailIcon /></span><span><strong>{t('E-mail')}</strong><small>{p.links.email}</small></span></a></li>}
             {p.links.github && <li><a className="contact" href={p.links.github} {...ext}><span className="ico"><GithubIcon /></span><span><strong>GitHub</strong><small>{shortUrl(p.links.github)}</small></span></a></li>}
             {p.links.linkedin && <li><a className="contact" href={p.links.linkedin} {...ext}><span className="ico"><LinkedinIcon /></span><span><strong>LinkedIn</strong><small>{shortUrl(p.links.linkedin)}</small></span></a></li>}
           </ul>

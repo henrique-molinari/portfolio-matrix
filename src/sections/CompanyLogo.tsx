@@ -1,4 +1,5 @@
 import { publicUrl } from './shared'
+import { t } from '../i18n'
 
 /** Logo da empresa (arquivo em public/, definido no campo `logo`); sem arquivo, mostra a inicial. */
 export function CompanyLogo({ nome, logo }: { nome: string; logo?: string }) {
@@ -6,4 +7,4 @@ export function CompanyLogo({ nome, logo }: { nome: string; logo?: string }) {
 }
 
 export const period = (x: { inicio?: string; fim?: string; periodo?: string; local?: string }) =>
-  [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || 'atual'}` : ''), x.local].filter(Boolean).join(' · ')
+  [x.periodo || (x.inicio ? `${x.inicio} – ${x.fim || t('atual')}` : ''), x.local].filter(Boolean).join(' · ')

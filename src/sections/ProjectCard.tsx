@@ -6,6 +6,7 @@ import { Emblem } from '../effects/Emblem'
 import { ArrowRightIcon } from './Icons'
 import { publicUrl } from './shared'
 import { TechTag } from './TechTag'
+import { t } from '../i18n'
 
 /** Cartão enxuto: arte, título, resumo e algumas tecnologias. Código e site ficam na página do projeto. */
 export function ProjectCard({ r }: { r: Project }) {
@@ -22,7 +23,7 @@ export function ProjectCard({ r }: { r: Project }) {
         <h3><a className="stretch" href={projectHref(r.name)}>{r.titulo}</a></h3>
         <p className="dsum">{shortText(resumo || r.description, 130)}</p>
         {d && d.tecnologias.length > 0 && <ul className="tags techs mini">{d.tecnologias.slice(0, 3).map((t) => <TechTag key={t} nome={t} />)}</ul>}
-        <span className="more" aria-hidden="true">ver detalhes <ArrowRightIcon /></span>
+        <span className="more" aria-hidden="true">{t('ver detalhes')} <ArrowRightIcon /></span>
       </div>
     </li>
   )

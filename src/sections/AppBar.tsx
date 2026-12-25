@@ -3,6 +3,8 @@ import type { SectionInfo } from '../lib/sections'
 import type { Scheme } from '../lib/theme'
 import { MenuIcon, CloseIcon } from './Icons'
 import { ThemeToggle } from './ThemeToggle'
+import { LangSwitch } from './LangSwitch'
+import { t, type Lang } from '../i18n'
 import { cap } from '../lib/text'
 
 
@@ -11,6 +13,8 @@ interface Props {
   sections: SectionInfo[]
   view: 'home' | 'project'
   scheme: Scheme
+  lang: Lang
+  onToggleLang: () => void
   onToggleScheme: (from: Element) => void
   onGo: (e: React.MouseEvent<HTMLAnchorElement>, id: string) => void
   /** O botão claro/escuro só existe no visual comercial. */
@@ -18,7 +22,7 @@ interface Props {
 }
 
 /** Barra superior do visual comercial. No celular: botão de menu (abre a lista de seções) e nome à esquerda, botão de tema à direita. */
-export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, showTheme }: Props) {
+export function AppBar({ name, sections, view, lang, onToggleLang, scheme, onToggleScheme, onGo, showTheme }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
 
@@ -48,7 +52,7 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
       {open && <div className="sheet-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
       <div className="appbar-in">
         {view === 'home' && (
-          <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? t('Fechar menu') : t('Abrir menu')} onClick={() => setOpen((o) => !o)}>
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
         )}
@@ -56,19 +60,20 @@ export function AppBar({ name, sections, view, scheme, onToggleScheme, onGo, sho
           <span className="brand-name">{name}</span>
         </a>
         {view === 'home' ? (
-          <nav id="menu" className={`appnav${open ? ' open' : ''}`} aria-label="Seções">
+          <nav id="menu" className={`appnav${open ? ' open' : ''}`} aria-label={t('Seções')}>
             <ul>
               {sections.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={(e) => { setOpen(false); onGo(e, s.id) }}>{cap(s.label)}</a>
+                  <a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={(e) => { setOpen(false); onGo(e, s.id) }}>{cap(t(s.label))}</a>
                 </li>
               ))}
             </ul>
           </nav>
         ) : (
-          <nav className="appnav project-nav" aria-label="Navegação"><ul><li><a href="#/">Início</a></li></ul></nav>
+          <nav className="appnav project-nav" aria-label={t('Navegação')}><ul><li><a href="#/">{t('Início')}</a></li></ul></nav>
         )}
         <div className="bar-actions">
+          <LangSwitch lang={lang} onToggle={onToggleLang} />
           {showTheme && <ThemeToggle scheme={scheme} onToggle={onToggleScheme} />}
         </div>
       </div>

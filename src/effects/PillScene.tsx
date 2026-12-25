@@ -2,11 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { BUBBLE, cameraAt, framesFor, layoutFor, pixelFor, type Layout, type Script } from './pill'
 import { publicUrl } from '../sections/shared'
 import { TerminalBubble } from './TerminalBubble'
+import { t } from '../i18n'
 
 /** A mesma cena dos dois lados: vermelha (site comum, leva ao Matrix) e azul (no Matrix, leva de volta). */
 const PILLS = {
-  red: { sheet: 'pill/cena.webp', name: 'vermelha', goal: 'entrar no modo Matrix', label: 'Convite para o modo Matrix', speech: 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.' },
-  blue: { sheet: 'pill/cena-azul.webp', name: 'azul', goal: 'voltar ao site comum', label: 'Convite para voltar ao site comum', speech: 'Se tomar a pílula azul, fim da história. Vai acordar em sua cama e acreditar no que você quiser.' },
+  red: { sheet: 'pill/cena.webp', art: 'Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula vermelha', take: 'Pegar a pílula vermelha e entrar no modo Matrix', label: 'Convite para o modo Matrix', speech: 'Se tomar a pílula vermelha, fica no País das Maravilhas e eu vou mostrar até onde vai a toca do coelho.' },
+  blue: { sheet: 'pill/cena-azul.webp', art: 'Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula azul', take: 'Pegar a pílula azul e voltar ao site comum', label: 'Convite para voltar ao site comum', speech: 'Se tomar a pílula azul, fim da história. Vai acordar em sua cama e acreditar no que você quiser.' },
 } as const
 type Pill = keyof typeof PILLS
 const STAGE = 292    // altura do palco (.pill-stage em ui.css)
@@ -46,7 +47,7 @@ function drawGround(c: CanvasRenderingContext2D, w: number, y: number, cam: numb
  * tela; tem "pular" e "rever"; com "reduzir movimento" mostra direto o último quadro.
  */
 export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake: () => void; reduced: boolean }) {
-  const { name, goal, label, speech } = PILLS[color]
+  const { art, take, label, speech } = PILLS[color]
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [assets, setAssets] = useState<Assets | null>(null)
@@ -137,12 +138,12 @@ export function PillScene({ pill: color, onTake, reduced }: { pill: Pill; onTake
     if (layout.narrow) ctl = { top: down + CTL_GAP }             // o botão fica sempre abaixo do balão
   }
   return (
-    <section className={`pill ${color}${done ? ' done' : ''}`} aria-label={label}>
-      <div className="pill-bubble" aria-live="polite" style={bubble}><TerminalBubble text={speech} on={done} still={reduced} /></div>
+    <section className={`pill ${color}${done ? ' done' : ''}`} aria-label={t(label)}>
+      <div className="pill-bubble" aria-live="polite" style={bubble}><TerminalBubble text={t(speech)} on={done} still={reduced} /></div>
       <div className="pill-stage" ref={stage}>
-        <canvas ref={canvas} width={1} height={146} role="img" aria-label={`Personagem em pixel art, de casaco preto e óculos escuros, sai de um portal verde, caminha e oferece uma pílula ${name}`} style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
-        {done && <button type="button" className="pill-hit" style={hit} onClick={onTake} aria-label={`Pegar a pílula ${name} e ${goal}`} />}
-        {!reduced && assets && <button type="button" className="pill-ctl" style={ctl} onClick={done ? replay : () => setEnded(true)}>{done ? 'Rever' : 'Pular'}</button>}
+        <canvas ref={canvas} width={1} height={146} role="img" aria-label={t(art)} style={layout ? { width: layout.w * layout.px, height: assets!.script.h * layout.px } : { visibility: 'hidden' }} />
+        {done && <button type="button" className="pill-hit" style={hit} onClick={onTake} aria-label={t(take)} />}
+        {!reduced && assets && <button type="button" className="pill-ctl" style={ctl} onClick={done ? replay : () => setEnded(true)}>{done ? t('Rever') : t('Pular')}</button>}
       </div>
     </section>
   )

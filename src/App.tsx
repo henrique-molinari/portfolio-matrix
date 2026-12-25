@@ -1,11 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { bubble } from './effects/bubble'
 import { RainWipe } from './effects/RainWipe'
 import { Curtain } from './effects/Curtain'
 import { PillScene } from './effects/PillScene'
 import { useReducedMotion } from './effects/useReducedMotion'
-import { Hero, Sections, SECTIONS } from './sections/Sections'
+import { Hero, Sections } from './sections/Sections'
+import { getLang, setLang, t, type Lang } from './i18n'
+import { visibleSections } from './lib/sections'
 import { ProjectPage } from './sections/ProjectPage'
 import { AchievementPage } from './sections/AchievementPage'
 import { DetailPage, backSection, detailTitle } from './sections/DetailPage'
@@ -36,6 +38,14 @@ export default function App() {
   const fx = !reduced // animações ligadas
   const [scheme, setScheme] = useState<Scheme>(loadScheme)
   const [matrix, setMatrix] = useState(loadMatrix)
+  const [lang, setLangState] = useState<Lang>(getLang)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sections = useMemo(() => visibleSections(content), [lang])
+  const toggleLang = useCallback(() => {
+    const next: Lang = getLang() === 'pt' ? 'en' : 'pt'
+    setLang(next) // troca o conteúdo antes de o React desenhar de novo
+    setLangState(next)
+  }, [])
   // #/admin só existe depois do gesto secreto; sem ele, a rota cai na página inicial.
   const view = route.page === 'admin' && !unlocked ? 'home' : route.page
   // O painel admin mantém o visual Matrix (é a única folha de estilo dele).
@@ -92,7 +102,10 @@ export default function App() {
     const f = route.page === 'feito' ? ACHIEVEMENTS.find((x) => x.id === route.id) : null
     if (route.page === 'admin') { document.title = 'Admin'; return }
     const own = p?.titulo ?? f?.titulo ?? (route.page === 'detalhe' ? detailTitle(route.kind, route.id) : undefined)
-    document.title = own ? `${own} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || 'Portfólio'} | Portfólio`
+    document.title = own ? `${own} · Henrique Molinari` : `${content.profile.nome} — ${content.profile.headline || t('Portfólio')} | ${t('Portfólio')}`
+  }, [route, lang])
+
+  useEffect(() => { // numa página própria, o foco vai para o conteúdo (trocar de idioma não mexe no foco)
     if (route.page === 'project' || route.page === 'feito' || route.page === 'detalhe') document.getElementById('conteudo')?.focus({ preventScroll: true })
   }, [route])
 
@@ -155,7 +168,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#conteudo">pular para o conteúdo</a>
+      <a className="skip" href="#conteudo">{t('pular para o conteúdo')}</a>
       {isMatrix && <Suspense fallback={null}><MatrixRain still={reduced} /></Suspense>}
       {raining && <Curtain onReady={onCurtainReady} onHalf={onCurtainHalf} onDone={onCurtainDone} />}
       {isMatrix && fx && <div className="crt" aria-hidden="true" />}
@@ -163,7 +176,7 @@ export default function App() {
       {waking && <div className="wake" aria-hidden="true"><i /><i /></div>}
       {!isMatrix && <div className="orbs" aria-hidden="true"><i /><i /><i /></div>}
       {view !== 'admin' && (
-        <AppBar name={content.profile.nome} sections={SECTIONS} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} showTheme={!isMatrix} />
+        <AppBar name={content.profile.nome} sections={sections} lang={lang} onToggleLang={toggleLang} view={view === 'home' ? 'home' : 'project'} scheme={scheme} onToggleScheme={toggleScheme} onGo={go} showTheme={!isMatrix} />
       )}
       <div className="shell">
         <main id="conteudo" tabIndex={-1}>
@@ -171,7 +184,7 @@ export default function App() {
             : route.page === 'project' ? <ProjectPage name={route.name} /> : route.page === 'feito' ? <AchievementPage id={route.id} /> : route.page === 'detalhe' ? <DetailPage kind={route.kind} id={route.id} /> : <><Hero onSecret={onSecret} matrix={isMatrix} /><Sections /></>}
         </main>
         {view === 'home' && <PillScene key={look} pill={isMatrix ? 'blue' : 'red'} onTake={isMatrix ? wakeUp : takePill} reduced={reduced} />}
-        <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ' · tema inspirado em ficção, sem material oficial'}</footer>
+        <footer className="foot"><span onClick={footTap}>© Henrique Molinari</span>{isMatrix && ` · ${t('tema inspirado em ficção, sem material oficial')}`}</footer>
       </div>
     </>
   )

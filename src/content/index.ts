@@ -6,6 +6,7 @@ import skillsRaw from './skills.json'
 import overridesRaw from './projects.overrides.json'
 import snapshotRaw from './github.snapshot.json'
 import detailsRaw from './project-details.json'
+import { onLang, translate } from '../i18n'
 import { applyOverrides, languagesByUse, type Overrides, type Project, type Repo, type SkillGroup } from '../lib/projects'
 
 interface Profile { nome: string; headline: string; sobre: string; localizacao: string; foto: string; fotoMatrix: string; links: { github: string; linkedin: string; email: string; whatsapp: string; site: string } }
@@ -89,4 +90,7 @@ function injected(): Record<string, unknown> {
 /** Documentos brutos em vigor: o que foi editado no admin tem prioridade sobre os arquivos do build. */
 export const rawContent: RawContent = { ...bundled, ...injected() }
 export const bundledContent = bundled
-export const content: Content = loadContent(rawContent)
+export const sourceContent: Content = loadContent(rawContent)
+/** Conteúdo no idioma em vigor (o que não tem tradução fica em português). */
+export let content: Content = translate(sourceContent)
+onLang(() => { content = translate(sourceContent) })

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { edges } from './edges'
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons'
+import { t } from '../i18n'
 
 /** Lista em carrossel lateral. No computador tem setas; no celular é só deslizar (as setas somem no CSS). */
 export function Carousel({ label, children }: { label: string; children: ReactNode }) {
@@ -31,8 +32,8 @@ export function Carousel({ label, children }: { label: string; children: ReactNo
     <div className="carousel">
       {(can.prev || can.next) && (
         <div className="carousel-nav">
-          <button type="button" className="icon-btn" aria-label={`${label}: anteriores`} aria-disabled={!can.prev} onClick={() => move(-1)}><ArrowLeftIcon /></button>
-          <button type="button" className="icon-btn" aria-label={`${label}: próximos`} aria-disabled={!can.next} onClick={() => move(1)}><ArrowRightIcon /></button>
+          <button type="button" className="icon-btn" aria-label={`${label}: ${t('anteriores')}`} aria-disabled={!can.prev} onClick={() => move(-1)}><ArrowLeftIcon /></button>
+          <button type="button" className="icon-btn" aria-label={`${label}: ${t('próximos')}`} aria-disabled={!can.next} onClick={() => move(1)}><ArrowRightIcon /></button>
         </div>
       )}
       <ul className="cards" ref={list} onScroll={update}>{children}</ul>

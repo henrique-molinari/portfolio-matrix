@@ -7,6 +7,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ExternalIcon } from './Icons'
 import { Button } from './Button'
 import { CompanyLogo, period } from './CompanyLogo'
 import { EXPERIENCES, TALKS, TOPICS } from './detailList'
+import { t } from '../i18n'
 
 const paragraphs = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
 
@@ -17,21 +18,21 @@ function build(kind: DetailKind, id: string): View | null {
   if (kind === 'sobre') {
     const body = paragraphs(c.profile.sobre)
     if (body.length === 0) return null
-    return { kicker: 'sobre', title: `Sobre ${c.profile.nome.split(' ')[0]}`, body, heading: 'Trajetória', backTo: 'sobre', backLabel: 'voltar ao início', pager: [], index: 0, pagerLabel: '' }
+    return { kicker: t('sobre'), title: `${t('Sobre')} ${c.profile.nome.split(' ')[0]}`, body, heading: t('Trajetória'), backTo: 'sobre', backLabel: t('voltar ao início'), pager: [], index: 0, pagerLabel: '' }
   }
   if (kind === 'experiencia') {
     const i = EXPERIENCES.findIndex((x) => x.id === id), x = EXPERIENCES[i]
     if (!x) return null
-    return { lead: x.resumo, kicker: period(x) || 'experiência', title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: 'Atuação e responsabilidades', backTo: 'experiencia', backLabel: 'voltar à experiência', pager: EXPERIENCES, index: i, pagerLabel: 'Outras experiências' }
+    return { lead: x.resumo, kicker: period(x) || t('experiência'), title: x.cargo, company: x.empresa, logo: <CompanyLogo nome={x.empresa} logo={x.logo} />, body: paragraphs(x.descricao ?? ''), heading: t('Atuação e responsabilidades'), backTo: 'experiencia', backLabel: t('voltar à experiência'), pager: EXPERIENCES, index: i, pagerLabel: t('Outras experiências') }
   }
   if (kind === 'apresentacao') {
     const i = TALKS.findIndex((x) => x.id === id), x = TALKS[i]
     if (!x) return null
-    return { kicker: [x.evento, x.data].filter(Boolean).join(' · ') || 'apresentação', title: x.titulo, body: paragraphs(x.descricao ?? ''), link: x.link, linkLabel: 'abrir link', heading: 'Resumo da apresentação', backTo: 'apresentacoes', backLabel: 'voltar às apresentações', pager: TALKS, index: i, pagerLabel: 'Outras apresentações' }
+    return { kicker: [x.evento, x.data].filter(Boolean).join(' · ') || t('apresentação'), title: x.titulo, body: paragraphs(x.descricao ?? ''), link: x.link, linkLabel: t('abrir link'), heading: t('Resumo da apresentação'), backTo: 'apresentacoes', backLabel: t('voltar às apresentações'), pager: TALKS, index: i, pagerLabel: t('Outras apresentações') }
   }
   const i = TOPICS.findIndex((x) => x.id === id), x = TOPICS[i]
   if (!x) return null
-  return { title: x.titulo, body: paragraphs(x.texto), bullets: x.itens, heading: 'Detalhes', backTo: topicId(i), backLabel: 'voltar ao início', pager: TOPICS, index: i, pagerLabel: 'Outros tópicos' }
+  return { title: x.titulo, body: paragraphs(x.texto), bullets: x.itens, heading: t('Detalhes'), backTo: topicId(i), backLabel: t('voltar ao início'), pager: TOPICS, index: i, pagerLabel: t('Outros tópicos') }
 }
 
 /** Página própria de um detalhe (sobre, experiência, apresentação ou tópico extra), no mesmo molde da página de cada feito. */
@@ -40,8 +41,8 @@ export function DetailPage({ kind, id }: { kind: DetailKind; id: string }) {
   if (!v) {
     return (
       <section className="panel" aria-labelledby="nf">
-        <h1 id="nf" className="ph1">Página não encontrada</h1>
-        <p><Button href="#/" icon={<ArrowLeftIcon />}>voltar ao início</Button></p>
+        <h1 id="nf" className="ph1">{t('Página não encontrada')}</h1>
+        <p><Button href="#/" icon={<ArrowLeftIcon />}>{t('voltar ao início')}</Button></p>
       </section>
     )
   }
@@ -83,7 +84,7 @@ export function backSection(kind: DetailKind, id: string): string {
 }
 
 export function detailTitle(kind: DetailKind, id: string): string | undefined {
-  if (kind === 'sobre') return `Sobre ${c.profile.nome.split(' ')[0]}`
+  if (kind === 'sobre') return `${t('Sobre')} ${c.profile.nome.split(' ')[0]}`
   const x = kind === 'experiencia' ? EXPERIENCES.find((y) => y.id === id) : kind === 'apresentacao' ? TALKS.find((y) => y.id === id) : TOPICS.find((y) => y.id === id)
   return x ? (kind === 'experiencia' ? `${(x as typeof EXPERIENCES[number]).cargo} · ${(x as typeof EXPERIENCES[number]).empresa}` : x.titulo) : undefined
 }
